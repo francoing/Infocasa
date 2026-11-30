@@ -86,7 +86,11 @@ describe("CsvImportModal", () => {
   it("sube el archivo, muestra 'Importando…' mientras procesa y luego el resumen", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     post.mockResolvedValue({ data: queued });
-    get.mockResolvedValueOnce({ data: queued }).mockResolvedValue({ data: done });
+    const processing = { ...queued, status: "processing", processed_rows: 1 };
+    get
+      .mockResolvedValueOnce({ data: queued })
+      .mockResolvedValueOnce({ data: processing })
+      .mockResolvedValue({ data: done });
     const invalidate = vi.spyOn(queryClient, "invalidateQueries");
     renderModal();
 
@@ -95,9 +99,21 @@ describe("CsvImportModal", () => {
     expect(screen.getByText("casas.csv")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Importar" }));
 
-    expect(await screen.findByText(/importando…/i)).toBeInTheDocument();
+    // Antes de la primera fila: barra animada (indeterminada), no un 0% que parece trabado.
+    expect(await screen.findByText(/preparando y descargando fotos/i)).toBeInTheDocument();
+    expect(screen.getByTestId("import-progress-indeterminate")).toBeInTheDocument();
     expect(post).toHaveBeenCalledWith("/properties/import", expect.any(FormData));
     expect(post.mock.calls[0][1].get("file").name).toBe("casas.csv");
+
+    await act(async () => {
+      vi.advanceTimersByTime(3100);
+    });
+
+    // Fila por fila: la barra avanza y "Mis propiedades" se refresca mientras importa.
+    expect(await screen.findByText("Importando… (1 de 3)")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "33");
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ["me_properties"] }));
+    expect(invalidate).not.toHaveBeenCalledWith({ queryKey: ["publication_quota"] });
 
     await act(async () => {
       vi.advanceTimersByTime(3100);
