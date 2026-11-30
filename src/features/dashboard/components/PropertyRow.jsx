@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { 
   MapPin, Eye, Heart, ExternalLink, Edit, Trash2, 
   ChevronDown, ChevronUp, TrendingDown, Percent, 
-  Loader2, QrCode, Coins, Pause, Play, Star, Archive 
+  Loader2, QrCode, Coins, Pause, Play, Star, Archive, Send
 } from "lucide-react";
 import QrModal from "./QrModal";
 
@@ -114,11 +114,45 @@ function BoostActions({ prop, onFeature, onAssignInfocoins }) {
   );
 }
 
+const rowFrameClass = (selected) =>
+  `bg-white rounded-2xl border shadow-sm overflow-hidden ${selected ? "border-emerald-400 ring-2 ring-emerald-100" : "border-slate-100"}`;
+
+/** Casilla para "Publicar seleccionadas" (solo borradores). */
+function DraftCheckbox({ prop, selected, onSelect }) {
+  if (!onSelect || prop.status !== "draft") return null;
+  return (
+    <input
+      type="checkbox"
+      checked={!!selected}
+      onChange={() => onSelect(prop.id)}
+      aria-label={`Seleccionar ${prop.title}`}
+      className="h-5 w-5 shrink-0 cursor-pointer accent-emerald-600 self-start md:self-center"
+    />
+  );
+}
+
+/** "Publicar" directo desde la fila, sin abrir Editar (solo borradores). */
+function DraftPublishButton({ prop, onPublish }) {
+  if (!onPublish || prop.status !== "draft") return null;
+  return (
+    <button
+      type="button"
+      onClick={() => onPublish(prop.id)}
+      aria-label={`Publicar ${prop.title}`}
+      className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-all"
+    >
+      <Send className="w-4 h-4" /> Publicar
+    </button>
+  );
+}
+
 /** Fila de una propiedad publicada: datos, métricas, acciones y reducción de precio. */
 export default function PropertyRow({ 
   prop, expanded, onToggleExpand, onDelete, onAssignInfocoins, onFeature,
   onToggleStatus,
-  ...reduction 
+  // Borradores (spec dashboard/bulk_publish): selección para "Publicar seleccionadas" y botón "Publicar".
+  selected, onSelect, onPublish,
+  ...reduction
 }) {
   const [qrOpen, setQrOpen] = useState(false);
   const isPublished = prop.status === "published";
@@ -128,8 +162,9 @@ export default function PropertyRow({
 
   return (
     <>
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className={rowFrameClass(selected)}>
         <div className="p-4 flex flex-col md:flex-row items-center gap-6">
+          <DraftCheckbox prop={prop} selected={selected} onSelect={onSelect} />
           <div className="w-full md:w-32 h-24 rounded-xl overflow-hidden flex-shrink-0">
             <img src={prop.imageUrl} alt={prop.title} className="w-full h-full object-cover" />
           </div>
@@ -171,6 +206,7 @@ export default function PropertyRow({
             </div>
           </div>
           <div className="flex items-center gap-3 w-full md:w-auto justify-end flex-wrap">
+            <DraftPublishButton prop={prop} onPublish={onPublish} />
             {canToggleStatus && (
             <button
               onClick={() => onToggleStatus(prop.id)}

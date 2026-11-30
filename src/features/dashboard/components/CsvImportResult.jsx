@@ -1,5 +1,6 @@
 import React from "react";
 import { AlertTriangle, CheckCircle2, Loader2, XCircle } from "lucide-react";
+import ImportPublishPrompt from "./ImportPublishPrompt";
 import {
   importProgress,
   importSummary,
@@ -42,13 +43,28 @@ const RowList = ({ title, rows, icon }) => (
 export default function CsvImportResult({ importData, onNewImport }) {
   if (isImportActive(importData)) {
     const progress = importProgress(importData);
+    const started = importData.processed_rows > 0;
     return (
       <div className="space-y-3 rounded-2xl bg-blue-50 p-5" role="status" aria-live="polite">
         <p className="flex items-center gap-2 font-bold text-blue-800">
-          <Loader2 className="w-5 h-5 animate-spin" /> Importando… ({importData.processed_rows} de {importData.total_rows})
+          <Loader2 className="w-5 h-5 animate-spin" />
+          {started
+            ? `Importando… (${importData.processed_rows} de ${importData.total_rows})`
+            : "Preparando y descargando fotos…"}
         </p>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-blue-100">
-          <div className="h-full bg-blue-600 transition-all" style={{ width: `${progress}%` }} />
+        <div
+          className="h-2 w-full overflow-hidden rounded-full bg-blue-100"
+          role="progressbar"
+          aria-label="Progreso de la importación"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={started ? progress : undefined}
+        >
+          {started ? (
+            <div className="h-full bg-blue-600 transition-all" style={{ width: `${progress}%` }} />
+          ) : (
+            <div data-testid="import-progress-indeterminate" className="h-full w-full animate-pulse bg-blue-400" />
+          )}
         </div>
         <p className="text-xs text-blue-700">
           Puede tardar unos minutos (se descargan las fotos). Podés cerrar esta ventana: la importación sigue.
@@ -77,6 +93,9 @@ export default function CsvImportResult({ importData, onNewImport }) {
         ))}
       </dl>
 
+      {/* Creó borradores → pregunta si publicarlos ya (cerrar sin elegir = quedan en borrador). */}
+      <ImportPublishPrompt key={importData.id} ids={importData.created_property_ids ?? []} />
+
       {problems.length > 0 && (
         <RowList title="Filas que no se importaron" rows={problems} icon={<XCircle className="w-4 h-4 text-red-600" />} />
       )}
@@ -84,7 +103,6 @@ export default function CsvImportResult({ importData, onNewImport }) {
         <RowList title="Importadas con avisos" rows={warnings} icon={<AlertTriangle className="w-4 h-4 text-amber-600" />} />
       )}
 
-      <p className="text-xs text-slate-500">Las propiedades quedaron como borrador en "Mis propiedades".</p>
       <button
         type="button"
         onClick={onNewImport}
