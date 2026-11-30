@@ -1,6 +1,7 @@
 # PROJECT MAP — Frontend (Front-inmob / InfoCasa)
 
-> ⏱ **Última sincronización: 2026-11-25** (InfoCasa Guía Etapa 1) — actualizar al terminar cualquier feature (Regla de oro #5).
+> ⏱ **Última sincronización: 2026-11-30** (versión **1.5**: importador CSV + versionado del sistema) — actualizar al terminar cualquier feature (Regla de oro #5).
+> 🔢 **Versión del sistema: 1.5** (`package.json` `1.5.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
 
 > **Capa 4 (Estado real).** Fuente de verdad del ESTADO del frontend. El código manda sobre este mapa.
 > Sincronizar tras cada feature (STEP 7 de `.ai/workflows/create-feature.workflow.md`).
@@ -12,13 +13,14 @@
 - Estilos: **Tailwind** (+ clsx / tailwind-merge). Animación: framer-motion. Iconos: lucide-react.
 - Mapas: **Leaflet** + react-leaflet + markercluster.
 - Tests: **Vitest** + Testing Library. Lint: **ESLint** (`--max-warnings 0`).
-- Deploy: **Vercel**. Rama actual: `QA`.
+- Deploy: **Vercel**. Flujo de ramas: `feature/*` → PR a `QA` (deploy de QA) → PR `QA` → `production`. `production` nunca recibe commits directos.
+- Variables de build (Vercel, a mano por entorno): `VITE_API_URL`, `VITE_GEOAPIFY_API_KEY`, `VITE_USE_MOCK` (solo dev). Local: `VITE_DEV_ALLOWED_HOSTS` (túneles) en `.env.local`.
 
 ## Estructura (`src/`)
 ```
 src/
 ├── api/api.js            ← ÚNICO cliente HTTP. Proxy mock/real (VITE_USE_MOCK), base /api/v1, Bearer de useAuthStore
-├── api/{infocoins,searchAlerts,guide}.js ← módulos de endpoints (envuelven api.js, sin fetch propio). Solo se importan desde hooks/ (lint)
+├── api/{infocoins,searchAlerts,guide,propertyImports}.js ← módulos de endpoints (envuelven api.js, sin fetch propio). Solo se importan desde hooks/ (lint)
 ├── features/{home,search,explore,property,auth,dashboard,profile,share,legal,infocoins,searchAlerts,guide}/{pages,components}   ← admin vive dentro de dashboard (no hay feature `admin`); `legal` = páginas de contenido estático (Términos/Privacidad)
 ├── store/                ← Zustand: useAuthStore · useToastStore
 ├── hooks/                ← capa de datos (react-query): useProperties, useMapProperties, usePropertyDetail, usePlans,
@@ -28,16 +30,18 @@ src/
 │                            useHomeSearch, useLocationSearch, useGeoapifyPlaces, useUserProvince, useToast,
 │                            useRegisterQrScan, useContactForm,
 │                            useNotifications, usePropertyStatus, useQrStats,
+│                            usePropertyImport (importación CSV: subida + polling del estado),
 │                            Guía: useGuideDirectory, useGuideAdvertiser, useGuideListings, useGuideInquiries, useGuideAdmin, useDocumentMeta
 │                            (+ helpers puros: property.mappers, properties.query, usePropertyDetail.helpers, 
-│                            dashboardData.helpers, infocoinPurchase.helpers, guide.mappers, guide.payloads, guide.query)
-├── common/components/    ← Layout, AdminLayout, PropertyCard, PlanStatusCard, ToastContainer, Pagination,
-│                            WhatsAppButton, Loader, Logo, FooterLogo, EmailVerificationBanner, BackButton, UserMenu, 
+│                            dashboardData.helpers, infocoinPurchase.helpers, guide.mappers, guide.payloads, guide.query, propertyImport.helpers)
+├── common/components/    ← Layout, PropertyCard, PlanStatusCard, ToastContainer, Pagination,
+│                            WhatsAppButton, Loader, Logo, FooterLogo, EmailVerificationBanner, UserMenu, 
 │                            PasswordInput, OneTimePaymentNote, ArchivePolicyNote,
 │                            NotificationBell, PropertyMediaModal
 ├── router/               ← AppRouter (rutas) + ProtectedRoute (auth + allowedRoles)
 ├── lib/                  ← utils.js (clsx/tailwind-merge) · queryClient.js (singleton react-query) · pagination.js (helpers puros de paginado) · tracking.js (eventos ic_* al dataLayer de GTM)
 ├── data/provincias.json  ← datos estáticos de provincias
+├── data/versions.js      ← historial PÚBLICO de versiones (`VERSIONS`, `CURRENT_VERSION`, `formatVersionDate`) → `/versiones` + footer
 ├── mock/                 ← mockApi + handlers/searchProperties + data (switch por VITE_USE_MOCK)
 └── test/                 ← Vitest (components, hooks, store, setup)
 ```
@@ -102,9 +106,12 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - **Alertas de búsqueda** (vía `api/searchAlerts.js`): `search-alerts` (CRUD), `my-received-alerts`. Hook: `useSearchAlerts`.
 - **Notificaciones:** `notifications`, `notifications/unread-count`, `notifications/{id}/read`, `notifications/read-all` (polling 30 s, `useNotifications`).
 - **InfoCasa Guía** (vía `api/guide.js`, spec `guide/directory`): públicas `guide/categories`, `guide/listings` (búsqueda), `guide/listings/{slug}` (+ `/view`, `/inquiries`), `guide/advertisers/{slug}`; panel `guide/me/advertiser` (GET/POST/PUT, `/logo`), `guide/me/listings` (CRUD, `/toggle-status`, `/duplicate`, `/photos`, `/photos/order`, `/photos/{photo}`), `guide/me/inquiries` (+ `/{id}/read`); admin `guide/admin/{advertisers,listings,categories,trades}` (+ `/moderate`, `/status`). Hooks: `useGuideDirectory`, `useGuideAdvertiser`, `useGuideListings`, `useGuideInquiries`, `useGuideAdmin`.
+- **Importación CSV** (vía `api/propertyImports.js`, spec `dashboard/csv_import`): `properties/import` (POST multipart), `properties/imports/{id}` (polling cada 3 s mientras `queued|processing`), `properties/import/template` (link directo de descarga, `API_BASE_URL`). Hook: `usePropertyImport` (`useUploadPropertyImport`, `usePropertyImportStatus`; al terminar invalida `me_properties` y `publication_quota`).
 - **Contacto:** `contact` (POST público, `useContactForm`). ⚠️ `api:surface` lo marca como no documentado en el contrato del backend.
 
-> `api:surface` solo escanea `hooks/` + `store/`: los endpoints que pasan por `src/api/{infocoins,searchAlerts}.js` no aparecen en su listado; revisarlos a mano.
+> `api:surface` solo escanea `hooks/` + `store/`: los endpoints que pasan por `src/api/{infocoins,searchAlerts,guide,propertyImports}.js` no aparecen en su listado; revisarlos a mano.
+>
+> **Límite de API (boundary):** las llamadas HTTP viven **solo en `src/api/`** (`api.js` + módulos de endpoints) y se consumen **solo desde `src/hooks/`**. ESLint bloquea en `features/**` + `common/**` cualquier import de `**/api/*` / `@/api/*` (`no-restricted-imports`) y `fetch(` / `new XMLHttpRequest()` (`no-restricted-syntax`).
 
 ## Servicios externos
 - **Geoapify** (`VITE_GEOAPIFY_API_KEY`) — SOLO para **creación de propiedad** (`useGeoapifyPlaces` + `geocodeAddress` en `MapLocationSelector`: geocodifica direcciones arbitrarias) y el **gate de ubicación** (`useUserProvince`: reverse geocode del GPS). El **autocomplete de búsqueda NO usa Geoapify**: va por inventario (`useLocationSearch`).
@@ -115,10 +122,30 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 
 ## Tests (`src/test/`)
 
-**Vitest + Testing Library sobre `happy-dom`** (entorno en `vite.config.js`). **Gate duro en CI** (`npm run test`). Hoy: `components/CheckoutModal`, `components/PlanStatusCard`, `components/SubscriptionStatusCard`, `components/PropertyRow`, `components/SearchFilters`, `components/Loader`, `components/LocationGateModal`, `components/WelcomeModal`, `components/Pagination`, `components/PropertyCard`, `hooks/usePlans`, `hooks/useUserProvince`, `hooks/useHomeSearch`, `hooks/propertiesQuery`, `hooks/propertyMappers`, `store/useAuthStore`, `helpers/crossNav`, `helpers/userProvince`, `helpers/locationSearch`, `helpers/pagination`, `helpers/videoUpload`, `helpers/floorPlan`, `helpers/infocoinPurchase`, `helpers/tracking`, `hooks/useInfocoins`, `hooks/guideMappers`, `hooks/guideQuery`, `hooks/useGuide`, `components/GuideComponents`, `setup.js` (271 tests). **`setup.js`** quita `Element.prototype.animate` para que framer-motion use su animador JS en happy-dom (evita las unhandled rejections de `Animation.cancel` que hacían salir a vitest con código 1). **Regla:** funcionalidad importante nueva (botón con lógica, componente, hook, helper) suma test — ver `.ai/policies/architecture-policies.yaml` → `testing.reglas`. Cobertura a ampliar en hooks de datos críticos (ver deuda).
+**Vitest + Testing Library sobre `happy-dom`** (entorno en `vite.config.js`). **Gate duro en CI** (`npm run test`). Hoy: `components/CheckoutModal`, `components/PlanStatusCard`, `components/SubscriptionStatusCard`, `components/PropertyRow`, `components/SearchFilters`, `components/Loader`, `components/LocationGateModal`, `components/WelcomeModal`, `components/Pagination`, `components/PropertyCard`, `hooks/usePlans`, `hooks/useUserProvince`, `hooks/useHomeSearch`, `hooks/propertiesQuery`, `hooks/propertyMappers`, `store/useAuthStore`, `helpers/crossNav`, `helpers/userProvince`, `helpers/locationSearch`, `helpers/pagination`, `helpers/videoUpload`, `helpers/floorPlan`, `helpers/infocoinPurchase`, `helpers/tracking`, `hooks/useInfocoins`, `hooks/guideMappers`, `hooks/guideQuery`, `hooks/useGuide`, `components/GuideComponents`, `components/PublishPropertyMenu`, `components/CsvImportModal`, `hooks/propertyImportHelpers`, `components/VersionesPage`, `setup.js` (34 archivos, 287 tests al 2026-11-30). **`setup.js`** quita `Element.prototype.animate` para que framer-motion use su animador JS en happy-dom (evita las unhandled rejections de `Animation.cancel` que hacían salir a vitest con código 1). **Regla:** funcionalidad importante nueva (botón con lógica, componente, hook, helper) suma test — ver `.ai/policies/architecture-policies.yaml` → `testing.reglas`. Cobertura a ampliar en hooks de datos críticos (ver deuda).
 
+
+## Versionado (desde 1.5)
+- **Regla de oro** en `CLAUDE.md`: cada cambio sube la versión menor (1.5 → 1.6); la mayor (2.0) solo si lo pide el usuario. Front y back comparten número.
+- Se registra en 3 lugares: `src/data/versions.js` (notas **públicas**, sin detalles técnicos ni de seguridad), `CHANGELOG.md` (técnico, interno) y `package.json` (`X.Y.0`) + `config/app.php` `version` del back (env `APP_VERSION`).
+- Historial público hoy: 1.0 (17/11 lanzamiento) · 1.1 (20/11 destacados permanentes, súper destacadas, archivado, pago único) · 1.2 (23/11 plano + pop-up) · 1.3 (24/11 vistas en tarjetas, soporte@) · 1.4 (25/11 InfoCasa Guía) · 1.5 (28/11 importación CSV). La página de versiones no se anuncia como novedad en ninguna nota pública.
+- Test `components/VersionesPage`: `package.json` = `CURRENT_VERSION`, orden descendente, formato de entradas.
+
+## Pendientes de deploy (a hacer a mano)
+- **Vercel**: sin variables nuevas; revisar que `VITE_API_URL` apunte al back correcto en cada entorno.
+- **GTM** (`GTM-5W5C5Z79`): las etiquetas de Ads/GA4/Meta/TikTok se configuran **en el contenedor** escuchando los eventos `ic_*` (spec `tracking/conversions`); publicar el contenedor si todavía no se hizo.
+- **Importación CSV y Guía** dependen del back desplegado con sus migraciones, el `ProductionSeeder` y el **worker de cola** corriendo (ver PROJECT-MAP del back → "Pendientes de deploy").
+- Promoción: `docs/versionado-y-mapas` → `QA` → PR `QA` → `production`.
 
 ## Deuda técnica / drift conocido
+
+### Ciclo 2026-11-30 (versionado del sistema, dentro de la 1.5)
+- ✅ **Regla de oro de versionado** (CLAUDE.md) + `CHANGELOG.md` + `package.json` `1.5.0`. `data/versions.js` con historial retroactivo 1.0 → 1.5 armado del git log (fechas reales de commits). `/versiones` y el link del footer ya existían desde 1.0; el footer muestra "Versión 1.5". (Se armó primero una 1.6 "historial de novedades" y se quitó a pedido del usuario: el versionado entra en la 1.5.)
+- ✅ MAP limpiado: `AdminLayout` y `BackButton` ya no existen (borrados el 2026-11-02, `118a5ca`); se sacaron de la lista de componentes comunes.
+
+### Ciclo 2026-11-28 (importación de propiedades por CSV)
+- ✅ **"Publicar propiedad" del panel = menú** (`dashboard/components/PublishPropertyMenu`): "Crear publicación" (formulario, misma ruta) e "Importar desde CSV". Accesible (aria-haspopup/expanded, flechas, Escape devuelve el foco, click/touch afuera cierra). Deshabilitado igual que antes sin plan o sin cupo. El menú de usuario suma "Importar desde CSV" → `/dashboard?import=csv` (abre el modal).
+- ✅ **`CsvImportModal`** (+ `CsvImportGuide`, `CsvImportResult`, contenido en `dashboard/csvImportGuide.js`): mini-guía (pasos, columnas obligatorias/opcionales con valores, reglas, qué pasa), "Descargar plantilla", drop zone, "Importando…" con progreso (polling) y resumen con filas con errores/avisos. El `importId` vive en `DashboardPage` (cerrar y reabrir sigue mostrando la importación). Spec `dashboard/csv_import`; backend spec `properties/csv_import`.
 
 ### Ciclo 2026-11-25 (InfoCasa Guía — Etapa 1)
 - ✅ **Sección nueva `features/guide/`** (spec `guide/directory`; backend spec `guide/directory`, dominio `Guide`): `/guia` (buscador + 4 categorías con rubros y conteos), `/guia/buscar` (filtros en la URL: texto, categoría, rubro, provincia, "trabaja en la localidad", domicilio, local, cerca mío por geolocalización; paginado; el orden lo da el backend), ficha `/guia/publicacion/:slug` (galería, cobertura, horarios, video YouTube/Vimeo, contacto, consulta y "Pedir presupuesto") y perfil `/guia/:slug`. Entrada "InfoCasa Guía" en el nav (header/mobile) y el footer. Títulos/meta por página con `useDocumentMeta`.
@@ -133,6 +160,8 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - ✅ **`lib/tracking.js`** reescrito: empuja `ic_sign_up` (sin valor, todos los registros), `ic_purchase` / `ic_subscribe` (monto real de MP que devuelve verify, `event_id mp_<payment_id>`, una vez por pago), `ic_lead` y `ic_whatsapp` (botón flotante). Se borró la marca `ic_just_registered` y el disparo en `WelcomePage`.
 - ✅ Preferencias de pago mandan `_fbp`/`_fbc` al backend (Conversions API de Meta con dedup). **Backend:** spec `monetization/conversion_tracking` (mismo cambio, contrato de verify con `payment`).
 - Spec `tracking/conversions`. Test `helpers/tracking`.
+- ✅ **Vistas en tarjetas** — `PropertyCard` muestra `views_count` (el back lo expone en `GET /properties`).
+- ✅ **Textos y contacto** — zona unificada "NOA, especializado en Tucumán" (bienvenida, publicar gratis, contacto, sobre nosotros, versiones), mensajes de lanzamiento sin exageraciones y email visible único `soporte@infocasa.com.ar`.
 
 ### Ciclo 2026-11-23 (tarjeta: botones de plano y video con pop-up)
 - ✅ **`PropertyCard`** — la franja inferior de la foto ahora tiene **botones** de **plano** (solo si hay `floorPlanUrl`) y **video** (solo si hay un video `ready` con `url`). Al apretarlos se abre `common/PropertyMediaModal` (portal, fuera del `<Link>`: sus clics no navegan; cierra con X, fondo o Escape) con el video subido (selector si hay varios) o la imagen del plano. El resto de la tarjeta sigue llevando a la ficha.
@@ -217,7 +246,7 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - ✅ **Preloads unificados con el isotipo de Infocasa** — `Loader` (`common/components/Loader.jsx`) es la **única fuente** para estados de carga de página/sección: isotipo de marca con `animate-heartbeat`. Nuevo prop `inline` (+ `className`/`label`) para cargar una sección dentro de un layout sin ocupar toda la pantalla. Se reemplazaron los spinners genéricos (`Loader2`) y el texto bespoke "Cargando propiedad premium…" por `<Loader>` en: `PropertyDetailPage`, `ExplorePage`, `SearchPage`, `FeaturedProperties` (home), `DashboardPage`, `EditPropertyPage`, `PropertyForm` (loadingRefs). Los spinners **chicos dentro de botones/inputs** (submit, autocomplete "Buscando…") **siguen con `Loader2`** (no son preloads). Test: `components/Loader`.
 
 ### Ciclo 2026-07-28 (UX + mobile + mapa)
-- ✅ **Navegación: botón "Volver" global** — `common/components/BackButton.jsx` (vuelve a la página anterior; si no hay historial, va al home). En `Layout` (todas las rutas menos home, dentro del header) y en el header mobile de `AdminLayout`. Se **quitó el enlace "Todas las Propiedades"** del header; su función pasó al buscador del home.
+- ✅ *(Histórico: `BackButton` y `AdminLayout` se eliminaron el 2026-11-02 como código muerto.)* **Navegación: botón "Volver" global** — `common/components/BackButton.jsx` (vuelve a la página anterior; si no hay historial, va al home). En `Layout` (todas las rutas menos home, dentro del header) y en el header mobile de `AdminLayout`. Se **quitó el enlace "Todas las Propiedades"** del header; su función pasó al buscador del home.
 - ✅ **Home: buscador con dos salidas** — "Listado de propiedades" (submit/Enter → `/search` con filtros) y "Buscar en Mapa" (→ `/explore`). `useHomeSearch` separa acciones `list`/`map`. **El gate de ubicación SOLO se abre cuando NO hay dirección cargada** (input vacío y provincia sin verificar en la sesión): con dirección cargada navega directo a resultados sin pedir permiso. Se **quitó el select "Precio"**. El **Tipo** ahora usa `property_type_id` real (mismos ids que el panel de filtros) → queda seleccionado al llegar a `/search`.
 - ✅ **Gate de ubicación endurecido** (bug-card `home/location-gate`) — `useUserProvince` distingue `denied` (permiso denegado por el navegador) de `blocked` (fuera de Tucumán/Santiago del Estero): el modal muestra copia propia ("Permiso de ubicación denegado") en vez de la de fuera de zona. `LocationGateModal` **bloquea el backdrop durante `checking`** (solo cierra en `blocked | denied | error`) para evitar la race con el callback de `getCurrentPosition` (antes se perdía el resultado `allowed` con el modal cerrado). Cerrar el gate **ya no resetea la pestaña de operación** (`useHomeSearch` sin `setOperation("")` en `handleGateClose`). Tests nuevos: `hooks/useUserProvince`, `hooks/useHomeSearch`, `components/LocationGateModal`.
 - ✅ **Mapa (`/explore`) centrado en la búsqueda** — el home y el buscador del propio mapa pasan `lat/lng/bbox` (Geoapify; `useGeoapifyPlaces` ahora expone `bbox`) por la URL; `ExplorePage` arma un `focus` y `ProvinceMap` (componente `MapView`) hace **zoom al bbox/centro** en vez de a todo el país. El buscador del mapa **hace zoom** (ya no navega a `/search`) y viene **precargado** con lo buscado en el home.
