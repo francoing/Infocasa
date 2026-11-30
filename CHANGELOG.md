@@ -5,6 +5,12 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 1.6 — 2026-11-30 · Progreso de la importación en tiempo real + publicar borradores en lote
+- Fix barra de la importación CSV (el back ahora guarda el progreso fila por fila): `usePropertyImport` hace polling también con la pestaña oculta (`refetchIntervalInBackground`) e invalida `me_properties` a medida que avanza `processed_rows`. `CsvImportResult`: antes de la primera fila, barra indeterminada animada con "Preparando y descargando fotos…"; después, barra con `role="progressbar"` + `aria-valuenow`.
+- Publicar borradores (back `POST properties/bulk-publish`): hook `usePublishDrafts` (invalida `me_properties`, `properties`, `publication_quota`) + helpers `publishDrafts.helpers`. `PublishDraftsDialog` (confirmación + resultado con motivos de las omitidas). En "Mis propiedades" (`PropertiesTab`/`PropertyRow`): botón "Publicar" en cada borrador, casillas y barra "Publicar seleccionadas (N)" / "Seleccionar los N borradores". `CsvImportResult`: "Publicar todas las importadas (N)" con `created_property_ids`.
+- Verificado: editar y guardar una propiedad importada (ubicación a nivel ciudad, barrio null) mantiene su `location_id` → test `hooks/usePropertyFormImportedLocation` (no era bug).
+- Tests: `components/PublishDrafts`, `hooks/publishDraftsHelpers`, `hooks/usePropertyFormImportedLocation`, `components/CsvImportModal` (estados de progreso). Specs `dashboard/bulk_publish` y `dashboard/csv_import`.
+
 ## 1.5 — 2026-11-28 · Importación CSV de propiedades (+ versionado, 2026-11-30)
 - `dashboard/PublishPropertyMenu` ("Crear publicación" / "Importar desde CSV"), `CsvImportModal` + `CsvImportGuide` + `CsvImportResult`, contenido en `dashboard/csvImportGuide.js`. `UserMenu` → `/dashboard?import=csv`.
 - `api/propertyImports.js` + hook `usePropertyImport` (subida multipart, polling cada 3 s mientras `queued|processing`; al terminar invalida `me_properties` y `publication_quota`). Helpers `propertyImport.helpers`.

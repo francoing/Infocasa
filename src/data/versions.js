@@ -8,6 +8,17 @@
 
 export const VERSIONS = [
   {
+    version: "1.6",
+    date: "2026-11-30",
+    title: "Importación en tiempo real y publicación en un clic",
+    highlights: [
+      "La barra de progreso de la importación avanza en tiempo real, propiedad por propiedad, y tus borradores van apareciendo en \"Mis propiedades\" mientras se importan.",
+      "Publicá un borrador directamente desde la lista con el botón \"Publicar\", sin tener que entrar a editarlo.",
+      "Seleccioná varios borradores y publicalos juntos con \"Publicar seleccionadas\".",
+      "Al terminar una importación, publicá todas las propiedades importadas con un solo botón.",
+    ],
+  },
+  {
     version: "1.5",
     date: "2026-11-28",
     title: "Importá tus propiedades desde un archivo",
