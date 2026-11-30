@@ -1,7 +1,69 @@
 // Historial de versiones de InfoCasa (página /versiones y pie de página).
 // Para publicar una versión nueva: agregarla ARRIBA de la lista (la primera es la actual).
+// Regla de oro (CLAUDE.md → "Regla de oro: versionado"): cada cambio sube la versión menor
+// (1.5 → 1.6); la mayor (2.0) solo si lo pide el usuario. El número es el mismo en el front
+// (package.json), el back (config/app.php) y los CHANGELOG.md de ambos repos.
+// Solo novedades para usuarios en lenguaje simple: nada de rutas, endpoints, librerías,
+// servidores, configuración ni detalles de fallas de seguridad.
 
 export const VERSIONS = [
+  {
+    version: "1.5",
+    date: "2026-11-28",
+    title: "Importá tus propiedades desde un archivo",
+    highlights: [
+      "Cargá muchas propiedades de una sola vez con un archivo CSV, desde \"Publicar propiedad\" → \"Importar desde CSV\".",
+      "Plantilla para descargar y una guía paso a paso con las columnas que tenés que completar.",
+      "Traemos las fotos de cada propiedad automáticamente y te mostramos el avance de la importación.",
+      "Las propiedades importadas quedan como borradores para que las revises antes de publicarlas, con un resumen de las filas que necesitan corrección.",
+    ],
+  },
+  {
+    version: "1.4",
+    date: "2026-11-25",
+    title: "Llega InfoCasa Guía",
+    highlights: [
+      "InfoCasa Guía: un directorio de profesionales, oficios y servicios, comercios y proveedores, y empresas del NOA.",
+      "Buscá por rubro, categoría, provincia o localidad, y encontrá quién trabaja cerca tuyo con el filtro \"Cerca mío\".",
+      "Cada publicación tiene fotos, horarios, zona de trabajo y contacto directo por WhatsApp, consulta o pedido de presupuesto.",
+      "Publicá tu negocio gratis desde tu panel y respondé las consultas que te llegan.",
+    ],
+  },
+  {
+    version: "1.3",
+    date: "2026-11-24",
+    title: "Visitas en las tarjetas y nuevos canales de contacto",
+    highlights: [
+      "Las tarjetas de propiedades muestran cuántas visitas recibió cada publicación.",
+      "Nuevo correo de soporte: soporte@infocasa.com.ar.",
+      "Textos del sitio actualizados: InfoCasa es el portal inmobiliario del NOA, especializado en Tucumán.",
+    ],
+  },
+  {
+    version: "1.2",
+    date: "2026-11-23",
+    title: "Planos y bienvenida",
+    highlights: [
+      "Ahora podés subir el plano de tu propiedad al publicarla o editarla.",
+      "Botones para ver el plano y el video directamente desde las tarjetas de propiedades, sin entrar a la ficha.",
+      "Pop-up de bienvenida para quienes visitan InfoCasa por primera vez, con el Plan Fundador.",
+    ],
+  },
+  {
+    version: "1.1",
+    date: "2026-11-20",
+    title: "Destacados para siempre y súper destacadas",
+    highlights: [
+      "Destacar una propiedad usa 1 destacado de tu billetera y la deja destacada para siempre.",
+      "Asignale 1 o más InfoMonedas y tu propiedad pasa a ser súper destacada: aparece antes que todas.",
+      "Nuevo orden del marketplace: primero las súper destacadas (las que tienen más InfoMonedas arriba), después las destacadas y luego el resto.",
+      "Los planes cargan destacados e InfoMonedas en tu billetera para que los uses cuando quieras.",
+      "Los planes pagos se abonan una sola vez y cubren 30 días: no hay débitos automáticos.",
+      "Si tu plan vence, tus propiedades quedan archivadas durante 30 días y vuelven a publicarse cuando renovás. Te avisamos por correo al archivarlas y 5 días antes de que se borren.",
+      "Las tarjetas de propiedades muestran si la publicación tiene video y la foto de quien publica.",
+      "Mejoras de seguridad y estabilidad.",
+    ],
+  },
   {
     version: "1.0",
     date: "2026-11-17",
@@ -10,7 +72,7 @@ export const VERSIONS = [
       "Buscador de propiedades con mapa interactivo para el NOA, especializado en Tucumán.",
       "Publicación de propiedades con hasta 30 fotos y hasta 3 videos, comprimidos automáticamente en calidad 720p.",
       "Planes para dueños directos e inmobiliarias, incluido el Plan Fundador.",
-      "Marketplace con propiedades destacadas y súper destacadas.",
+      "Marketplace con propiedades destacadas.",
       "InfoMonedas para posicionar tus propiedades más arriba.",
       "Punto InfoCasa: póster con código QR que lleva a la ficha online de la propiedad.",
       "Consultas directas al anunciante, favoritos y avisos de búsqueda.",

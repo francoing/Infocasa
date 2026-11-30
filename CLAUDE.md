@@ -17,11 +17,27 @@
 
 ---
 
+## ⭐ Regla de oro: versionado
+
+> **Obligatorio en cada cambio al sistema.** Versión actual: **1.5** (ver `src/data/versions.js`).
+
+- **Cada cambio sube la versión menor**: 1.0 → 1.1 → 1.2 … (1.9 → 1.10). **La versión mayor (2.0, 3.0) solo cuando el usuario lo pida explícitamente.**
+- **Front y back comparten el mismo número** de versión del sistema. Si un cambio toca los dos repos, es una sola versión en ambos.
+- Cada versión nueva se registra en **tres lugares** (los tres en el mismo commit/PR):
+  1. **Página pública** `/versiones` → agregar la entrada **arriba** de `VERSIONS` en [src/data/versions.js](src/data/versions.js) (`version`, `date` ISO, `title`, `highlights`). La primera es la actual y la muestra el footer.
+  2. **CHANGELOG técnico interno** → [CHANGELOG.md](CHANGELOG.md) (y el `CHANGELOG.md` del back si el cambio lo toca).
+  3. **Número de versión** → `package.json` `"version"` = `"X.Y.0"` (semver con parche siempre 0) + `package-lock.json`. En el back: `config/app.php` `'version'` (env `APP_VERSION`, default = la versión actual).
+- **Notas públicas** (`versions.js`): solo funcionalidades nuevas, contadas para usuarios y en lenguaje simple. **PROHIBIDO** incluir endpoints, rutas de API, stack/librerías, infraestructura, servidores, configuración, variables de entorno, nombres de tablas, vulnerabilidades o bugs de seguridad corregidos (eso, como mucho, "Mejoras de seguridad y estabilidad"). El detalle técnico va al `CHANGELOG.md`.
+- El test `src/test/components/VersionesPage.test.jsx` verifica que `package.json` (mayor.menor) coincida con `CURRENT_VERSION` y que el historial esté ordenado.
+
+---
+
 ## Qué leer según lo que vayas a hacer
 
 | Necesito… | Voy a… |
 | :--- | :--- |
 | Saber el **estado real** del front (rutas, features, stores, hooks) | [PROJECT-MAP.md](PROJECT-MAP.md) — **leer SIEMPRE primero** |
+| Ver **qué cambió en cada versión** (técnico) | [CHANGELOG.md](CHANGELOG.md) · notas públicas en [src/data/versions.js](src/data/versions.js) |
 | Entender el **negocio** (visión, actores, reglas) | **capa compartida** → [.ai/product/README.md](.ai/product/README.md) (apunta al backend, canónico) |
 | Conocer el **contrato de API** (rutas, shapes, filtros) | `Backend-Inmobiliaria/.ai/contracts/api-contract.md` — **el front consume, no edita** |
 | Respetar la **arquitectura** (capas React, prohibiciones) | [.ai/context/architecture.md](.ai/context/architecture.md) |
@@ -64,4 +80,5 @@ Código real  >  PROJECT-MAP.md  >  api-contract.md (backend)  >  specs/{feature
 4. **Datos solo por `hooks/`.** Ningún componente/página importa nada de `src/api/` (ni `api.js` ni los módulos de endpoints como `api/infocoins.js`) ni hace `fetch` directo; el lint lo bloquea (ver `.ai/context/architecture.md`). Los hooks viven en `src/hooks/`, no dentro de `features/`.
 5. **Actualizá `PROJECT-MAP.md`** al terminar (es lo primero que driftea; el pre-commit te lo recuerda). `map:check` solo verifica rutas, hooks, stores y componentes comunes: los **endpoints nuevos** (sección "Contrato con backend") y los **archivos nuevos de `src/api/`** se agregan a mano.
 6. Antes de finalizar, los **gates duros** (todos corren en CI): `npm run lint` (fitness function) · `npm run knip` (código muerto) · `npm run map:check` (exactitud del PROJECT-MAP) · `npm run test` (Vitest sobre happy-dom). **Los tests son gate:** toda **funcionalidad importante nueva** (botón con lógica de navegación/acción, componente nuevo, hook nuevo, helper con lógica) **suma su test**; no se baja el gate para "pasar" (detalle en [architecture-policies.yaml](.ai/policies/architecture-policies.yaml) → `testing.reglas`).
-7. **Armá PR según el criterio** (ver [conventions.md](.ai/context/conventions.md) → "Criterio para armar PR"): directo a `QA` si el cambio es ≤3 archivos y 1 módulo; **PR** si es más grande, cruza módulos, o toca contrato de API / seguridad-auth / deploy-infra. **`production` solo por promoción vía PR.**
+7. **Versioná el cambio** (ver "Regla de oro: versionado" arriba): versión menor + `versions.js` + `CHANGELOG.md` + `package.json`.
+8. **Armá PR según el criterio** (ver [conventions.md](.ai/context/conventions.md) → "Criterio para armar PR"): directo a `QA` si el cambio es ≤3 archivos y 1 módulo; **PR** si es más grande, cruza módulos, o toca contrato de API / seguridad-auth / deploy-infra. **`production` solo por promoción vía PR.**

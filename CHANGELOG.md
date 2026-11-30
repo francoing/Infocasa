@@ -1,0 +1,43 @@
+# CHANGELOG técnico — Frontend InfoCasa
+
+> Registro **interno** de cambios por versión del sistema. Front y back comparten el mismo número
+> (ver `CLAUDE.md` → "Regla de oro: versionado"). Las notas públicas para usuarios viven en
+> `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
+> El back tiene su propio `CHANGELOG.md` con la misma numeración.
+
+## 1.5 — 2026-11-28 · Importación CSV de propiedades (+ versionado, 2026-11-30)
+- `dashboard/PublishPropertyMenu` ("Crear publicación" / "Importar desde CSV"), `CsvImportModal` + `CsvImportGuide` + `CsvImportResult`, contenido en `dashboard/csvImportGuide.js`. `UserMenu` → `/dashboard?import=csv`.
+- `api/propertyImports.js` + hook `usePropertyImport` (subida multipart, polling cada 3 s mientras `queued|processing`; al terminar invalida `me_properties` y `publication_quota`). Helpers `propertyImport.helpers`.
+- Tests `components/PublishPropertyMenu`, `components/CsvImportModal`, `hooks/propertyImportHelpers`. Spec `dashboard/csv_import`.
+- Versionado (2026-11-30, interno, sin nota pública):
+  - Sistema de versiones: regla de oro en `CLAUDE.md`, este `CHANGELOG.md`, `package.json` → `1.5.0`.
+  - `src/data/versions.js`: historial retroactivo 1.0 → 1.5 armado con el git log. `/versiones` y el footer leen `CURRENT_VERSION`.
+  - Test `components/VersionesPage`: la versión actual = `package.json` (mayor.menor), orden descendente, formato de cada entrada.
+  - `PROJECT-MAP.md` y `CLAUDE.md` al día (componentes borrados, pendientes de deploy, versionado).
+  - Merge de `feature/csv-property-import` en la rama de docs.
+
+## 1.4 — 2026-11-25 · InfoCasa Guía (Etapa 1)
+- `features/guide/` con `/guia`, `/guia/buscar`, `/guia/publicacion/:slug`, `/guia/:slug` y panel en el dashboard (`?tab=guia`), admin de moderación y taxonomía.
+- `api/guide.js` + hooks `useGuideDirectory`, `useGuideAdvertiser`, `useGuideListings`, `useGuideInquiries`, `useGuideAdmin`, `useDocumentMeta`.
+- `WhatsAppButton` con `phone`/`message`/`variant="inline"`; `ic_whatsapp` con `section: "guia"`.
+- Ubicación en el mapa en el alta de publicaciones (filtro "Cerca mío"). Logo más grande en el pop-up de bienvenida. Spec `guide/directory`.
+
+## 1.3 — 2026-11-24 · Vistas, tracking y textos
+- `PropertyCard` muestra `views_count`.
+- Tracking: solo GTM `GTM-5W5C5Z79` en `index.html`; `lib/tracking.js` empuja `ic_sign_up`, `ic_purchase`, `ic_subscribe`, `ic_lead`, `ic_whatsapp` al `dataLayer` (dedup `mp_<payment_id>`). Las preferencias de pago mandan `_fbp`/`_fbc`. Spec `tracking/conversions`.
+- Copy: zona "NOA, especializado en Tucumán", mensajes de lanzamiento y email visible `soporte@infocasa.com.ar`.
+
+## 1.2 — 2026-11-23 · Plano y pop-up de bienvenida
+- `form/FloorPlanSection` (JPG/PNG/WEBP ≤ 10 MB, `floor_plan` / `remove_floor_plan` en el multipart). Mapper `floorPlanUrl`.
+- `PropertyCard`: botones de plano y video → `common/PropertyMediaModal` (portal).
+- `home/WelcomeModal` (una vez por navegador, solo sin sesión) con el Plan Fundador.
+
+## 1.1 — 2026-11-20 · Destacados permanentes, archivado y pago único
+- Selector "Visibilidad" (Común/Destacada + InfoMonedas) en el mismo `POST properties`; se borró `usePublications`. Botón Destacar (`FeaturePropertyModal`, `useFeatureProperty`), badges, estado Archivada, filtro "Archivado", `ArchivePolicyNote`.
+- Planes como pago único: se quitó el toggle de renovación, `OneTimePaymentNote`, precios "por 30 días". Vuelta de MP separada por flujo (suscripción → `/profile`, InfoMonedas → `/payment/*`).
+- Boundary de `src/api/*` (lint `no-restricted-imports` para `**/api/*`), compra de InfoMonedas en `useInfocoinPurchase`, InfoMonedas en react-query, `useSearchAlerts` a `src/hooks/`.
+- Pausar/reanudar solo `published|paused`. Ícono de video y avatar en `PropertyCard`.
+- Fix knip (`vite.config.js` sin `__dirname`), `allowedHosts` desde `VITE_DEV_ALLOWED_HOSTS`, limpieza de archivos sueltos.
+
+## 1.0 — 2026-11-17 · Lanzamiento
+- Base de InfoCasa: buscador con mapa, publicación con 30 fotos y hasta 3 videos (subida en partes), planes y Plan Fundador, InfoMonedas, Punto InfoCasa (QR), leads, favoritos, avisos de búsqueda, páginas legales, `/versiones`.
