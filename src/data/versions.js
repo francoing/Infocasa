@@ -1,21 +1,12 @@
 // Historial de versiones de InfoCasa (página /versiones y pie de página).
 // Para publicar una versión nueva: agregarla ARRIBA de la lista (la primera es la actual).
 // Regla de oro (CLAUDE.md → "Regla de oro: versionado"): cada cambio sube la versión menor
-// (1.6 → 1.7); la mayor (2.0) solo si lo pide el usuario. El número es el mismo en el front
+// (1.5 → 1.6); la mayor (2.0) solo si lo pide el usuario. El número es el mismo en el front
 // (package.json), el back (config/app.php) y los CHANGELOG.md de ambos repos.
 // Solo novedades para usuarios en lenguaje simple: nada de rutas, endpoints, librerías,
 // servidores, configuración ni detalles de fallas de seguridad.
 
 export const VERSIONS = [
-  {
-    version: "1.6",
-    date: "2026-11-30",
-    title: "Historial de novedades",
-    highlights: [
-      "Nueva página de novedades con todas las versiones de InfoCasa, para que sepas qué sumamos en cada actualización.",
-      "La versión actual de la plataforma ahora se ve en el pie de página.",
-    ],
-  },
   {
     version: "1.5",
     date: "2026-11-28",

@@ -5,17 +5,16 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
-## 1.6 — 2026-11-30 · Versionado y documentación
-- Sistema de versiones: regla de oro en `CLAUDE.md`, este `CHANGELOG.md`, `package.json` → `1.6.0`.
-- `src/data/versions.js`: historial retroactivo 1.0 → 1.6 armado con el git log. `/versiones` y el footer leen `CURRENT_VERSION`.
-- Test `components/VersionesPage`: la versión actual = `package.json` (mayor.menor), orden descendente, formato de cada entrada.
-- `PROJECT-MAP.md` y `CLAUDE.md` al día (componentes borrados, pendientes de deploy, versionado).
-- Merge de `feature/csv-property-import` en la rama de docs (ver 1.5).
-
-## 1.5 — 2026-11-28 · Importación CSV de propiedades
+## 1.5 — 2026-11-28 · Importación CSV de propiedades (+ versionado, 2026-11-30)
 - `dashboard/PublishPropertyMenu` ("Crear publicación" / "Importar desde CSV"), `CsvImportModal` + `CsvImportGuide` + `CsvImportResult`, contenido en `dashboard/csvImportGuide.js`. `UserMenu` → `/dashboard?import=csv`.
 - `api/propertyImports.js` + hook `usePropertyImport` (subida multipart, polling cada 3 s mientras `queued|processing`; al terminar invalida `me_properties` y `publication_quota`). Helpers `propertyImport.helpers`.
 - Tests `components/PublishPropertyMenu`, `components/CsvImportModal`, `hooks/propertyImportHelpers`. Spec `dashboard/csv_import`.
+- Versionado (2026-11-30, interno, sin nota pública):
+  - Sistema de versiones: regla de oro en `CLAUDE.md`, este `CHANGELOG.md`, `package.json` → `1.5.0`.
+  - `src/data/versions.js`: historial retroactivo 1.0 → 1.5 armado con el git log. `/versiones` y el footer leen `CURRENT_VERSION`.
+  - Test `components/VersionesPage`: la versión actual = `package.json` (mayor.menor), orden descendente, formato de cada entrada.
+  - `PROJECT-MAP.md` y `CLAUDE.md` al día (componentes borrados, pendientes de deploy, versionado).
+  - Merge de `feature/csv-property-import` en la rama de docs.
 
 ## 1.4 — 2026-11-25 · InfoCasa Guía (Etapa 1)
 - `features/guide/` con `/guia`, `/guia/buscar`, `/guia/publicacion/:slug`, `/guia/:slug` y panel en el dashboard (`?tab=guia`), admin de moderación y taxonomía.

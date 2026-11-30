@@ -1,7 +1,7 @@
 # PROJECT MAP — Frontend (Front-inmob / InfoCasa)
 
-> ⏱ **Última sincronización: 2026-11-30** (versión **1.6**: versionado del sistema + importador CSV mergeado) — actualizar al terminar cualquier feature (Regla de oro #5).
-> 🔢 **Versión del sistema: 1.6** (`package.json` `1.6.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
+> ⏱ **Última sincronización: 2026-11-30** (versión **1.5**: importador CSV + versionado del sistema) — actualizar al terminar cualquier feature (Regla de oro #5).
+> 🔢 **Versión del sistema: 1.5** (`package.json` `1.5.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
 
 > **Capa 4 (Estado real).** Fuente de verdad del ESTADO del frontend. El código manda sobre este mapa.
 > Sincronizar tras cada feature (STEP 7 de `.ai/workflows/create-feature.workflow.md`).
@@ -125,10 +125,10 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 **Vitest + Testing Library sobre `happy-dom`** (entorno en `vite.config.js`). **Gate duro en CI** (`npm run test`). Hoy: `components/CheckoutModal`, `components/PlanStatusCard`, `components/SubscriptionStatusCard`, `components/PropertyRow`, `components/SearchFilters`, `components/Loader`, `components/LocationGateModal`, `components/WelcomeModal`, `components/Pagination`, `components/PropertyCard`, `hooks/usePlans`, `hooks/useUserProvince`, `hooks/useHomeSearch`, `hooks/propertiesQuery`, `hooks/propertyMappers`, `store/useAuthStore`, `helpers/crossNav`, `helpers/userProvince`, `helpers/locationSearch`, `helpers/pagination`, `helpers/videoUpload`, `helpers/floorPlan`, `helpers/infocoinPurchase`, `helpers/tracking`, `hooks/useInfocoins`, `hooks/guideMappers`, `hooks/guideQuery`, `hooks/useGuide`, `components/GuideComponents`, `components/PublishPropertyMenu`, `components/CsvImportModal`, `hooks/propertyImportHelpers`, `components/VersionesPage`, `setup.js` (34 archivos, 287 tests al 2026-11-30). **`setup.js`** quita `Element.prototype.animate` para que framer-motion use su animador JS en happy-dom (evita las unhandled rejections de `Animation.cancel` que hacían salir a vitest con código 1). **Regla:** funcionalidad importante nueva (botón con lógica, componente, hook, helper) suma test — ver `.ai/policies/architecture-policies.yaml` → `testing.reglas`. Cobertura a ampliar en hooks de datos críticos (ver deuda).
 
 
-## Versionado (desde 1.6)
-- **Regla de oro** en `CLAUDE.md`: cada cambio sube la versión menor (1.6 → 1.7); la mayor (2.0) solo si lo pide el usuario. Front y back comparten número.
+## Versionado (desde 1.5)
+- **Regla de oro** en `CLAUDE.md`: cada cambio sube la versión menor (1.5 → 1.6); la mayor (2.0) solo si lo pide el usuario. Front y back comparten número.
 - Se registra en 3 lugares: `src/data/versions.js` (notas **públicas**, sin detalles técnicos ni de seguridad), `CHANGELOG.md` (técnico, interno) y `package.json` (`X.Y.0`) + `config/app.php` `version` del back (env `APP_VERSION`).
-- Historial público hoy: 1.0 (17/11 lanzamiento) · 1.1 (20/11 destacados permanentes, súper destacadas, archivado, pago único) · 1.2 (23/11 plano + pop-up) · 1.3 (24/11 vistas en tarjetas, soporte@) · 1.4 (25/11 InfoCasa Guía) · 1.5 (28/11 importación CSV) · 1.6 (30/11 historial de novedades).
+- Historial público hoy: 1.0 (17/11 lanzamiento) · 1.1 (20/11 destacados permanentes, súper destacadas, archivado, pago único) · 1.2 (23/11 plano + pop-up) · 1.3 (24/11 vistas en tarjetas, soporte@) · 1.4 (25/11 InfoCasa Guía) · 1.5 (28/11 importación CSV). La página de versiones no se anuncia como novedad en ninguna nota pública.
 - Test `components/VersionesPage`: `package.json` = `CURRENT_VERSION`, orden descendente, formato de entradas.
 
 ## Pendientes de deploy (a hacer a mano)
@@ -139,8 +139,8 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 
 ## Deuda técnica / drift conocido
 
-### Ciclo 2026-11-30 (versión 1.6: versionado del sistema)
-- ✅ **Regla de oro de versionado** (CLAUDE.md) + `CHANGELOG.md` + `package.json` `1.6.0`. `data/versions.js` con historial retroactivo 1.0 → 1.6 armado del git log (fechas reales de commits). `/versiones` y el link del footer ya existían desde 1.0; el footer muestra "Versión 1.6".
+### Ciclo 2026-11-30 (versionado del sistema, dentro de la 1.5)
+- ✅ **Regla de oro de versionado** (CLAUDE.md) + `CHANGELOG.md` + `package.json` `1.5.0`. `data/versions.js` con historial retroactivo 1.0 → 1.5 armado del git log (fechas reales de commits). `/versiones` y el link del footer ya existían desde 1.0; el footer muestra "Versión 1.5". (Se armó primero una 1.6 "historial de novedades" y se quitó a pedido del usuario: el versionado entra en la 1.5.)
 - ✅ MAP limpiado: `AdminLayout` y `BackButton` ya no existen (borrados el 2026-11-02, `118a5ca`); se sacaron de la lista de componentes comunes.
 
 ### Ciclo 2026-11-28 (importación de propiedades por CSV)
