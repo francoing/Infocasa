@@ -30,13 +30,13 @@ Los mismos que ven "Mis propiedades" (dueños e inmobiliarias). El backend respo
 
 - `src/hooks/usePublishDrafts.js` (mutation; invalida `me_properties`, `properties`, `publication_quota`).
 - Helpers puros `src/hooks/publishDrafts.helpers.js` (ids de borradores, selección, texto del resumen, motivos, error).
-- Estado de UI local: selección e ids a confirmar en `PropertiesTab`; ids a confirmar en `CsvImportResult`. Sin store.
+- Estado de UI local: selección e ids a confirmar en `PropertiesTab`; la elección de la pregunta (sin elegir / dejadas en borrador / resultado) en `ImportPublishPrompt`. Sin store.
 
 ## 6. UI / UX
 
 - Fila de borrador: casilla de selección + botón verde "Publicar".
 - Barra sobre la lista (solo si hay borradores): "Seleccionar los N borradores" / "X de N borradores seleccionados" y "Publicar seleccionadas (X)" (deshabilitado con 0).
-- Resumen de importación: "Publicar todas las importadas (N)".
+- Resumen de importación (`ImportPublishPrompt`): si la importación creó ≥ 1 borrador, junto al resumen (la lista de errores sigue visible) aparece "¿Querés publicar todas las propiedades importadas ahora?" con dos opciones: **"Publicar todas (N)"** (publica `created_property_ids`; el back saltea las que ya no estén en borrador y se muestra el resultado: publicadas / en revisión / salteadas con motivo) y **"Dejarlas en borrador"** (nota: "Podés revisarlas y publicarlas una por una (o varias a la vez) desde Mis propiedades."). La nota aclara que cerrar la ventana sin elegir las deja en borrador. Con 0 creadas no se pregunta. Esta pregunta ya es la confirmación (no abre otro diálogo).
 - `PublishDraftsDialog`: título "¿Publicar esta propiedad?" / "¿Publicar N propiedades?", aclaración (aparecen en búsquedas, temporarios a revisión, sin cupo extra), Cancelar/Publicar; resultado con resumen ("2 publicadas · 1 omitida") y la lista de motivos; toast con el resumen. Cierra con X, Escape y fondo (no mientras publica).
 
 ## 7. Casos borde
@@ -49,7 +49,7 @@ Los mismos que ven "Mis propiedades" (dueños e inmobiliarias). El backend respo
 
 1. "Publicar" en un borrador publica solo ese id (`components/PublishDrafts`).
 2. Selección + "Publicar seleccionadas (N)" publica esos ids e invalida las queries.
-3. "Publicar todas las importadas (N)" publica `created_property_ids`.
+3. Al terminar una importación con borradores pregunta; "Publicar todas (N)" publica `created_property_ids` y muestra el resultado; "Dejarlas en borrador" no publica; cerrar con la X sin elegir no publica; con 0 creadas no pregunta.
 4. El resultado muestra omitidas con su motivo; los errores se muestran.
 5. `npm run lint`, `test`, `knip`, `map:check` y `build` en verde.
 

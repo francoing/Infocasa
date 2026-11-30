@@ -15,7 +15,7 @@ export const VERSIONS = [
       "La barra de progreso de la importación avanza en tiempo real, propiedad por propiedad, y tus borradores van apareciendo en \"Mis propiedades\" mientras se importan.",
       "Publicá un borrador directamente desde la lista con el botón \"Publicar\", sin tener que entrar a editarlo.",
       "Seleccioná varios borradores y publicalos juntos con \"Publicar seleccionadas\".",
-      "Al terminar una importación, publicá todas las propiedades importadas con un solo botón.",
+      "Al terminar una importación te preguntamos si querés publicar todas las propiedades importadas en ese momento o dejarlas como borrador para revisarlas.",
     ],
   },
   {

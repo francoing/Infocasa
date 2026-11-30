@@ -6,12 +6,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import PropertiesTab from "@/features/dashboard/components/PropertiesTab";
 import CsvImportResult from "@/features/dashboard/components/CsvImportResult";
 import PublishDraftsDialog from "@/features/dashboard/components/PublishDraftsDialog";
+import CsvImportModal from "@/features/dashboard/components/CsvImportModal";
 
-const { post } = vi.hoisted(() => ({ post: vi.fn() }));
+const { post, get } = vi.hoisted(() => ({ post: vi.fn(), get: vi.fn() }));
 
 vi.mock("@/api/api", () => ({
   API_BASE_URL: "http://api.test/api/v1",
-  api: { post, get: vi.fn() },
+  api: { post, get },
 }));
 
 let queryClient;
@@ -135,23 +136,76 @@ describe("Publicar borradores", () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it("al terminar la importación ofrece 'Publicar todas las importadas (N)'", async () => {
-    post.mockResolvedValue({ published: 2, pending_approval: 0, skipped: 0, results: [] });
-    const done = { id: 7, status: "done", total_rows: 3, processed_rows: 3, counts: { created: 2 }, rows: [], created_property_ids: [10, 11] };
-    wrap(<CsvImportResult importData={done} onNewImport={vi.fn()} />);
+  describe("pregunta al terminar la importación", () => {
+    const done = {
+      id: 7,
+      status: "done",
+      total_rows: 3,
+      processed_rows: 3,
+      counts: { created: 2, invalid: 1 },
+      rows: [{ line: 3, external_id: "A3", result: "invalid", messages: ["El campo operación seleccionado es inválido."] }],
+      created_property_ids: [10, 11],
+    };
+    const question = "¿Querés publicar todas las propiedades importadas ahora?";
 
-    fireEvent.click(screen.getByRole("button", { name: "Publicar todas las importadas (2)" }));
-    const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByText("¿Publicar las 2 propiedades importadas?")).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Publicar" }));
+    it("pregunta junto al resumen (los errores siguen visibles)", () => {
+      wrap(<CsvImportResult importData={done} onNewImport={vi.fn()} />);
+      expect(screen.getByRole("heading", { name: question })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Publicar todas (2)" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Dejarlas en borrador" })).toBeInTheDocument();
+      expect(screen.getByText(/podés revisarlas y publicarlas una por una/i)).toBeInTheDocument();
+      expect(screen.getByText("El campo operación seleccionado es inválido.")).toBeInTheDocument();
+    });
 
-    expect(await within(dialog).findByText("2 publicadas")).toBeInTheDocument();
-    expect(post).toHaveBeenCalledWith("/properties/bulk-publish", { ids: [10, 11] });
-  });
+    it("'Publicar todas (N)' publica los ids creados y muestra el resultado con motivos", async () => {
+      post.mockResolvedValue({
+        published: 1,
+        pending_approval: 1,
+        skipped: 0,
+        results: [
+          { id: 10, status: "published", reason: null },
+          { id: 11, status: "pending_approval", reason: "Alquiler temporario: queda en revisión." },
+        ],
+      });
+      wrap(<CsvImportResult importData={done} onNewImport={vi.fn()} />);
 
-  it("sin propiedades creadas no ofrece publicar", () => {
-    const done = { id: 7, status: "done", total_rows: 1, processed_rows: 1, counts: { invalid: 1 }, rows: [], created_property_ids: [] };
-    wrap(<CsvImportResult importData={done} onNewImport={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: /publicar todas/i })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Publicar todas (2)" }));
+
+      expect(await screen.findByText("1 publicada · 1 en revisión")).toBeInTheDocument();
+      expect(screen.getByText(/Alquiler temporario: queda en revisión/)).toBeInTheDocument();
+      expect(post).toHaveBeenCalledWith("/properties/bulk-publish", { ids: [10, 11] });
+      expect(screen.queryByRole("heading", { name: question })).toBeNull();
+    });
+
+    it("'Dejarlas en borrador' no publica y explica dónde publicarlas", () => {
+      wrap(<CsvImportResult importData={done} onNewImport={vi.fn()} />);
+
+      fireEvent.click(screen.getByRole("button", { name: "Dejarlas en borrador" }));
+
+      expect(post).not.toHaveBeenCalled();
+      expect(screen.getByText("Quedaron como borrador.")).toBeInTheDocument();
+      expect(screen.getByText(/desde Mis propiedades/)).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /publicar todas/i })).toBeNull();
+    });
+
+    it("cerrar el modal con la X sin elegir las deja en borrador", () => {
+      get.mockResolvedValue({ data: done });
+      const onClose = vi.fn();
+      wrap(<CsvImportModal open onClose={onClose} importId={7} onImportStarted={vi.fn()} />);
+
+      return screen.findByRole("heading", { name: question }).then(() => {
+        expect(screen.getByText(/si cerrás esta ventana sin elegir, quedan como borrador/i)).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+        expect(onClose).toHaveBeenCalled();
+        expect(post).not.toHaveBeenCalled();
+      });
+    });
+
+    it("si no se creó ninguna propiedad no pregunta", () => {
+      const none = { ...done, counts: { invalid: 1 }, created_property_ids: [] };
+      wrap(<CsvImportResult importData={none} onNewImport={vi.fn()} />);
+      expect(screen.queryByRole("heading", { name: question })).toBeNull();
+      expect(screen.queryByRole("button", { name: /publicar todas/i })).toBeNull();
+    });
   });
 });

@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { AlertTriangle, CheckCircle2, Loader2, Send, XCircle } from "lucide-react";
-import PublishDraftsDialog from "./PublishDraftsDialog";
+import React from "react";
+import { AlertTriangle, CheckCircle2, Loader2, XCircle } from "lucide-react";
+import ImportPublishPrompt from "./ImportPublishPrompt";
 import {
   importProgress,
   importSummary,
@@ -41,9 +41,6 @@ const RowList = ({ title, rows, icon }) => (
 
 /** Estado de una importación: progreso mientras corre; resumen y filas con problemas al terminar. */
 export default function CsvImportResult({ importData, onNewImport }) {
-  const [publishIds, setPublishIds] = useState([]);
-  const createdIds = importData.created_property_ids ?? [];
-
   if (isImportActive(importData)) {
     const progress = importProgress(importData);
     const started = importData.processed_rows > 0;
@@ -96,6 +93,9 @@ export default function CsvImportResult({ importData, onNewImport }) {
         ))}
       </dl>
 
+      {/* Creó borradores → pregunta si publicarlos ya (cerrar sin elegir = quedan en borrador). */}
+      <ImportPublishPrompt key={importData.id} ids={importData.created_property_ids ?? []} />
+
       {problems.length > 0 && (
         <RowList title="Filas que no se importaron" rows={problems} icon={<XCircle className="w-4 h-4 text-red-600" />} />
       )}
@@ -103,31 +103,13 @@ export default function CsvImportResult({ importData, onNewImport }) {
         <RowList title="Importadas con avisos" rows={warnings} icon={<AlertTriangle className="w-4 h-4 text-amber-600" />} />
       )}
 
-      <p className="text-xs text-slate-500">Las propiedades quedaron como borrador en "Mis propiedades".</p>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        {createdIds.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setPublishIds(createdIds)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors"
-          >
-            <Send className="w-4 h-4" /> Publicar todas las importadas ({createdIds.length})
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={onNewImport}
-          className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition-colors"
-        >
-          Importar otro archivo
-        </button>
-      </div>
-
-      <PublishDraftsDialog
-        ids={publishIds}
-        title={`¿Publicar las ${publishIds.length} propiedades importadas?`}
-        onClose={() => setPublishIds([])}
-      />
+      <button
+        type="button"
+        onClick={onNewImport}
+        className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition-colors"
+      >
+        Importar otro archivo
+      </button>
     </div>
   );
 }
