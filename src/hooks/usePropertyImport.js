@@ -38,10 +38,18 @@ export const usePropertyImportStatus = (importId) => {
     queryFn: () => propertyImportsApi.get(importId).then((res) => res?.data ?? res),
     enabled: !!importId,
     refetchInterval: (q) => (isImportActive(q.state.data) ? IMPORT_POLL_MS : false),
+    // Sin esto TanStack pausa el polling con la pestaña oculta y la barra queda congelada.
+    refetchIntervalInBackground: true,
   });
 
   const status = query.data?.status;
+  const processed = query.data?.processed_rows ?? 0;
   const notified = useRef(null);
+
+  // Las propiedades se crean fila por fila: "Mis propiedades" se refresca a medida que avanza.
+  useEffect(() => {
+    if (importId && processed > 0) queryClient.invalidateQueries({ queryKey: ["me_properties"] });
+  }, [importId, processed, queryClient]);
 
   useEffect(() => {
     if (!importId || isImportActive(query.data) || !status || notified.current === importId) return;

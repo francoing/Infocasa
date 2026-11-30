@@ -1,6 +1,8 @@
-import React from "react";
-import { Search } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Search, Send } from "lucide-react";
+import { draftIds, pruneSelection, toggleId } from "@/hooks/publishDrafts.helpers";
 import PropertyRow from "./PropertyRow";
+import PublishDraftsDialog from "./PublishDraftsDialog";
 
 /** Barra de filtros de propiedades (búsqueda local aplicada con "Buscar"). */
 function PropertyFilters({ localSearch, setLocalSearch, localOperation, setLocalOperation, localStatus, setLocalStatus, hasActiveFilters, onApply, onClear }) {
@@ -67,9 +69,49 @@ function PropertyFilters({ localSearch, setLocalSearch, localOperation, setLocal
   );
 }
 
+/** Barra de selección de borradores: "Seleccionar todos" + "Publicar seleccionadas (N)". */
+function DraftSelectionBar({ drafts, selected, onSelectAll, onClear, onPublish }) {
+  if (drafts.length === 0) return null;
+  const allSelected = selected.length === drafts.length;
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-emerald-900">
+        <input
+          type="checkbox"
+          checked={allSelected}
+          onChange={allSelected ? onClear : onSelectAll}
+          className="h-5 w-5 accent-emerald-600"
+        />
+        {selected.length > 0
+          ? `${selected.length} de ${drafts.length} borradores seleccionados`
+          : `Seleccionar los ${drafts.length} borradores`}
+      </label>
+      <button
+        type="button"
+        onClick={onPublish}
+        disabled={selected.length === 0}
+        className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+      >
+        <Send className="w-4 h-4" /> Publicar seleccionadas ({selected.length})
+      </button>
+    </div>
+  );
+}
+
 /** Tab de propiedades publicadas (rol vendedor): filtros + filas con reducción de precio. */
 export default function PropertiesTab({ properties, filters, rowProps }) {
   const hasAppliedFilters = filters.propSearch || filters.propOperation || filters.propStatus;
+  const [selected, setSelected] = useState([]);
+  const [publishIds, setPublishIds] = useState([]);
+  const drafts = draftIds(properties);
+
+  // Si la lista cambia (filtros, publicación), la selección solo conserva borradores visibles.
+  useEffect(() => {
+    setSelected((prev) => {
+      const next = pruneSelection(prev, properties);
+      return next.length === prev.length ? prev : next;
+    });
+  }, [properties]);
 
   return (
     <div className="space-y-6">
@@ -83,6 +125,14 @@ export default function PropertiesTab({ properties, filters, rowProps }) {
         hasActiveFilters={hasAppliedFilters}
         onApply={filters.onApply}
         onClear={filters.onClear}
+      />
+
+      <DraftSelectionBar
+        drafts={drafts}
+        selected={selected}
+        onSelectAll={() => setSelected(drafts)}
+        onClear={() => setSelected([])}
+        onPublish={() => setPublishIds(selected)}
       />
 
       <div className="grid grid-cols-1 gap-4">
@@ -103,6 +153,9 @@ export default function PropertiesTab({ properties, filters, rowProps }) {
               setReductionCustom={rowProps.setReductionCustom}
               reducingId={rowProps.reducingId}
               onReducePrice={rowProps.onReducePrice}
+              selected={selected.includes(prop.id)}
+              onSelect={(id) => setSelected((prev) => toggleId(prev, id))}
+              onPublish={(id) => setPublishIds([id])}
             />
           ))
         ) : (
@@ -115,6 +168,12 @@ export default function PropertiesTab({ properties, filters, rowProps }) {
           </div>
         )}
       </div>
+
+      <PublishDraftsDialog
+        ids={publishIds}
+        onClose={() => setPublishIds([])}
+        onDone={() => setSelected((prev) => prev.filter((id) => !publishIds.includes(id)))}
+      />
     </div>
   );
 }

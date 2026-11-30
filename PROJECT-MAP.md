@@ -1,7 +1,7 @@
 # PROJECT MAP — Frontend (Front-inmob / InfoCasa)
 
-> ⏱ **Última sincronización: 2026-11-30** (versión **1.5**: importador CSV + versionado del sistema) — actualizar al terminar cualquier feature (Regla de oro #5).
-> 🔢 **Versión del sistema: 1.5** (`package.json` `1.5.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
+> ⏱ **Última sincronización: 2026-11-30** (versión **1.6**: barra de la importación en tiempo real + publicar borradores uno/seleccionados/todos los importados) — actualizar al terminar cualquier feature (Regla de oro #5).
+> 🔢 **Versión del sistema: 1.6** (`package.json` `1.6.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
 
 > **Capa 4 (Estado real).** Fuente de verdad del ESTADO del frontend. El código manda sobre este mapa.
 > Sincronizar tras cada feature (STEP 7 de `.ai/workflows/create-feature.workflow.md`).
@@ -30,10 +30,10 @@ src/
 │                            useHomeSearch, useLocationSearch, useGeoapifyPlaces, useUserProvince, useToast,
 │                            useRegisterQrScan, useContactForm,
 │                            useNotifications, usePropertyStatus, useQrStats,
-│                            usePropertyImport (importación CSV: subida + polling del estado),
+│                            usePropertyImport (importación CSV: subida + polling del estado), usePublishDrafts (publicar borradores en lote),
 │                            Guía: useGuideDirectory, useGuideAdvertiser, useGuideListings, useGuideInquiries, useGuideAdmin, useDocumentMeta
 │                            (+ helpers puros: property.mappers, properties.query, usePropertyDetail.helpers, 
-│                            dashboardData.helpers, infocoinPurchase.helpers, guide.mappers, guide.payloads, guide.query, propertyImport.helpers)
+│                            dashboardData.helpers, infocoinPurchase.helpers, guide.mappers, guide.payloads, guide.query, propertyImport.helpers, publishDrafts.helpers)
 ├── common/components/    ← Layout, PropertyCard, PlanStatusCard, ToastContainer, Pagination,
 │                            WhatsAppButton, Loader, Logo, FooterLogo, EmailVerificationBanner, UserMenu, 
 │                            PasswordInput, OneTimePaymentNote, ArchivePolicyNote,
@@ -106,6 +106,7 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - **Alertas de búsqueda** (vía `api/searchAlerts.js`): `search-alerts` (CRUD), `my-received-alerts`. Hook: `useSearchAlerts`.
 - **Notificaciones:** `notifications`, `notifications/unread-count`, `notifications/{id}/read`, `notifications/read-all` (polling 30 s, `useNotifications`).
 - **InfoCasa Guía** (vía `api/guide.js`, spec `guide/directory`): públicas `guide/categories`, `guide/listings` (búsqueda), `guide/listings/{slug}` (+ `/view`, `/inquiries`), `guide/advertisers/{slug}`; panel `guide/me/advertiser` (GET/POST/PUT, `/logo`), `guide/me/listings` (CRUD, `/toggle-status`, `/duplicate`, `/photos`, `/photos/order`, `/photos/{photo}`), `guide/me/inquiries` (+ `/{id}/read`); admin `guide/admin/{advertisers,listings,categories,trades}` (+ `/moderate`, `/status`). Hooks: `useGuideDirectory`, `useGuideAdvertiser`, `useGuideListings`, `useGuideInquiries`, `useGuideAdmin`.
+- **Publicar borradores** (spec `dashboard/bulk_publish`): `properties/bulk-publish` (POST `{ ids }`, hook `usePublishDrafts`; usado por el botón "Publicar" de cada borrador, "Publicar seleccionadas" y la pregunta "¿Querés publicar todas las propiedades importadas ahora?" al terminar una importación (`ImportPublishPrompt`, con `created_property_ids`)).
 - **Importación CSV** (vía `api/propertyImports.js`, spec `dashboard/csv_import`): `properties/import` (POST multipart), `properties/imports/{id}` (polling cada 3 s mientras `queued|processing`), `properties/import/template` (link directo de descarga, `API_BASE_URL`). Hook: `usePropertyImport` (`useUploadPropertyImport`, `usePropertyImportStatus`; al terminar invalida `me_properties` y `publication_quota`).
 - **Contacto:** `contact` (POST público, `useContactForm`). ⚠️ `api:surface` lo marca como no documentado en el contrato del backend.
 
@@ -122,13 +123,13 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 
 ## Tests (`src/test/`)
 
-**Vitest + Testing Library sobre `happy-dom`** (entorno en `vite.config.js`). **Gate duro en CI** (`npm run test`). Hoy: `components/CheckoutModal`, `components/PlanStatusCard`, `components/SubscriptionStatusCard`, `components/PropertyRow`, `components/SearchFilters`, `components/Loader`, `components/LocationGateModal`, `components/WelcomeModal`, `components/Pagination`, `components/PropertyCard`, `hooks/usePlans`, `hooks/useUserProvince`, `hooks/useHomeSearch`, `hooks/propertiesQuery`, `hooks/propertyMappers`, `store/useAuthStore`, `helpers/crossNav`, `helpers/userProvince`, `helpers/locationSearch`, `helpers/pagination`, `helpers/videoUpload`, `helpers/floorPlan`, `helpers/infocoinPurchase`, `helpers/tracking`, `hooks/useInfocoins`, `hooks/guideMappers`, `hooks/guideQuery`, `hooks/useGuide`, `components/GuideComponents`, `components/PublishPropertyMenu`, `components/CsvImportModal`, `hooks/propertyImportHelpers`, `components/VersionesPage`, `setup.js` (34 archivos, 287 tests al 2026-11-30). **`setup.js`** quita `Element.prototype.animate` para que framer-motion use su animador JS en happy-dom (evita las unhandled rejections de `Animation.cancel` que hacían salir a vitest con código 1). **Regla:** funcionalidad importante nueva (botón con lógica, componente, hook, helper) suma test — ver `.ai/policies/architecture-policies.yaml` → `testing.reglas`. Cobertura a ampliar en hooks de datos críticos (ver deuda).
+**Vitest + Testing Library sobre `happy-dom`** (entorno en `vite.config.js`). **Gate duro en CI** (`npm run test`). Hoy: `components/CheckoutModal`, `components/PlanStatusCard`, `components/SubscriptionStatusCard`, `components/PropertyRow`, `components/SearchFilters`, `components/Loader`, `components/LocationGateModal`, `components/WelcomeModal`, `components/Pagination`, `components/PropertyCard`, `hooks/usePlans`, `hooks/useUserProvince`, `hooks/useHomeSearch`, `hooks/propertiesQuery`, `hooks/propertyMappers`, `store/useAuthStore`, `helpers/crossNav`, `helpers/userProvince`, `helpers/locationSearch`, `helpers/pagination`, `helpers/videoUpload`, `helpers/floorPlan`, `helpers/infocoinPurchase`, `helpers/tracking`, `hooks/useInfocoins`, `hooks/guideMappers`, `hooks/guideQuery`, `hooks/useGuide`, `components/GuideComponents`, `components/PublishPropertyMenu`, `components/CsvImportModal`, `hooks/propertyImportHelpers`, `components/VersionesPage`, `components/PublishDrafts`, `hooks/publishDraftsHelpers`, `hooks/usePropertyFormImportedLocation`, `setup.js` (37 archivos, 302 tests al 2026-11-30, versión 1.6). **`setup.js`** quita `Element.prototype.animate` para que framer-motion use su animador JS en happy-dom (evita las unhandled rejections de `Animation.cancel` que hacían salir a vitest con código 1). **Regla:** funcionalidad importante nueva (botón con lógica, componente, hook, helper) suma test — ver `.ai/policies/architecture-policies.yaml` → `testing.reglas`. Cobertura a ampliar en hooks de datos críticos (ver deuda).
 
 
 ## Versionado (desde 1.5)
 - **Regla de oro** en `CLAUDE.md`: cada cambio sube la versión menor (1.5 → 1.6); la mayor (2.0) solo si lo pide el usuario. Front y back comparten número.
 - Se registra en 3 lugares: `src/data/versions.js` (notas **públicas**, sin detalles técnicos ni de seguridad), `CHANGELOG.md` (técnico, interno) y `package.json` (`X.Y.0`) + `config/app.php` `version` del back (env `APP_VERSION`).
-- Historial público hoy: 1.0 (17/11 lanzamiento) · 1.1 (20/11 destacados permanentes, súper destacadas, archivado, pago único) · 1.2 (23/11 plano + pop-up) · 1.3 (24/11 vistas en tarjetas, soporte@) · 1.4 (25/11 InfoCasa Guía) · 1.5 (28/11 importación CSV). La página de versiones no se anuncia como novedad en ninguna nota pública.
+- Historial público hoy: 1.0 (17/11 lanzamiento) · 1.1 (20/11 destacados permanentes, súper destacadas, archivado, pago único) · 1.2 (23/11 plano + pop-up) · 1.3 (24/11 vistas en tarjetas, soporte@) · 1.4 (25/11 InfoCasa Guía) · 1.5 (28/11 importación CSV) · 1.6 (30/11 progreso de la importación en tiempo real + publicar borradores desde la lista y en lote). La página de versiones no se anuncia como novedad en ninguna nota pública.
 - Test `components/VersionesPage`: `package.json` = `CURRENT_VERSION`, orden descendente, formato de entradas.
 
 ## Pendientes de deploy (a hacer a mano)
@@ -138,6 +139,11 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - Promoción: `docs/versionado-y-mapas` → `QA` → PR `QA` → `production`.
 
 ## Deuda técnica / drift conocido
+
+### Ciclo 2026-11-30 (versión 1.6: progreso de la importación + publicar en lote)
+- ✅ **Barra de la importación**: el back guarda el progreso fila por fila (antes por tramo de 20 → "0 de N" ~10 min). Front: polling también con la pestaña oculta, barra indeterminada "Preparando y descargando fotos…" hasta la primera fila, `me_properties` se refresca a medida que avanza.
+- ✅ **Publicar borradores**: `PublishDraftsDialog` (confirmación + resultado), botón "Publicar" y casilla en cada borrador (`PropertyRow`), barra "Publicar seleccionadas (N)" (`PropertiesTab`), al terminar una importación con borradores, `ImportPublishPrompt` pregunta "¿Querés publicar todas las propiedades importadas ahora?" → "Publicar todas (N)" o "Dejarlas en borrador" (cerrar sin elegir = borrador; con 0 creadas no pregunta). Specs `dashboard/bulk_publish`, back `properties/bulk_publish`.
+- ✅ Verificado que editar y guardar una propiedad importada (ubicación de ciudad, barrio null) mantiene su `location_id` (test `hooks/usePropertyFormImportedLocation`).
 
 ### Ciclo 2026-11-30 (versionado del sistema, dentro de la 1.5)
 - ✅ **Regla de oro de versionado** (CLAUDE.md) + `CHANGELOG.md` + `package.json` `1.5.0`. `data/versions.js` con historial retroactivo 1.0 → 1.5 armado del git log (fechas reales de commits). `/versiones` y el link del footer ya existían desde 1.0; el footer muestra "Versión 1.5". (Se armó primero una 1.6 "historial de novedades" y se quitó a pedido del usuario: el versionado entra en la 1.5.)
