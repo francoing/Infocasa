@@ -1,7 +1,8 @@
 import React from "react";
 import { useLocation } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
-import { trackWhatsApp } from "../../lib/tracking";
+import { trackWhatsApp, propertyIdFromPath } from "../../lib/tracking";
+import { useContactTracking } from "../../hooks/useSiteTracking";
 import { cn } from "../../lib/utils";
 
 const WHATSAPP_NUMBER = "5493816334056";
@@ -22,7 +23,12 @@ export default function WhatsAppButton({
   const { pathname } = useLocation();
   const text = message ? `?text=${encodeURIComponent(message)}` : "";
   const whatsappUrl = `https://wa.me/${phone}${text}`;
-  const onClick = () => trackWhatsApp(pathname, trackingParams);
+  const trackContact = useContactTracking();
+  const onClick = () => {
+    trackWhatsApp(pathname, trackingParams);
+    // Desde una ficha de propiedad, el clic cuenta como contacto de esa propiedad (métricas del admin).
+    if (!trackingParams?.section) trackContact("whatsapp", propertyIdFromPath(pathname));
+  };
 
   if (variant === "inline") {
     return (

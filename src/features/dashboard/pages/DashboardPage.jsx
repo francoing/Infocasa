@@ -13,6 +13,7 @@ import SentLeadsTab from "../components/SentLeadsTab";
 import PropertiesTab from "../components/PropertiesTab";
 import AdminUsersTab from "../components/AdminUsersTab";
 import AdminPropertiesTab from "../components/AdminPropertiesTab";
+import AdminMetricsTab from "../components/metrics/AdminMetricsTab";
 import CertificationsTab from "../components/CertificationsTab";
 import LeadsTab from "../components/LeadsTab";
 import PlanPickerModal from "../components/PlanPickerModal";
@@ -30,7 +31,7 @@ export default function DashboardPage() {
   const {
     user, isAdmin, isBuyer,
     favorites, sentLeads, removeFavorite,
-    properties, leads, adminUsers, adminProperties, pendingCertifications,
+    properties, leads, adminUsers, pendingCertifications,
     userPlan, plansList, loading,
     showCheckout, setShowCheckout,
     reductionPercent, setReductionPercent, reductionCustom, setReductionCustom, reducingId, handleReducePrice,
@@ -180,6 +181,8 @@ export default function DashboardPage() {
             }}
           />
         );
+      case "admin_metrics":
+        return isAdmin ? <AdminMetricsTab /> : null;
       case "admin_users":
         return isAdmin ? (
           <AdminUsersTab
@@ -191,10 +194,7 @@ export default function DashboardPage() {
         ) : null;
       case "admin_properties":
         return isAdmin ? (
-          <AdminPropertiesTab
-            adminProperties={adminProperties}
-            onDeleteProperty={confirmModerateProperty}
-          />
+          <AdminPropertiesTab onDeleteProperty={confirmModerateProperty} />
         ) : null;
       case "certifications":
         return isAdmin ? (
