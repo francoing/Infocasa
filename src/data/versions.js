@@ -15,6 +15,7 @@ export const VERSIONS = [
       "Nuevo panel de métricas para el equipo de InfoCasa: cuántas personas visitan el sitio, en qué días y horarios, y desde qué dispositivos.",
       "Ranking de las propiedades más vistas y de las que generan más consultas, con su tasa de conversión.",
       "Filtros por fechas, zona, tipo de propiedad, operación e inmobiliaria para analizar cada segmento.",
+      "Resumen por inmobiliaria con sus visitas, consultas, destacados e InfoMonedas, y reportes diarios, semanales y mensuales que llegan por mail y se pueden descargar en Excel.",
       "En la ficha de cada propiedad, el teléfono del anunciante ahora se puede tocar para llamar directo.",
     ],
   },

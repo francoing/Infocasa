@@ -7,8 +7,8 @@ import AdminMetricsTab from "@/features/dashboard/components/metrics/AdminMetric
 import AdminPropertiesTab from "@/features/dashboard/components/AdminPropertiesTab";
 import HourHeatmap from "@/features/dashboard/components/metrics/HourHeatmap";
 
-const { get } = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock("@/api/api", () => ({ api: { get, post: vi.fn(() => Promise.resolve({})) } }));
+const { get, download } = vi.hoisted(() => ({ get: vi.fn(), download: vi.fn() }));
+vi.mock("@/api/api", () => ({ api: { get, download, post: vi.fn(() => Promise.resolve({})) } }));
 
 const FILTERS = {
   data: {
@@ -53,7 +53,27 @@ const RANKING = {
   meta: { current_page: 1, last_page: 1, total: 1, per_page: 20, from: 1, to: 1 },
 };
 
+const PUBLISHERS = {
+  data: [{ id: 2, name: "Silvina Hill", email: "s@x.com", agency: "Inmo Norte", plan: "Inmobiliaria Pro", plan_status: "active", plan_ends_at: "2026-12-30", properties: 47, published: 40, views: 900, leads: 10, whatsapp: 8, phone: 2, contacts: 20, conversion: 2.2, featured_total: 5, featured_in_range: 1, infocoins_total: 12, infocoins_in_range: 3 }],
+  meta: { current_page: 1, last_page: 1, total: 1, per_page: 20, from: 1, to: 1 },
+};
+
+const REPORT = {
+  data: {
+    period: "week", label: "Semanal",
+    range: { from: "2026-11-23", to: "2026-11-29", days: 7 },
+    previous_range: { from: "2026-11-16", to: "2026-11-22", days: 7 },
+    kpis: [{ key: "visits", value: 300, previous: 200, delta: 50 }, { key: "conversion", value: 2.5, previous: 0, delta: null }],
+    top_properties: [{ id: 7, title: "Casa en Yerba Buena", publisher: "Inmo Norte", views: 90, contacts: 6 }],
+    top_publishers: [{ id: 2, name: "Inmo Norte", views: 900, contacts: 20, conversion: 2.2 }],
+    sources: [{ key: "google", visits: 200, visitors: 1 }],
+    devices: [{ key: "mobile", visits: 250, visitors: 1 }],
+  },
+};
+
 function route(url, opts) {
+  if (url === "/admin/metrics/publishers") return Promise.resolve(PUBLISHERS);
+  if (url === "/admin/reports/summary") return Promise.resolve(REPORT);
   if (url === "/admin/metrics/filters") return Promise.resolve(FILTERS);
   if (url === "/admin/metrics/traffic") return Promise.resolve(TRAFFIC);
   if (url === "/admin/metrics/properties/summary") return Promise.resolve(SUMMARY);
@@ -103,6 +123,40 @@ describe("AdminMetricsTab", () => {
     fireEvent.change(screen.getAllByRole("combobox").find((el) => [...el.options].some((o) => o.text === "Inmo Norte")), { target: { value: "4" } });
     await waitFor(() =>
       expect(get).toHaveBeenCalledWith("/admin/metrics/properties", { params: expect.objectContaining({ agency_id: "4", sort: "views" }) })
+    );
+  });
+});
+
+describe("Inmobiliarias y Reportes", () => {
+  it("muestra el valor por inmobiliaria con plan y filtra por estado del plan", async () => {
+    wrap(<AdminMetricsTab />);
+    fireEvent.click(await screen.findByRole("tab", { name: /Inmobiliarias/ }));
+    expect(await screen.findByText(/Inmobiliaria Pro/)).toBeInTheDocument();
+    expect(screen.getByText(/vence 30\/12/)).toBeInTheDocument();
+    expect(screen.getByText("40 / 47")).toBeInTheDocument();
+    const planSelect = screen.getAllByRole("combobox").find((el) => [...el.options].some((o) => o.text === "Vencido"));
+    fireEvent.change(planSelect, { target: { value: "expired" } });
+    await waitFor(() =>
+      expect(get).toHaveBeenCalledWith("/admin/metrics/publishers", { params: expect.objectContaining({ plan_status: "expired", sort: "contacts" }) })
+    );
+  });
+
+  it("reporte por período con variación y descarga CSV del período", async () => {
+    download.mockResolvedValue({ blob: new Blob(["a;b"]), filename: "infocasa-publishers-2026-11-23_2026-11-29.csv" });
+    globalThis.URL.createObjectURL = vi.fn(() => "blob:x");
+    globalThis.URL.revokeObjectURL = vi.fn();
+    wrap(<AdminMetricsTab />);
+    fireEvent.click(await screen.findByRole("tab", { name: /Reportes/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Semanal" }));
+    expect(await screen.findByText("Visitas al sitio")).toBeInTheDocument();
+    expect(screen.getByText("+50%")).toBeInTheDocument();
+    await waitFor(() => expect(get).toHaveBeenCalledWith("/admin/reports/summary", { params: expect.objectContaining({ period: "week" }) }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Inmobiliarias" }));
+    await waitFor(() =>
+      expect(download).toHaveBeenCalledWith("/admin/reports/export", {
+        params: expect.objectContaining({ dataset: "publishers", from: "2026-11-23", to: "2026-11-29" }),
+      })
     );
   });
 });

@@ -10,6 +10,9 @@ import {
   shortDate,
   withShare,
   SOURCE_LABELS,
+  csvFilename,
+  formatKpi,
+  rangeLabel,
 } from "@/hooks/adminMetrics.helpers";
 
 describe("adminMetrics.helpers", () => {
@@ -56,5 +59,13 @@ describe("adminMetrics.helpers", () => {
     expect(formatPercent(12.345)).toBe("12,3%");
     expect(labelFor(SOURCE_LABELS, "google")).toBe("Google");
     expect(labelFor(SOURCE_LABELS, "raro")).toBe("raro");
+  });
+
+  it("reportes: KPI, rango y nombre del CSV", () => {
+    expect(formatKpi("conversion", 2.5)).toBe("2,5%");
+    expect(formatKpi("visits", 1500)).toBe("1.500");
+    expect(rangeLabel({ from: "2026-12-01", to: "2026-12-01" })).toBe("01/12");
+    expect(rangeLabel({ from: "2026-11-23", to: "2026-11-29" })).toBe("23/11 al 29/11");
+    expect(csvFilename("leads", { from: "2026-11-01", to: "2026-11-30" })).toBe("infocasa-leads-2026-11-01_2026-11-30.csv");
   });
 });

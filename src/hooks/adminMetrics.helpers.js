@@ -123,3 +123,58 @@ export function withShare(rows = [], field = "visits") {
   const total = rows.reduce((sum, r) => sum + (r[field] || 0), 0);
   return rows.map((r) => ({ ...r, share: total > 0 ? Math.round(((r[field] || 0) / total) * 1000) / 10 : 0 }));
 }
+
+export const PLAN_STATUS_LABELS = { active: "Vigente", expired: "Vencido", none: "Sin plan" };
+
+export const PUBLISHER_SORT_OPTIONS = [
+  { value: "contacts", label: "Más contactos" },
+  { value: "views", label: "Más vistas" },
+  { value: "conversion", label: "Mejor conversión" },
+  { value: "properties", label: "Más propiedades" },
+  { value: "infocoins", label: "Más InfoMonedas usadas" },
+  { value: "featured", label: "Más destacadas" },
+];
+
+export const PERIOD_OPTIONS = [
+  { value: "day", label: "Diario" },
+  { value: "week", label: "Semanal" },
+  { value: "month", label: "Mensual" },
+];
+
+export const KPI_LABELS = {
+  visits: "Visitas al sitio",
+  visitors: "Visitantes únicos",
+  property_views: "Vistas de propiedades",
+  contacts: "Contactos",
+  leads: "Formularios",
+  whatsapp: "Clics en WhatsApp",
+  phone: "Clics en teléfono",
+  conversion: "Conversión",
+  new_properties: "Propiedades publicadas",
+  new_users: "Usuarios nuevos",
+  new_subscriptions: "Planes pagos contratados",
+  infocoins_assigned: "InfoMonedas asignadas",
+};
+
+export const CSV_DATASETS = [
+  { value: "properties", label: "Propiedades" },
+  { value: "publishers", label: "Inmobiliarias" },
+  { value: "traffic", label: "Tráfico por día" },
+  { value: "leads", label: "Formularios recibidos" },
+];
+
+/** Valor de un KPI para mostrar (la conversión va en %). */
+export function formatKpi(key, value) {
+  return key === "conversion" ? formatPercent(value) : formatNumber(value);
+}
+
+/** Rango legible: "01/12" o "23/11 al 29/11". */
+export function rangeLabel(range) {
+  if (!range) return "";
+  return range.from === range.to ? shortDate(range.from) : `${shortDate(range.from)} al ${shortDate(range.to)}`;
+}
+
+/** Nombre del CSV si el servidor no lo informa. */
+export function csvFilename(dataset, params = {}) {
+  return `infocasa-${dataset}${params.from ? `-${params.from}` : ""}${params.to ? `_${params.to}` : ""}.csv`;
+}

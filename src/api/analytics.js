@@ -17,6 +17,15 @@ export const analyticsApi = {
   /** Resumen de contactos y conversión. GET /admin/metrics/properties/summary */
   getPropertySummary: (params) => api.get("/admin/metrics/properties/summary", { params }),
 
+  /** Valor por inmobiliaria / publicador. GET /admin/metrics/publishers */
+  getPublisherRanking: (params) => api.get("/admin/metrics/publishers", { params }),
+
+  /** Reporte por período vs. el anterior. GET /admin/reports/summary */
+  getReport: (params) => api.get("/admin/reports/summary", { params }),
+
+  /** Descarga CSV (`dataset` = properties | publishers | traffic | leads). GET /admin/reports/export */
+  exportCsv: (params) => api.download("/admin/reports/export", { params }),
+
   /** Opciones de los selectores de filtros. GET /admin/metrics/filters */
   getFilterOptions: () => api.get("/admin/metrics/filters"),
 

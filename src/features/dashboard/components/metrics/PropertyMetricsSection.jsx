@@ -111,6 +111,7 @@ export default function PropertyMetricsSection({ range, options }) {
         onSortChange={setSort}
         onPageChange={setPage}
         loading={ranking.isFetching}
+        exportParams={params}
       />
     </div>
   );

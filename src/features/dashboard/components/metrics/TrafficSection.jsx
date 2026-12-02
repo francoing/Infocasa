@@ -12,6 +12,7 @@ import StatTile from "./StatTile";
 import DailyChart from "./DailyChart";
 import HourHeatmap from "./HourHeatmap";
 import BarList from "./BarList";
+import CsvButton from "./CsvButton";
 
 const selectClass =
   "px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500";
@@ -35,6 +36,7 @@ export default function TrafficSection({ range, options }) {
   return (
     <div className={isFetching ? "space-y-4 opacity-70 transition-opacity" : "space-y-4 transition-opacity"}>
       <div className="flex flex-wrap gap-2">
+        <CsvButton dataset="traffic" params={{ ...range, device, source }} label="CSV por día" />
         <select className={selectClass} value={device} onChange={(e) => setDevice(e.target.value)} aria-label="Dispositivo">
           <option value="">Todos los dispositivos</option>
           {(options?.devices ?? Object.keys(DEVICE_LABELS)).map((d) => (

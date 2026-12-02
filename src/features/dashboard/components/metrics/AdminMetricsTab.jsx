@@ -1,27 +1,37 @@
 import React, { useState } from "react";
-import { BarChart3, Building2 } from "lucide-react";
+import { BarChart3, Building2, FileText, Users } from "lucide-react";
 import { presetRange } from "@/hooks/adminMetrics.helpers";
 import { useMetricFilterOptions } from "@/hooks/useAdminMetrics";
 import { cn } from "@/lib/utils";
 import DateRangeFilter from "./DateRangeFilter";
 import TrafficSection from "./TrafficSection";
 import PropertyMetricsSection from "./PropertyMetricsSection";
+import PublishersSection from "./PublishersSection";
+import ReportsSection from "./ReportsSection";
 
 const SECTIONS = [
   { id: "traffic", label: "Tráfico del sitio", icon: BarChart3 },
   { id: "properties", label: "Propiedades y contactos", icon: Building2 },
+  { id: "publishers", label: "Inmobiliarias", icon: Users },
+  { id: "reports", label: "Reportes", icon: FileText },
 ];
 
-/** Pestaña admin "Métricas": tráfico (quién, cuándo, desde dónde) y propiedades (vistas, contactos, conversión). */
+const SECTION_COMPONENTS = { traffic: TrafficSection, properties: PropertyMetricsSection, publishers: PublishersSection };
+
+/**
+ * Pestaña admin "Métricas": tráfico (quién, cuándo, desde dónde), propiedades (vistas, contactos,
+ * conversión), inmobiliarias (valor que les damos) y reportes por período con CSV.
+ */
 export default function AdminMetricsTab() {
   const [section, setSection] = useState("traffic");
   const [range, setRange] = useState(() => presetRange(30));
   const options = useMetricFilterOptions();
+  const Section = SECTION_COMPONENTS[section] ?? TrafficSection;
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex rounded-xl bg-white border border-slate-100 shadow-sm p-1" role="tablist">
+        <div className="flex flex-wrap rounded-xl bg-white border border-slate-100 shadow-sm p-1" role="tablist">
           {SECTIONS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -38,17 +48,17 @@ export default function AdminMetricsTab() {
             </button>
           ))}
         </div>
-        <DateRangeFilter value={range} onChange={setRange} />
+        {section !== "reports" && <DateRangeFilter value={range} onChange={setRange} />}
       </div>
 
       <p className="text-[11px] text-slate-500">
         Horarios de Argentina. Se cuentan las visitas desde la versión 1.7 (sin admins ni páginas privadas); las vistas de propiedades incluyen el historial anterior.
       </p>
 
-      {section === "traffic" ? (
-        <TrafficSection range={range} options={options.data} />
+      {section === "reports" ? (
+        <ReportsSection options={options.data} />
       ) : (
-        <PropertyMetricsSection range={range} options={options.data} />
+        <Section range={range} options={options.data} />
       )}
     </div>
   );

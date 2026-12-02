@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { analyticsApi } from "../api/analytics";
 import { mapProperty } from "./useProperties";
 import { readPaginated } from "../lib/pagination";
-import { cleanParams } from "./adminMetrics.helpers";
+import { cleanParams, csvFilename } from "./adminMetrics.helpers";
 
 /**
  * Datos del panel de métricas del admin y del listado de moderación con filtros
@@ -41,6 +41,47 @@ export function usePropertyRanking(filters, page = 1, { enabled = true } = {}) {
     enabled,
     staleTime: STALE,
     placeholderData: keepPreviousData,
+  });
+}
+
+export function usePublisherRanking(filters, page = 1, { enabled = true } = {}) {
+  const params = cleanParams({ ...filters, page });
+  return useQuery({
+    queryKey: ["admin_metrics", "publishers", params],
+    queryFn: async () => readPaginated(await analyticsApi.getPublisherRanking(params)),
+    enabled,
+    staleTime: STALE,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useMetricsReport(filters, { enabled = true } = {}) {
+  const params = cleanParams(filters);
+  return useQuery({
+    queryKey: ["admin_metrics", "report", params],
+    queryFn: async () => (await analyticsApi.getReport(params))?.data ?? null,
+    enabled,
+    staleTime: STALE,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Descarga un CSV del panel. `mutate({ dataset, ...filtros })`. */
+export function useCsvExport() {
+  return useMutation({
+    mutationFn: async ({ dataset, ...filters }) => {
+      const params = cleanParams({ ...filters, dataset });
+      const { blob, filename } = await analyticsApi.exportCsv(params);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename && filename !== "infocasa.csv" ? filename : csvFilename(dataset, params);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return a.download;
+    },
   });
 }
 

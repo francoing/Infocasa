@@ -5,9 +5,10 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
-## 1.7 — 2026-12-02 · Métricas del panel admin (tráfico y propiedades) + filtros
+## 1.7 — 2026-12-02 · Métricas del panel admin (tráfico, propiedades, inmobiliarias y reportes) + filtros
 - Registro propio de visitas (back `POST /track`, spec back `analytics/admin_metrics`): `router/SiteTracker` + hook `useSiteTracking` (una vista por cambio de página pública; sin admins ni páginas privadas; ids aleatorios de visitante/sesión; referrer + UTM de la primera página de la sesión). `useContactTracking`: clic de WhatsApp desde una ficha (`WhatsAppButton`) y del teléfono del anunciante, que pasa a ser link `tel:` en `PropertyContactForm`. Helpers `siteTracking.helpers`. Convive con GTM.
 - Pestaña admin **Métricas** (`dashboard/components/metrics/`): `AdminMetricsTab`, `DateRangeFilter`, `TrafficSection`, `PropertyMetricsSection`, `PropertyRankingTable`, `PropertyFilterFields`, `DailyChart` (SVG con tooltip), `HourHeatmap` (día × hora), `BarList`, `StatTile`. `api/analytics.js` + hook `useAdminMetrics` + helpers `adminMetrics.helpers`.
+- Secciones **Inmobiliarias** (`PublishersSection`: plan, propiedades, vistas, contactos, conversión, destacadas e InfoMonedas por publicador, con filtros) y **Reportes** (`ReportsSection`: diario/semanal/mensual vs. período anterior, top propiedades e inmobiliarias, filtros). Descargas CSV con `CsvButton` → `useCsvExport` → `api.download` (nuevo método del cliente HTTP, devuelve `{ blob, filename }`). Hooks `usePublisherRanking`, `useMetricsReport`, `useCsvExport`.
 - **Moderación de propiedades** con filtros (texto, operación, tipo, zona, provincia, ciudad, inmobiliaria, publicador, estado) y paginado del backend (`useAdminPropertiesList`); ya no recibe `adminProperties` del dashboard. Muestra la moneda real y el estado en español.
 - Tests `helpers/siteTracking`, `helpers/adminMetrics`, `hooks/useSiteTracking`, `components/AdminMetrics`. Spec `admin/metrics`.
 

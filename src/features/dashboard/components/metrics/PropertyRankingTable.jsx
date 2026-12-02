@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Pagination from "@/common/components/Pagination";
 import { OPERATION_LABELS, SORT_OPTIONS, formatNumber, formatPercent, labelFor } from "@/hooks/adminMetrics.helpers";
 import { cn } from "@/lib/utils";
+import CsvButton from "./CsvButton";
 
 const NUM_COLUMNS = [
   { key: "views", label: "Vistas", sort: "views" },
@@ -13,11 +14,14 @@ const NUM_COLUMNS = [
 ];
 
 /** Ranking de propiedades con orden elegible y paginado. */
-export default function PropertyRankingTable({ rows, meta, sort, onSortChange, onPageChange, loading }) {
+export default function PropertyRankingTable({ rows, meta, sort, onSortChange, onPageChange, loading, exportParams }) {
   return (
     <section className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b border-slate-100">
         <h4 className="text-xs font-black text-slate-500 uppercase tracking-widest">Ranking de propiedades</h4>
+        <div className="flex flex-wrap items-center gap-2">
+        {exportParams && <CsvButton dataset="properties" params={exportParams} />}
+        {exportParams && <CsvButton dataset="leads" params={exportParams} label="CSV de formularios" />}
         <select
           className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700"
           value={sort}
@@ -28,6 +32,7 @@ export default function PropertyRankingTable({ rows, meta, sort, onSortChange, o
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
         </select>
+        </div>
       </div>
       <div className={cn("overflow-x-auto", loading && "opacity-60")}>
         <table className="w-full text-left border-collapse">
