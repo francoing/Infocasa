@@ -1,6 +1,8 @@
 import React from "react";
 import { CheckCircle2, MessageCircle, Phone } from "lucide-react";
+import { useParams } from "react-router-dom";
 import loadingIcon from "@/assets/img/Icono.png";
+import { useContactTracking } from "@/hooks/useSiteTracking";
 
 /** Card de contacto con el anunciante: datos del publisher + formulario de lead. */
 export default function PropertyContactForm({
@@ -14,6 +16,9 @@ export default function PropertyContactForm({
   submitError,
 }) {
   const setField = (field) => (e) => setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+  const { id: propertyId } = useParams();
+  const trackContact = useContactTracking();
+  const phoneDigits = `${publisher?.phoneArea ?? ""}${publisher?.phoneNumber ?? ""}`.replace(/[^\d]/g, "");
 
   return (
     <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm space-y-6">
@@ -28,9 +33,13 @@ export default function PropertyContactForm({
             <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Inmobiliaria / Agente</p>
             <h4 className="font-bold text-slate-900 text-base leading-tight">{publisher.name}</h4>
             {publisher.phoneArea && publisher.phoneNumber && (
-              <p className="text-xs text-slate-500 font-bold mt-1 flex items-center gap-1">
+              <a
+                href={`tel:${phoneDigits}`}
+                onClick={() => trackContact("phone", propertyId)}
+                className="text-xs text-slate-500 font-bold mt-1 flex items-center gap-1 hover:text-blue-600"
+              >
                 <Phone className="w-3.5 h-3.5" /> ({publisher.phoneArea}) {publisher.phoneNumber}
-              </p>
+              </a>
             )}
           </div>
         </div>

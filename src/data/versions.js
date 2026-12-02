@@ -8,6 +8,18 @@
 
 export const VERSIONS = [
   {
+    version: "1.7",
+    date: "2026-12-02",
+    title: "Más control sobre las visitas y los contactos",
+    highlights: [
+      "Nuevo panel de métricas para el equipo de InfoCasa: cuántas personas visitan el sitio, en qué días y horarios, y desde qué dispositivos.",
+      "Ranking de las propiedades más vistas y de las que generan más consultas, con su tasa de conversión.",
+      "Filtros por fechas, zona, tipo de propiedad, operación e inmobiliaria para analizar cada segmento.",
+      "Resumen por inmobiliaria con sus visitas, consultas, destacados e InfoMonedas, y reportes diarios, semanales y mensuales que llegan por mail y se pueden descargar en Excel.",
+      "En la ficha de cada propiedad, el teléfono del anunciante ahora se puede tocar para llamar directo.",
+    ],
+  },
+  {
     version: "1.6",
     date: "2026-11-30",
     title: "Importación en tiempo real y publicación en un clic",

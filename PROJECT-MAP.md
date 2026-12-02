@@ -1,7 +1,7 @@
 # PROJECT MAP — Frontend (Front-inmob / InfoCasa)
 
-> ⏱ **Última sincronización: 2026-11-30** (versión **1.6**: barra de la importación en tiempo real + publicar borradores uno/seleccionados/todos los importados) — actualizar al terminar cualquier feature (Regla de oro #5).
-> 🔢 **Versión del sistema: 1.6** (`package.json` `1.6.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
+> ⏱ **Última sincronización: 2026-12-02** (versión **1.7**: pestaña admin Métricas + registro propio de visitas + filtros en Moderación). Anterior: 2026-11-30 (versión **1.6**: barra de la importación en tiempo real + publicar borradores uno/seleccionados/todos los importados) — actualizar al terminar cualquier feature (Regla de oro #5).
+> 🔢 **Versión del sistema: 1.7** (`package.json` `1.7.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
 
 > **Capa 4 (Estado real).** Fuente de verdad del ESTADO del frontend. El código manda sobre este mapa.
 > Sincronizar tras cada feature (STEP 7 de `.ai/workflows/create-feature.workflow.md`).
@@ -19,8 +19,8 @@
 ## Estructura (`src/`)
 ```
 src/
-├── api/api.js            ← ÚNICO cliente HTTP. Proxy mock/real (VITE_USE_MOCK), base /api/v1, Bearer de useAuthStore
-├── api/{infocoins,searchAlerts,guide,propertyImports}.js ← módulos de endpoints (envuelven api.js, sin fetch propio). Solo se importan desde hooks/ (lint)
+├── api/api.js            ← ÚNICO cliente HTTP (+ `download` → `{ blob, filename }` para CSV). Proxy mock/real (VITE_USE_MOCK), base /api/v1, Bearer de useAuthStore
+├── api/{infocoins,searchAlerts,guide,propertyImports,analytics}.js ← módulos de endpoints (envuelven api.js, sin fetch propio). Solo se importan desde hooks/ (lint)
 ├── features/{home,search,explore,property,auth,dashboard,profile,share,legal,infocoins,searchAlerts,guide}/{pages,components}   ← admin vive dentro de dashboard (no hay feature `admin`); `legal` = páginas de contenido estático (Términos/Privacidad)
 ├── store/                ← Zustand: useAuthStore · useToastStore
 ├── hooks/                ← capa de datos (react-query): useProperties, useMapProperties, usePropertyDetail, usePlans,
@@ -31,9 +31,10 @@ src/
 │                            useRegisterQrScan, useContactForm,
 │                            useNotifications, usePropertyStatus, useQrStats,
 │                            usePropertyImport (importación CSV: subida + polling del estado), usePublishDrafts (publicar borradores en lote),
+│                            useSiteTracking (visitas + clics de contacto propios, `useContactTracking`), useAdminMetrics (métricas admin + moderación filtrada),
 │                            Guía: useGuideDirectory, useGuideAdvertiser, useGuideListings, useGuideInquiries, useGuideAdmin, useDocumentMeta
 │                            (+ helpers puros: property.mappers, properties.query, usePropertyDetail.helpers, 
-│                            dashboardData.helpers, infocoinPurchase.helpers, guide.mappers, guide.payloads, guide.query, propertyImport.helpers, publishDrafts.helpers)
+│                            dashboardData.helpers, infocoinPurchase.helpers, siteTracking.helpers, adminMetrics.helpers, guide.mappers, guide.payloads, guide.query, propertyImport.helpers, publishDrafts.helpers)
 ├── common/components/    ← Layout, PropertyCard, PlanStatusCard, ToastContainer, Pagination,
 │                            WhatsAppButton, Loader, Logo, FooterLogo, EmailVerificationBanner, UserMenu, 
 │                            PasswordInput, OneTimePaymentNote, ArchivePolicyNote,
@@ -92,7 +93,7 @@ src/
 > La búsqueda **no** usa store: `SearchPage` maneja sus filtros por `searchParams` → `useProperties`. (El viejo `useFilterStore` era código muerto → eliminado.)
 
 ## Capa de datos (`hooks/`, react-query)
-Un hook por área de datos; **todas** las llamadas a la API pasan por acá (nunca desde componentes). Query keys: `["properties"]`, `["property", id]`, `["me_properties", ...]`, `["me_favorites"]`, `["leads", ...]`, `["sent_leads", ...]`, `["admin_properties"]`, `["admin_users"]`, `["admin_leads"]`, `["plans", role]`, `["userPlan", id]`, `["auth_me"]`.
+Un hook por área de datos; **todas** las llamadas a la API pasan por acá (nunca desde componentes). Query keys: `["properties"]`, `["property", id]`, `["me_properties", ...]`, `["me_favorites"]`, `["leads", ...]`, `["sent_leads", ...]`, `["admin_properties"]` (+ `["admin_properties", "list", params]` de Moderación), `["admin_metrics", …]`, `["admin_users"]`, `["admin_leads"]`, `["plans", role]`, `["userPlan", id]`, `["auth_me"]`.
 
 ## Contrato con backend (`/api/v1`)
 Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Coherencia verificable:** `npm run api:surface -- --contract <ruta al api-contract.md>` lista la superficie real del front (endpoints en `hooks/`+`store/`) y la diffea contra el contrato (drift en ambas direcciones; matching por endpoint, no por query params). Endpoints que el front consume hoy:
@@ -100,7 +101,7 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - **Catálogos:** `locations`, `property-types`, `zones`, `property-features`, `agencies` (GET/POST/PUT).
 - **Properties:** `properties`, `properties/{id}`, `properties/search` (listado paginado), `properties/map` (mapa, sin paginar, `coordinates.{lat,lng,exact}`), `properties` (POST/PUT/PATCH/DELETE; multipart con `floor_plan` opcional y `remove_floor_plan` al editar → `floor_plan_url`), `/{id}/view`, `/{id}/favorite`, `/{id}/images` (+ `order`, DELETE), `/{id}/videos` (por partes, DELETE), `/{id}/toggle-status` (pausar/reactivar, `usePropertyStatus`), `/{id}/qr-scan` (público, `useRegisterQrScan`), `/{id}/qr-stats` (`useQrStats`).
 - **Leads:** `leads`, `leads/sent`, `leads` (POST), `leads/{id}` (PATCH), `leads/{id}/reply`.
-- **Admin:** `admin/properties`, `admin/properties/{id}/verify`, `users`, `users/{id}/status`, `users/{id}` (DELETE).
+- **Admin:** `admin/properties` (con filtros y paginado, `useAdminPropertiesList`), `admin/properties/{id}/verify`, **métricas** (vía `api/analytics.js`, spec `admin/metrics`): `admin/metrics/traffic`, `admin/metrics/properties`, `admin/metrics/properties/summary`, `admin/metrics/filters`, `admin/metrics/publishers`, `admin/reports/summary`, `admin/reports/export` (CSV vía `api.download`) (`useAdminMetrics`), `users`, `users/{id}/status`, `users/{id}` (DELETE).
 - **Monetización:** `plans`, `subscriptions`, `subscriptions/mercadopago/preference`, `subscriptions/mercadopago/verify`, `me/publication-quota` (`POST publications` ya no existe).
 - **InfoMonedas** (vía `api/infocoins.js`): `infocoins/wallet`, `infocoins/packages`, `infocoins/purchase/preference`, `infocoins/purchase/verify`, `properties/{id}/infocoins` (POST), `properties/{id}/featured` (POST, destacar). Hooks: `useWallet` (saldo + `featuredBalance`), `usePackages`, `useAssignInfocoins`, `useFeatureProperty`, `useInfocoinPurchase`.
 - **Alertas de búsqueda** (vía `api/searchAlerts.js`): `search-alerts` (CRUD), `my-received-alerts`. Hook: `useSearchAlerts`.
@@ -108,6 +109,7 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - **InfoCasa Guía** (vía `api/guide.js`, spec `guide/directory`): públicas `guide/categories`, `guide/listings` (búsqueda), `guide/listings/{slug}` (+ `/view`, `/inquiries`), `guide/advertisers/{slug}`; panel `guide/me/advertiser` (GET/POST/PUT, `/logo`), `guide/me/listings` (CRUD, `/toggle-status`, `/duplicate`, `/photos`, `/photos/order`, `/photos/{photo}`), `guide/me/inquiries` (+ `/{id}/read`); admin `guide/admin/{advertisers,listings,categories,trades}` (+ `/moderate`, `/status`). Hooks: `useGuideDirectory`, `useGuideAdvertiser`, `useGuideListings`, `useGuideInquiries`, `useGuideAdmin`.
 - **Publicar borradores** (spec `dashboard/bulk_publish`): `properties/bulk-publish` (POST `{ ids }`, hook `usePublishDrafts`; usado por el botón "Publicar" de cada borrador, "Publicar seleccionadas" y la pregunta "¿Querés publicar todas las propiedades importadas ahora?" al terminar una importación (`ImportPublishPrompt`, con `created_property_ids`)).
 - **Importación CSV** (vía `api/propertyImports.js`, spec `dashboard/csv_import`): `properties/import` (POST multipart), `properties/imports/{id}` (polling cada 3 s mientras `queued|processing`), `properties/import/template` (link directo de descarga, `API_BASE_URL`). Hook: `usePropertyImport` (`useUploadPropertyImport`, `usePropertyImportStatus`; al terminar invalida `me_properties` y `publication_quota`).
+- **Métricas propias:** `track` (POST público, `useSiteTracking` montado en `router/SiteTracker`; vistas de página y clics de WhatsApp/teléfono; sin admins ni páginas privadas).
 - **Contacto:** `contact` (POST público, `useContactForm`). ⚠️ `api:surface` lo marca como no documentado en el contrato del backend.
 
 > `api:surface` solo escanea `hooks/` + `store/`: los endpoints que pasan por `src/api/{infocoins,searchAlerts,guide,propertyImports}.js` no aparecen en su listado; revisarlos a mano.
@@ -139,6 +141,12 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - Promoción: `docs/versionado-y-mapas` → `QA` → PR `QA` → `production`.
 
 ## Deuda técnica / drift conocido
+
+### Ciclo 2026-12-02 (versión 1.7: métricas del panel admin)
+- ✅ Pestaña admin **Métricas** (`dashboard/components/metrics/`, spec `admin/metrics`): Tráfico (visitas, visitantes, páginas/sesión, % celular con variación vs. período anterior, visitas por día, mapa día × hora, dispositivo, origen, ciudades, navegador, sistema, páginas) y Propiedades y contactos (vistas, contactos por canal, formularios, conversión, por tipo y operación, ranking paginado y ordenable). Rango de fechas + filtros (dispositivo/origen; texto, operación, tipo, zona, provincia, ciudad, inmobiliaria, publicador, estado).
+- ✅ Registro propio de visitas: `router/SiteTracker` + `useSiteTracking`; clics de WhatsApp desde la ficha y teléfono del anunciante (ahora `tel:`) con `useContactTracking`.
+- ✅ **Moderación de propiedades** con los mismos filtros + paginado del backend (`AdminPropertiesTab` se alimenta solo).
+- ✅ Secciones **Inmobiliarias** (valor por publicador: plan, contactos, conversión, destacadas, InfoMonedas) y **Reportes** (diario/semanal/mensual vs. anterior, CSV del período; los mails los manda el back). Botones CSV también en Tráfico y Propiedades.
 
 ### Ciclo 2026-11-30 (versión 1.6: progreso de la importación + publicar en lote)
 - ✅ **Barra de la importación**: el back guarda el progreso fila por fila (antes por tramo de 20 → "0 de N" ~10 min). Front: polling también con la pestaña oculta, barra indeterminada "Preparando y descargando fotos…" hasta la primera fila, `me_properties` se refresca a medida que avanza.
