@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
 import Layout from '../common/components/Layout';
+import SiteTracker from './SiteTracker';
 import loadingIcon from '../assets/img/Icono.png';
 
 // Lazy load pages
@@ -53,6 +54,7 @@ const LoadingFallback = () => (
 const AppRouter = () => {
   return (
     <BrowserRouter>
+      <SiteTracker />
       <Suspense fallback={<LoadingFallback />}>
         <Routes>
           <Route element={<Layout><Outlet /></Layout>}>

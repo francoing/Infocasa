@@ -96,6 +96,17 @@ const realApi = {
     return handleResponse(res);
   },
 
+  /** Descarga un archivo (ej. CSV): devuelve `{ blob, filename }`. */
+  download: async (endpoint, { params } = {}) => {
+    const headers = getHeaders();
+    headers["Accept"] = "text/csv, application/json";
+    const res = await fetch(`${API_URL}${appendParams(endpoint, params)}`, { headers });
+    if (!res.ok) await handleResponse(res);
+    const disposition = res.headers.get("Content-Disposition") || "";
+    const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+    return { blob: await res.blob(), filename: match ? decodeURIComponent(match[1]) : "infocasa.csv" };
+  },
+
   delete: async (endpoint) => {
     const res = await fetch(`${API_URL}${endpoint}`, {
       method: "DELETE",

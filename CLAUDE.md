@@ -19,7 +19,7 @@
 
 ## ⭐ Regla de oro: versionado
 
-> **Obligatorio en cada cambio al sistema.** Versión actual: **1.6** (ver `src/data/versions.js`).
+> **Obligatorio en cada cambio al sistema.** Versión actual: **1.7** (ver `src/data/versions.js`).
 
 - **Cada cambio sube la versión menor**: 1.0 → 1.1 → 1.2 … (1.9 → 1.10). **La versión mayor (2.0, 3.0) solo cuando el usuario lo pida explícitamente.**
 - **Front y back comparten el mismo número** de versión del sistema. Si un cambio toca los dos repos, es una sola versión en ambos.

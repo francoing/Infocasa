@@ -39,6 +39,7 @@ export default function DashboardTabs({ isBuyer, isAdmin, activeTab, setActiveTa
           {!isAdmin && <TabButton id="guia" {...tabProps}>InfoCasa Guía</TabButton>}
           {isAdmin && (
             <>
+              <TabButton id="admin_metrics" accent="amber" {...tabProps}>Métricas</TabButton>
               <TabButton id="admin_users" accent="amber" {...tabProps}>Gestión de Usuarios</TabButton>
               <TabButton id="admin_properties" accent="amber" {...tabProps}>Moderación Propiedades</TabButton>
               <TabButton id="certifications" accent="amber" {...tabProps}>
