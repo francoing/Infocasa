@@ -5,10 +5,15 @@ import {
   Building2, ArrowRight, Laptop, MessageCircle, CheckCircle2
 } from "lucide-react";
 import { useAuth } from "../../../hooks/useAuth";
+import { usePlanPrices } from "../../../hooks/usePlanPrices";
+
+// Precios de respaldo (ARS) mientras carga o si falla la API de planes.
+const FALLBACK_PRICES = { 4: 0, 5: 40000, 6: 80000, 7: 160000 };
 
 export default function PlanFundadorPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const prices = usePlanPrices("agent", FALLBACK_PRICES);
 
   useEffect(() => {
     if (user) {
@@ -29,22 +34,22 @@ export default function PlanFundadorPage() {
 
   const planesAgente = [
     {
-      id: 4, name: "Plan Fundador", price: 0, limit: 200, destacadas: 0,
+      id: 4, name: "Plan Fundador", price: prices[4], limit: 200, destacadas: 0,
       features: ["Hasta 200 propiedades", "Sin destacadas incluidas", "Soporte 24/7", "Asignación directa de leads"],
       highlight: false
     },
     {
-      id: 5, name: "Profesional", price: 40000, limit: 30, destacadas: 5,
+      id: 5, name: "Profesional", price: prices[5], limit: 30, destacadas: 5,
       features: ["Hasta 30 propiedades", "Incluye 5 destacadas", "Soporte 24/7"],
       highlight: false
     },
     {
-      id: 6, name: "Profesional Plus", price: 80000, limit: 100, destacadas: 15,
+      id: 6, name: "Profesional Plus", price: prices[6], limit: 100, destacadas: 15,
       features: ["Hasta 100 propiedades", "Incluye 15 destacadas", "Soporte 24/7"],
       highlight: false
     },
     {
-      id: 7, name: "Profesional Premium", price: 160000, limit: 200, destacadas: 30,
+      id: 7, name: "Profesional Premium", price: prices[7], limit: 200, destacadas: 30,
       features: ["Hasta 200 propiedades", "Incluye 30 destacadas", "Soporte prioritario"],
       highlight: true,
       badge: "Más Elegido"
@@ -213,7 +218,7 @@ export default function PlanFundadorPage() {
               {/* 👇 FORMATEO DEL PRECIO CON ARS */}
               <div className="text-3xl font-black my-4">
                 {formatPrice(plan.price)}
-                {plan.price > 0 && <span className={`text-base font-bold ${plan.highlight ? "text-slate-400" : "text-slate-500"}`}> /mes</span>}
+                {plan.price > 0 && <span className={`text-base font-bold ${plan.highlight ? "text-slate-400" : "text-slate-500"}`}> por 30 días</span>}
               </div>
               
               <ul className="space-y-3 mb-8 flex-1">
