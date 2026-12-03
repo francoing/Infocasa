@@ -34,6 +34,8 @@ export default function PropertyDetailPage() {
     setSubmitSuccess,
     submitError,
     handleSubmitLead,
+    whatsappUrl,
+    sellerName,
     toggleFavorite,
     loadingFavorite,
   } = usePropertyDetail(id);
@@ -173,6 +175,8 @@ export default function PropertyDetailPage() {
               submitSuccess={submitSuccess}
               setSubmitSuccess={setSubmitSuccess}
               submitError={submitError}
+              whatsappUrl={whatsappUrl}
+              sellerName={sellerName}
             />
           </div>
         </div>

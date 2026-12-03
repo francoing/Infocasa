@@ -17,7 +17,7 @@ const TabButton = ({ id, activeTab, setActiveTab, children, accent = "blue" }) =
 };
 
 /** Barra de tabs del dashboard, según rol (buyer / seller / admin). */
-export default function DashboardTabs({ isBuyer, isAdmin, activeTab, setActiveTab, pendingCertCount = 0 }) {
+export default function DashboardTabs({ isBuyer, isAdmin, activeTab, setActiveTab, pendingCertCount = 0, showSellers = false }) {
   const tabProps = { activeTab, setActiveTab };
 
   return (
@@ -36,6 +36,8 @@ export default function DashboardTabs({ isBuyer, isAdmin, activeTab, setActiveTa
           {!isAdmin && <TabButton id="properties" {...tabProps}>Mis Propiedades</TabButton>}
           {!isAdmin && <TabButton id="received_alerts" {...tabProps}>Clientes Interesados</TabButton>}
           <TabButton id="leads" {...tabProps}>Consultas Recibidas</TabButton>
+          {/* Inmobiliarias: vendedores que reciben las consultas en ciclo (spec dashboard/sellers). */}
+          {!isAdmin && showSellers && <TabButton id="sellers" {...tabProps}>Vendedores</TabButton>}
           {!isAdmin && <TabButton id="guia" {...tabProps}>InfoCasa Guía</TabButton>}
           {isAdmin && (
             <>

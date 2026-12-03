@@ -6,6 +6,7 @@ import { buildSearchQueryString } from "./properties.query";
 import { useToast } from "./useToast";
 import { useAuthStore } from "../store/useAuthStore";
 import { trackLead } from "../lib/tracking";
+import { openPendingWindow, redirectToWhatsApp } from "./sellers.helpers";
 import { DEFAULT_LEAD_FORM, leadFormForUser, buildRelatedFilters, rankRelatedProperties, optimisticToggleFavorite } from "./usePropertyDetail.helpers";
 
 export const usePropertyDetail = (id) => {
@@ -104,20 +105,30 @@ export const usePropertyDetail = (id) => {
     favoriteMutation.mutate(property.isFavorited);
   }, [property, favoriteMutation]);
 
-  // 5. Mutación para enviar Leads
+  // 5. Mutación para enviar Leads. El back asigna un vendedor de la inmobiliaria en
+  // ciclo y devuelve `contact.whatsapp_url`; llevamos al interesado a ese WhatsApp
+  // (spec property/lead_whatsapp_redirect).
   const submitLeadMutation = useMutation({
-    mutationFn: async (leadData) => {
+    mutationFn: async ({ pendingWindow, ...leadData }) => {
       return api.post("/leads", leadData);
     },
-    onSuccess: () => {
+    onSuccess: (res, { pendingWindow }) => {
       trackLead(id);
       // Reset: si hay sesión, vuelve a quedar precargado con los datos del usuario.
       setFormData(user ? leadFormForUser(user) : DEFAULT_LEAD_FORM);
-      toast.success("Consulta enviada con éxito. La inmobiliaria te contactará a la brevedad.");
+      const url = res?.contact?.whatsapp_url;
+      if (redirectToWhatsApp(pendingWindow, url)) {
+        toast.success("Consulta enviada. Te llevamos a WhatsApp para hablar con la inmobiliaria.");
+      } else {
+        toast.success("Consulta enviada con éxito. La inmobiliaria te contactará a la brevedad.");
+      }
       queryClient.invalidateQueries({ queryKey: ["leads"] });
     },
-    onError: () => {
-      toast.error("Error al enviar la consulta. Por favor, reintenta.");
+    onError: (err, { pendingWindow }) => {
+      pendingWindow?.close?.();
+      toast.error(err?.status === 401
+        ? "Iniciá sesión para enviar la consulta."
+        : "Error al enviar la consulta. Por favor, reintenta.");
     }
   });
 
@@ -133,7 +144,10 @@ export const usePropertyDetail = (id) => {
       toast.error("Por favor completa todos los campos obligatorios.");
       return;
     }
+    // La pestaña se abre ya (dentro del click) para que el navegador no la bloquee.
+    const pendingWindow = openPendingWindow();
     submitLeadMutation.mutate({
+      pendingWindow,
       property_id: id,
       name: formData.name,
       email: formData.email,
@@ -160,6 +174,9 @@ export const usePropertyDetail = (id) => {
     // "Enviar otro mensaje": resetea la mutación → isSuccess vuelve a false y reaparece el form.
     setSubmitSuccess: submitLeadMutation.reset,
     submitError: submitLeadMutation.error?.message || null,
+    // WhatsApp del vendedor asignado (link de respaldo si la pestaña no se abrió).
+    whatsappUrl: submitLeadMutation.data?.contact?.whatsapp_url || null,
+    sellerName: submitLeadMutation.data?.contact?.seller_name || null,
     handleSubmitLead,
     toggleFavorite,
     loadingFavorite: favoriteMutation.isPending

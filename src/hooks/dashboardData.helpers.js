@@ -22,6 +22,8 @@ export const mapLead = (l) => ({
   statusRaw: l.status,
   createdAt: l.created_at,
   property: mapProperty(l.property),
+  // Vendedor asignado en ciclo (spec dashboard/sellers); null = sin vendedores.
+  seller: l.seller ?? null,
   replies: l.replies || [],
 });
 

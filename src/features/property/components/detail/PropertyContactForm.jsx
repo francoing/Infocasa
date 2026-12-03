@@ -14,6 +14,8 @@ export default function PropertyContactForm({
   submitSuccess,
   setSubmitSuccess,
   submitError,
+  whatsappUrl = null,
+  sellerName = null,
 }) {
   const setField = (field) => (e) => setFormData((prev) => ({ ...prev, [field]: e.target.value }));
   const { id: propertyId } = useParams();
@@ -49,7 +51,24 @@ export default function PropertyContactForm({
         <div className="p-6 bg-green-50 border border-green-200 text-green-700 rounded-3xl text-center space-y-3">
           <CheckCircle2 className="w-10 h-10 text-green-500 mx-auto" />
           <h4 className="font-black uppercase text-sm tracking-widest">¡Consulta Enviada!</h4>
-          <p className="text-xs font-medium">Hemos registrado tu contacto correctamente. El publicador se comunicará contigo a la brevedad.</p>
+          {whatsappUrl ? (
+            <>
+              <p className="text-xs font-medium">
+                Registramos tu consulta y te llevamos a WhatsApp
+                {sellerName ? ` para hablar con ${sellerName}` : " para hablar con la inmobiliaria"}.
+              </p>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#25D366] text-white rounded-xl font-black text-xs uppercase tracking-widest hover:brightness-95"
+              >
+                <MessageCircle className="w-4 h-4" /> Abrir WhatsApp
+              </a>
+            </>
+          ) : (
+            <p className="text-xs font-medium">Hemos registrado tu contacto correctamente. El publicador se comunicará contigo a la brevedad.</p>
+          )}
           <button
             onClick={() => setSubmitSuccess(false)}
             className="text-xs font-bold underline text-green-700 hover:text-green-800 pt-2 block mx-auto"

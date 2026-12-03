@@ -47,6 +47,9 @@ function LeadCard({ lead, replyingLeadId, setReplyingLeadId, replyBody, setReply
           <h4 className="font-bold text-slate-900 text-base">{lead.name}</h4>
           <p className="text-xs text-blue-600 font-semibold">{lead.email}</p>
           {lead.phone && <p className="text-xs text-slate-500 font-semibold mt-1">Celular: {lead.phone}</p>}
+          {lead.seller && (
+            <p className="text-xs text-emerald-700 font-semibold mt-1">Vendedor asignado: {lead.seller.name}</p>
+          )}
           {lead.property && (
             <p className="text-xs text-slate-400 font-bold mt-1.5 uppercase tracking-wider">
               Inmueble: <Link to={`/property/${lead.property.id}`} className="text-blue-600 hover:underline">{lead.property.title}</Link>
