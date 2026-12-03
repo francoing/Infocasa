@@ -5,10 +5,15 @@ import {
   UserPlus, MessageCircle, ArrowRight, Crown, CheckCircle2 
 } from "lucide-react";
 import { useAuth } from "../../../hooks/useAuth";
+import { usePlanPrices } from "../../../hooks/usePlanPrices";
+
+// Precios de respaldo (ARS) mientras carga o si falla la API de planes.
+const FALLBACK_PRICES = { 1: 0, 2: 12000, 3: 24000 };
 
 export default function PublicarGratisPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const prices = usePlanPrices("owner", FALLBACK_PRICES);
 
   useEffect(() => {
     if (user) {
@@ -29,15 +34,15 @@ export default function PublicarGratisPage() {
 
   const planesDueño = [
     {
-      id: 1, name: "Dueño", price: 0, limit: 1, destacadas: 0,
+      id: 1, name: "Dueño", price: prices[1], limit: 1, destacadas: 0,
       features: ["Hasta 1 propiedad", "Sin destacadas incluidas"]
     },
     {
-      id: 2, name: "Emprendedor Gold", price: 12000, limit: 5, destacadas: 1,
+      id: 2, name: "Emprendedor Gold", price: prices[2], limit: 5, destacadas: 1,
       features: ["Hasta 5 propiedades", "Incluye 1 destacada"]
     },
     {
-      id: 3, name: "Emprendedor Platinum", price: 24000, limit: 10, destacadas: 3,
+      id: 3, name: "Emprendedor Platinum", price: prices[3], limit: 10, destacadas: 3,
       features: ["Hasta 10 propiedades", "Incluye 3 destacadas"]
     }
   ];
@@ -189,7 +194,7 @@ export default function PublicarGratisPage() {
               {/* 👇 FORMATEO DEL PRECIO CON ARS */}
               <div className="text-3xl font-black text-[#0a192f] my-4">
                 {formatPrice(plan.price)}
-                {plan.price > 0 && <span className="text-base text-slate-400 font-bold"> /mes</span>}
+                {plan.price > 0 && <span className="text-base text-slate-400 font-bold"> por 30 días</span>}
               </div>
 
               <ul className="space-y-3 mb-8 flex-1">
