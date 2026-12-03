@@ -5,6 +5,12 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 1.8 — 2026-12-03 · Vendedores de la inmobiliaria y consultas por WhatsApp en ciclo
+- Pestaña **Vendedores** del panel (`dashboard/components/SellersTab`, solo cuentas con `user.agency`, no admin; link directo `/dashboard?tab=vendedores`): "Añadir vendedor" (nombre + código de área sin 0 + número sin 15; se normaliza y valida 10 dígitos en el front y en el back), lista con consultas asignadas, "Recibe la próxima consulta", pausar/reactivar, editar y eliminar. `api/sellers.js` (back `me/sellers`) + hook `useSellers` + helpers `sellers.helpers`.
+- "Enviar consulta" (`usePropertyDetail`): abre una pestaña en blanco dentro del click (`openPendingWindow`, para que no la bloquee el navegador) y, con la respuesta de `POST /leads`, la lleva a `contact.whatsapp_url` (WhatsApp del vendedor asignado o, sin vendedores, el celular del publicador) con `redirectToWhatsApp`; si no hay pestaña navega en la misma, si no hay link la cierra. `PropertyContactForm` muestra "Abrir WhatsApp" como respaldo. 401 → "Iniciá sesión para enviar la consulta."
+- Consultas Recibidas (`LeadsTab`): muestra "Vendedor asignado" (`mapLead` suma `seller`).
+- Tests `components/SellersTab`, `hooks/sellersHelpers`. Spec `dashboard/sellers`.
+
 ## 1.7 — 2026-12-02 · Métricas del panel admin (tráfico, propiedades, inmobiliarias y reportes) + filtros
 - Registro propio de visitas (back `POST /track`, spec back `analytics/admin_metrics`): `router/SiteTracker` + hook `useSiteTracking` (una vista por cambio de página pública; sin admins ni páginas privadas; ids aleatorios de visitante/sesión; referrer + UTM de la primera página de la sesión). `useContactTracking`: clic de WhatsApp desde una ficha (`WhatsAppButton`) y del teléfono del anunciante, que pasa a ser link `tel:` en `PropertyContactForm`. Helpers `siteTracking.helpers`. Convive con GTM.
 - Pestaña admin **Métricas** (`dashboard/components/metrics/`): `AdminMetricsTab`, `DateRangeFilter`, `TrafficSection`, `PropertyMetricsSection`, `PropertyRankingTable`, `PropertyFilterFields`, `DailyChart` (SVG con tooltip), `HourHeatmap` (día × hora), `BarList`, `StatTile`. `api/analytics.js` + hook `useAdminMetrics` + helpers `adminMetrics.helpers`.

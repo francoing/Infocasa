@@ -1,7 +1,7 @@
 # PROJECT MAP — Frontend (Front-inmob / InfoCasa)
 
-> ⏱ **Última sincronización: 2026-12-02** (versión **1.7**: pestaña admin Métricas + registro propio de visitas + filtros en Moderación). Anterior: 2026-11-30 (versión **1.6**: barra de la importación en tiempo real + publicar borradores uno/seleccionados/todos los importados) — actualizar al terminar cualquier feature (Regla de oro #5).
-> 🔢 **Versión del sistema: 1.7** (`package.json` `1.7.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
+> ⏱ **Última sincronización: 2026-12-03** (versión **1.8**: pestaña Vendedores de la inmobiliaria + consulta → WhatsApp del vendedor en ciclo). Anterior: 2026-12-02 (versión **1.7**: pestaña admin Métricas + registro propio de visitas + filtros en Moderación). Anterior: 2026-11-30 (versión **1.6**: barra de la importación en tiempo real + publicar borradores uno/seleccionados/todos los importados) — actualizar al terminar cualquier feature (Regla de oro #5).
+> 🔢 **Versión del sistema: 1.8** (`package.json` `1.8.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
 
 > **Capa 4 (Estado real).** Fuente de verdad del ESTADO del frontend. El código manda sobre este mapa.
 > Sincronizar tras cada feature (STEP 7 de `.ai/workflows/create-feature.workflow.md`).
@@ -32,9 +32,10 @@ src/
 │                            useNotifications, usePropertyStatus, useQrStats,
 │                            usePropertyImport (importación CSV: subida + polling del estado), usePublishDrafts (publicar borradores en lote),
 │                            useSiteTracking (visitas + clics de contacto propios, `useContactTracking`), useAdminMetrics (métricas admin + moderación filtrada),
+│                            useSellers (vendedores de la inmobiliaria: listar/añadir/editar/pausar/eliminar),
 │                            Guía: useGuideDirectory, useGuideAdvertiser, useGuideListings, useGuideInquiries, useGuideAdmin, useDocumentMeta
 │                            (+ helpers puros: property.mappers, properties.query, usePropertyDetail.helpers, 
-│                            dashboardData.helpers, infocoinPurchase.helpers, siteTracking.helpers, adminMetrics.helpers, guide.mappers, guide.payloads, guide.query, propertyImport.helpers, publishDrafts.helpers)
+│                            dashboardData.helpers, infocoinPurchase.helpers, siteTracking.helpers, adminMetrics.helpers, guide.mappers, guide.payloads, guide.query, propertyImport.helpers, publishDrafts.helpers, sellers.helpers)
 ├── common/components/    ← Layout, PropertyCard, PlanStatusCard, ToastContainer, Pagination,
 │                            WhatsAppButton, Loader, Logo, FooterLogo, EmailVerificationBanner, UserMenu, 
 │                            PasswordInput, OneTimePaymentNote, ArchivePolicyNote,
@@ -100,7 +101,8 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - **Auth/perfil:** `auth/me`, `me/properties`, `me/favorites`, `me/profile`, `me/password`, `me/avatar`, `auth/email/verification-notification` (+ login/register/logout/forgot/reset vía `useAuthStore`).
 - **Catálogos:** `locations`, `property-types`, `zones`, `property-features`, `agencies` (GET/POST/PUT).
 - **Properties:** `properties`, `properties/{id}`, `properties/search` (listado paginado), `properties/map` (mapa, sin paginar, `coordinates.{lat,lng,exact}`), `properties` (POST/PUT/PATCH/DELETE; multipart con `floor_plan` opcional y `remove_floor_plan` al editar → `floor_plan_url`), `/{id}/view`, `/{id}/favorite`, `/{id}/images` (+ `order`, DELETE), `/{id}/videos` (por partes, DELETE), `/{id}/toggle-status` (pausar/reactivar, `usePropertyStatus`), `/{id}/qr-scan` (público, `useRegisterQrScan`), `/{id}/qr-stats` (`useQrStats`).
-- **Leads:** `leads`, `leads/sent`, `leads` (POST), `leads/{id}` (PATCH), `leads/{id}/reply`.
+- **Leads:** `leads`, `leads/sent`, `leads` (POST → `contact.whatsapp_url` / `contact.seller_name`: el form redirige al WhatsApp del vendedor asignado), `leads/{id}` (PATCH), `leads/{id}/reply`.
+- **Vendedores** (vía `api/sellers.js`, spec `dashboard/sellers`): `me/sellers` (GET/POST), `me/sellers/{id}` (PATCH/DELETE). Hook `useSellers`.
 - **Admin:** `admin/properties` (con filtros y paginado, `useAdminPropertiesList`), `admin/properties/{id}/verify`, **métricas** (vía `api/analytics.js`, spec `admin/metrics`): `admin/metrics/traffic`, `admin/metrics/properties`, `admin/metrics/properties/summary`, `admin/metrics/filters`, `admin/metrics/publishers`, `admin/reports/summary`, `admin/reports/export` (CSV vía `api.download`) (`useAdminMetrics`), `users`, `users/{id}/status`, `users/{id}` (DELETE).
 - **Monetización:** `plans`, `subscriptions`, `subscriptions/mercadopago/preference`, `subscriptions/mercadopago/verify`, `me/publication-quota` (`POST publications` ya no existe).
 - **InfoMonedas** (vía `api/infocoins.js`): `infocoins/wallet`, `infocoins/packages`, `infocoins/purchase/preference`, `infocoins/purchase/verify`, `properties/{id}/infocoins` (POST), `properties/{id}/featured` (POST, destacar). Hooks: `useWallet` (saldo + `featuredBalance`), `usePackages`, `useAssignInfocoins`, `useFeatureProperty`, `useInfocoinPurchase`.
@@ -141,6 +143,10 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - Promoción: `docs/versionado-y-mapas` → `QA` → PR `QA` → `production`.
 
 ## Deuda técnica / drift conocido
+
+### Ciclo 2026-12-03 (versión 1.8: vendedores y consultas por WhatsApp)
+- ✅ Pestaña **Vendedores** (`dashboard/components/SellersTab`, `?tab=vendedores`, cuentas con `user.agency`): "Añadir vendedor" (nombre + WhatsApp, área sin 0 y número sin 15), consultas asignadas, quién recibe la próxima, pausar/reactivar, editar, eliminar. Spec `dashboard/sellers`; back `agencies/seller_rotation`.
+- ✅ "Enviar consulta" lleva al interesado al WhatsApp del vendedor asignado en ciclo (o del publicador si no hay vendedores), con mensaje precargado; pestaña abierta en el click (`openPendingWindow`/`redirectToWhatsApp`). "Consultas Recibidas" muestra el vendedor asignado.
 
 ### Ciclo 2026-12-02 (versión 1.7: métricas del panel admin)
 - ✅ Pestaña admin **Métricas** (`dashboard/components/metrics/`, spec `admin/metrics`): Tráfico (visitas, visitantes, páginas/sesión, % celular con variación vs. período anterior, visitas por día, mapa día × hora, dispositivo, origen, ciudades, navegador, sistema, páginas) y Propiedades y contactos (vistas, contactos por canal, formularios, conversión, por tipo y operación, ranking paginado y ordenable). Rango de fechas + filtros (dispositivo/origen; texto, operación, tipo, zona, provincia, ciudad, inmobiliaria, publicador, estado).
