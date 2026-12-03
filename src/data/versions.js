@@ -8,6 +8,14 @@
 
 export const VERSIONS = [
   {
+    version: "1.8",
+    date: "2026-12-03",
+    title: "Planes e InfoMonedas más accesibles",
+    highlights: [
+      "Nuevos precios más accesibles para planes y paquetes de InfoMonedas.",
+    ],
+  },
+  {
     version: "1.7",
     date: "2026-12-02",
     title: "Más control sobre las visitas y los contactos",

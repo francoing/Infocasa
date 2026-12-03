@@ -1,7 +1,7 @@
 # PROJECT MAP — Frontend (Front-inmob / InfoCasa)
 
-> ⏱ **Última sincronización: 2026-12-02** (versión **1.7**: pestaña admin Métricas + registro propio de visitas + filtros en Moderación). Anterior: 2026-11-30 (versión **1.6**: barra de la importación en tiempo real + publicar borradores uno/seleccionados/todos los importados) — actualizar al terminar cualquier feature (Regla de oro #5).
-> 🔢 **Versión del sistema: 1.7** (`package.json` `1.7.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
+> ⏱ **Última sincronización: 2026-12-03** (versión **1.8**: precios nuevos de planes e InfoMonedas; landings de planes leen el precio de la API con `usePlanPrices`). Anterior: 2026-12-02 (versión **1.7**: pestaña admin Métricas + registro propio de visitas + filtros en Moderación). Anterior: 2026-11-30 (versión **1.6**: barra de la importación en tiempo real + publicar borradores uno/seleccionados/todos los importados) — actualizar al terminar cualquier feature (Regla de oro #5).
+> 🔢 **Versión del sistema: 1.8** (`package.json` `1.8.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
 
 > **Capa 4 (Estado real).** Fuente de verdad del ESTADO del frontend. El código manda sobre este mapa.
 > Sincronizar tras cada feature (STEP 7 de `.ai/workflows/create-feature.workflow.md`).
@@ -23,7 +23,7 @@ src/
 ├── api/{infocoins,searchAlerts,guide,propertyImports,analytics}.js ← módulos de endpoints (envuelven api.js, sin fetch propio). Solo se importan desde hooks/ (lint)
 ├── features/{home,search,explore,property,auth,dashboard,profile,share,legal,infocoins,searchAlerts,guide}/{pages,components}   ← admin vive dentro de dashboard (no hay feature `admin`); `legal` = páginas de contenido estático (Términos/Privacidad)
 ├── store/                ← Zustand: useAuthStore · useToastStore
-├── hooks/                ← capa de datos (react-query): useProperties, useMapProperties, usePropertyDetail, usePlans,
+├── hooks/                ← capa de datos (react-query): useProperties, useMapProperties, usePropertyDetail, usePlans, usePlanPrices (precios de las landings de planes),
 │                            useDashboardData (queries/mutations), useAuth, useAgencies, usePropertyFormRefs,
 │                            usePropertyForm, useMercadoPagoReturn, useFavorites, usePublicationQuota, useWallet, useFeatureProperty, 
 │                            usePackages, useAssignInfocoins, useInfocoinPurchase (checkout + vuelta de MP), useSearchAlerts,
@@ -63,8 +63,8 @@ src/
 | `/contacto` | ContactoPage (formulario de contacto) | pública |
 | `/versiones` | VersionesPage (historial de versiones, estático en `data/versions.js`; la 1ª es la actual y se muestra en el footer) | pública |
 | `/email-verified` | EmailVerifiedPage (aterrizaje del backend, lee `?status`) | pública |
-| `/publicar-gratis` | PublicarGratisPage | pública |
-| `/plan-fundador` | PlanFundadorPage | pública |
+| `/publicar-gratis` | PublicarGratisPage | pública (precios de planes de dueño vía `usePlanPrices`) |
+| `/plan-fundador` | PlanFundadorPage | pública (precios de planes de inmobiliaria vía `usePlanPrices`, `GET /plans?target_role=agent`) |
 | `/welcome` | WelcomePage (bienvenida post-registro) | auth |
 | `/infocoins/comprar` | PurchaseInfocoinsPage (compra de paquetes de infoMonedas) | auth |
 | `/payment/success` | PaymentResultPage (vuelta de MP con pago aprobado, lee `?status`) | auth |
@@ -102,7 +102,7 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - **Properties:** `properties`, `properties/{id}`, `properties/search` (listado paginado), `properties/map` (mapa, sin paginar, `coordinates.{lat,lng,exact}`), `properties` (POST/PUT/PATCH/DELETE; multipart con `floor_plan` opcional y `remove_floor_plan` al editar → `floor_plan_url`), `/{id}/view`, `/{id}/favorite`, `/{id}/images` (+ `order`, DELETE), `/{id}/videos` (por partes, DELETE), `/{id}/toggle-status` (pausar/reactivar, `usePropertyStatus`), `/{id}/qr-scan` (público, `useRegisterQrScan`), `/{id}/qr-stats` (`useQrStats`).
 - **Leads:** `leads`, `leads/sent`, `leads` (POST), `leads/{id}` (PATCH), `leads/{id}/reply`.
 - **Admin:** `admin/properties` (con filtros y paginado, `useAdminPropertiesList`), `admin/properties/{id}/verify`, **métricas** (vía `api/analytics.js`, spec `admin/metrics`): `admin/metrics/traffic`, `admin/metrics/properties`, `admin/metrics/properties/summary`, `admin/metrics/filters`, `admin/metrics/publishers`, `admin/reports/summary`, `admin/reports/export` (CSV vía `api.download`) (`useAdminMetrics`), `users`, `users/{id}/status`, `users/{id}` (DELETE).
-- **Monetización:** `plans`, `subscriptions`, `subscriptions/mercadopago/preference`, `subscriptions/mercadopago/verify`, `me/publication-quota` (`POST publications` ya no existe).
+- **Monetización:** `plans` (invitado: `?target_role=agent`), `subscriptions`, `subscriptions/mercadopago/preference`, `subscriptions/mercadopago/verify`, `me/publication-quota` (`POST publications` ya no existe).
 - **InfoMonedas** (vía `api/infocoins.js`): `infocoins/wallet`, `infocoins/packages`, `infocoins/purchase/preference`, `infocoins/purchase/verify`, `properties/{id}/infocoins` (POST), `properties/{id}/featured` (POST, destacar). Hooks: `useWallet` (saldo + `featuredBalance`), `usePackages`, `useAssignInfocoins`, `useFeatureProperty`, `useInfocoinPurchase`.
 - **Alertas de búsqueda** (vía `api/searchAlerts.js`): `search-alerts` (CRUD), `my-received-alerts`. Hook: `useSearchAlerts`.
 - **Notificaciones:** `notifications`, `notifications/unread-count`, `notifications/{id}/read`, `notifications/read-all` (polling 30 s, `useNotifications`).
@@ -125,7 +125,7 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 
 ## Tests (`src/test/`)
 
-**Vitest + Testing Library sobre `happy-dom`** (entorno en `vite.config.js`). **Gate duro en CI** (`npm run test`). Hoy: `components/CheckoutModal`, `components/PlanStatusCard`, `components/SubscriptionStatusCard`, `components/PropertyRow`, `components/SearchFilters`, `components/Loader`, `components/LocationGateModal`, `components/WelcomeModal`, `components/Pagination`, `components/PropertyCard`, `hooks/usePlans`, `hooks/useUserProvince`, `hooks/useHomeSearch`, `hooks/propertiesQuery`, `hooks/propertyMappers`, `store/useAuthStore`, `helpers/crossNav`, `helpers/userProvince`, `helpers/locationSearch`, `helpers/pagination`, `helpers/videoUpload`, `helpers/floorPlan`, `helpers/infocoinPurchase`, `helpers/tracking`, `hooks/useInfocoins`, `hooks/guideMappers`, `hooks/guideQuery`, `hooks/useGuide`, `components/GuideComponents`, `components/PublishPropertyMenu`, `components/CsvImportModal`, `hooks/propertyImportHelpers`, `components/VersionesPage`, `components/PublishDrafts`, `hooks/publishDraftsHelpers`, `hooks/usePropertyFormImportedLocation`, `setup.js` (37 archivos, 302 tests al 2026-11-30, versión 1.6). **`setup.js`** quita `Element.prototype.animate` para que framer-motion use su animador JS en happy-dom (evita las unhandled rejections de `Animation.cancel` que hacían salir a vitest con código 1). **Regla:** funcionalidad importante nueva (botón con lógica, componente, hook, helper) suma test — ver `.ai/policies/architecture-policies.yaml` → `testing.reglas`. Cobertura a ampliar en hooks de datos críticos (ver deuda).
+**Vitest + Testing Library sobre `happy-dom`** (entorno en `vite.config.js`). **Gate duro en CI** (`npm run test`). Hoy: `components/CheckoutModal`, `components/PlanStatusCard`, `components/SubscriptionStatusCard`, `components/PropertyRow`, `components/SearchFilters`, `components/Loader`, `components/LocationGateModal`, `components/WelcomeModal`, `components/Pagination`, `components/PropertyCard`, `hooks/usePlans`, `hooks/useUserProvince`, `hooks/useHomeSearch`, `hooks/propertiesQuery`, `hooks/propertyMappers`, `store/useAuthStore`, `helpers/crossNav`, `helpers/userProvince`, `helpers/locationSearch`, `helpers/pagination`, `helpers/videoUpload`, `helpers/floorPlan`, `helpers/infocoinPurchase`, `helpers/tracking`, `hooks/useInfocoins`, `hooks/guideMappers`, `hooks/guideQuery`, `hooks/useGuide`, `components/GuideComponents`, `components/PublishPropertyMenu`, `components/CsvImportModal`, `hooks/propertyImportHelpers`, `components/VersionesPage`, `components/PublishDrafts`, `hooks/publishDraftsHelpers`, `hooks/usePropertyFormImportedLocation`, `components/LandingPlanPrices`, `setup.js` (37 archivos, 302 tests al 2026-11-30, versión 1.6). **`setup.js`** quita `Element.prototype.animate` para que framer-motion use su animador JS en happy-dom (evita las unhandled rejections de `Animation.cancel` que hacían salir a vitest con código 1). **Regla:** funcionalidad importante nueva (botón con lógica, componente, hook, helper) suma test — ver `.ai/policies/architecture-policies.yaml` → `testing.reglas`. Cobertura a ampliar en hooks de datos críticos (ver deuda).
 
 
 ## Versionado (desde 1.5)
@@ -141,6 +141,9 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - Promoción: `docs/versionado-y-mapas` → `QA` → PR `QA` → `production`.
 
 ## Deuda técnica / drift conocido
+
+### Ciclo 2026-12-03 (versión 1.8: precios de planes e InfoMonedas)
+- ✅ Nuevos precios (los manda el back, spec back `monetization/prices_2026_12`). Las landings `/publicar-gratis` y `/plan-fundador` leen el precio de cada plan de `GET /plans` con `usePlanPrices` (fallback a los valores fijos mientras carga o si falla); " /mes" → "por 30 días". Bug-card `auth/landing_plan_prices`, test `components/LandingPlanPrices`.
 
 ### Ciclo 2026-12-02 (versión 1.7: métricas del panel admin)
 - ✅ Pestaña admin **Métricas** (`dashboard/components/metrics/`, spec `admin/metrics`): Tráfico (visitas, visitantes, páginas/sesión, % celular con variación vs. período anterior, visitas por día, mapa día × hora, dispositivo, origen, ciudades, navegador, sistema, páginas) y Propiedades y contactos (vistas, contactos por canal, formularios, conversión, por tipo y operación, ranking paginado y ordenable). Rango de fechas + filtros (dispositivo/origen; texto, operación, tipo, zona, provincia, ciudad, inmobiliaria, publicador, estado).
