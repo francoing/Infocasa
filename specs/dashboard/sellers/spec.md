@@ -1,6 +1,6 @@
 # Spec — Vendedores de la inmobiliaria y consultas por WhatsApp en ciclo (front)
 
-> Versión 1.8 · 2026-12-03 · TIER 3 · Back: spec `agencies/seller_rotation`.
+> Versión 1.9 · 2026-12-03 · TIER 3 · Back: spec `agencies/seller_rotation`.
 
 ## Qué pidió el usuario
 - En el panel de la inmobiliaria, un lugar "Añadir vendedor" para cargar los WhatsApp de sus vendedores.

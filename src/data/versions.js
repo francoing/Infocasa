@@ -8,7 +8,7 @@
 
 export const VERSIONS = [
   {
-    version: "1.8",
+    version: "1.9",
     date: "2026-12-03",
     title: "Tus vendedores reciben las consultas por WhatsApp",
     highlights: [
@@ -17,6 +17,14 @@ export const VERSIONS = [
       "Al tocar \"Enviar consulta\", el interesado pasa directo al WhatsApp del vendedor que le tocó, con un mensaje listo sobre la propiedad.",
       "La inmobiliaria recibe un mail con cada consulta: qué propiedad, quién preguntó y qué vendedor la atiende.",
       "Podés pausar a un vendedor (por ejemplo, si está de vacaciones) y deja de recibir consultas hasta que lo reactives.",
+    ],
+  },
+  {
+    version: "1.8",
+    date: "2026-12-03",
+    title: "Planes e InfoMonedas más accesibles",
+    highlights: [
+      "Nuevos precios más accesibles para planes y paquetes de InfoMonedas.",
     ],
   },
   {
