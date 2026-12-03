@@ -5,6 +5,12 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 1.9 — 2026-12-03 · Vendedores de la inmobiliaria y consultas por WhatsApp en ciclo
+- Pestaña **Vendedores** del panel (`dashboard/components/SellersTab`, solo cuentas con `user.agency`, no admin; link directo `/dashboard?tab=vendedores`): "Añadir vendedor" (nombre + código de área sin 0 + número sin 15; se normaliza y valida 10 dígitos en el front y en el back), lista con consultas asignadas, "Recibe la próxima consulta", pausar/reactivar, editar y eliminar. `api/sellers.js` (back `me/sellers`) + hook `useSellers` + helpers `sellers.helpers`.
+- "Enviar consulta" (`usePropertyDetail`): abre una pestaña en blanco dentro del click (`openPendingWindow`, para que no la bloquee el navegador) y, con la respuesta de `POST /leads`, la lleva a `contact.whatsapp_url` (WhatsApp del vendedor asignado o, sin vendedores, el celular del publicador) con `redirectToWhatsApp`; si no hay pestaña navega en la misma, si no hay link la cierra. `PropertyContactForm` muestra "Abrir WhatsApp" como respaldo. 401 → "Iniciá sesión para enviar la consulta."
+- Consultas Recibidas (`LeadsTab`): muestra "Vendedor asignado" (`mapLead` suma `seller`).
+- Tests `components/SellersTab`, `hooks/sellersHelpers`. Spec `dashboard/sellers`.
+
 ## 1.8 — 2026-12-03 · Precios de planes e InfoMonedas
 - Nuevos precios (los manda el back, spec back `monetization/prices_2026_12`): planes Emprendedor Gold 12.000, Platinum 24.000, Profesional 40.000, Plus 80.000, Premium 160.000; paquetes de InfoMonedas 20/50/100 → 12.000/24.000/40.000 (los paquetes ya se leían de `GET /infocoins/packages`).
 - Landings `PublicarGratisPage` y `PlanFundadorPage`: el precio de cada plan sale de `GET /plans` (hook nuevo `usePlanPrices`, por id; Plan Fundador pide `?target_role=agent`, parámetro nuevo del back para invitados) con fallback a los valores fijos mientras carga o si falla. Layout sin cambios.

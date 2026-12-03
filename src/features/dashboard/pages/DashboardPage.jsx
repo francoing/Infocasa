@@ -16,6 +16,7 @@ import AdminPropertiesTab from "../components/AdminPropertiesTab";
 import AdminMetricsTab from "../components/metrics/AdminMetricsTab";
 import CertificationsTab from "../components/CertificationsTab";
 import LeadsTab from "../components/LeadsTab";
+import SellersTab from "../components/SellersTab";
 import PlanPickerModal from "../components/PlanPickerModal";
 import PublishPropertyMenu from "../components/PublishPropertyMenu";
 import CsvImportModal from "../components/CsvImportModal";
@@ -25,6 +26,13 @@ import MySearchAlertsList from "@/features/searchAlerts/components/MySearchAlert
 import ReceivedSearchAlertsList from "@/features/searchAlerts/components/ReceivedSearchAlertsList";
 import GuideAdvertiserPanel from "@/features/guide/components/GuideAdvertiserPanel";
 import GuideAdminPanel from "@/features/guide/components/GuideAdminPanel";
+
+// `?tab=guia` | `?tab=vendedores` (link directo a "Añadir vendedor").
+const TAB_PARAMS = { guia: "guia", vendedores: "sellers" };
+const tabFromParam = (param) => TAB_PARAMS[param] ?? null;
+
+/** Pestaña Vendedores: cuentas de inmobiliaria (no admin ni comprador). Spec dashboard/sellers. */
+const canManageSellers = (user, isAdmin, isBuyer) => Boolean(user?.agency) && !isAdmin && !isBuyer;
 
 export default function DashboardPage() {
 
@@ -49,7 +57,8 @@ export default function DashboardPage() {
 
   // `?tab=guia` (CTA de la Guía, mail de consultas) abre la pestaña InfoCasa Guía; `?guia=` su sub-pestaña.
   const [searchParams, setSearchParams] = useSearchParams();
-  const requestedTab = searchParams.get("tab") === "guia" ? "guia" : null;
+  const requestedTab = tabFromParam(searchParams.get("tab"));
+  const sellersEnabled = canManageSellers(user, isAdmin, isBuyer);
 
   // "Importar desde CSV" (menú Publicar o `?import=csv` desde el menú de usuario). Spec dashboard/csv_import.
   const [showCsvImport, setShowCsvImport] = useState(searchParams.get("import") === "csv");
@@ -181,6 +190,8 @@ export default function DashboardPage() {
             }}
           />
         );
+      case "sellers":
+        return <SellersTab enabled={sellersEnabled} />;
       case "admin_metrics":
         return isAdmin ? <AdminMetricsTab /> : null;
       case "admin_users":
@@ -270,6 +281,7 @@ export default function DashboardPage() {
         <DashboardTabs
           isBuyer={isBuyer}
           isAdmin={isAdmin}
+          showSellers={sellersEnabled}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           pendingCertCount={pendingCertifications.length}
