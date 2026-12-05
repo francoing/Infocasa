@@ -19,9 +19,9 @@
 
 ## ⭐ Regla de oro: versionado
 
-> **Obligatorio en cada cambio al sistema.** Versión actual: **1.10** (ver `src/data/versions.js`).
+> **Obligatorio en cada cambio al sistema.** Versión actual: **1.11** (ver `src/data/versions.js`).
 
-- **Cada cambio sube la versión menor**: 1.0 → 1.1 → 1.2 … (1.10 → 1.11). **La versión mayor (2.0, 3.0) solo cuando el usuario lo pida explícitamente.**
+- **Cada cambio sube la versión menor**: 1.0 → 1.1 → 1.2 … (1.11 → 1.12). **La versión mayor (2.0, 3.0) solo cuando el usuario lo pida explícitamente.**
 - **Front y back comparten el mismo número** de versión del sistema. Si un cambio toca los dos repos, es una sola versión en ambos.
 - Cada versión nueva se registra en **tres lugares** (los tres en el mismo commit/PR):
   1. **Página pública** `/versiones` → agregar la entrada **arriba** de `VERSIONS` en [src/data/versions.js](src/data/versions.js) (`version`, `date` ISO, `title`, `highlights`). La primera es la actual y la muestra el footer.

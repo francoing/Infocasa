@@ -14,11 +14,21 @@ const SPRIGS = Array.from({ length: 170 }, (_, i) => {
   return { x, y, tilt, len, shade };
 });
 
+const LIGHTS = Array.from({ length: 60 }, (_, i) => {
+  const x = 12 + i * 26.5 + ((i * 11) % 9);
+  return { x, y: wave(x) + ((i * 23) % 26) - 13 };
+});
+
+const SNOW = Array.from({ length: 70 }, (_, i) => {
+  const x = i * 23 + ((i * 17) % 13);
+  return { x, y: wave(x) - 14 + ((i * 7) % 5), rx: 9 + ((i * 13) % 9), ry: 3.5 + ((i * 5) % 3) };
+});
+
 const MISTLETOE = [180, 520, 1080, 1420].map((x) => ({ x, y: wave(x) - 6 }));
 
 const BAUBLES = Array.from({ length: 12 }, (_, i) => {
   const x = 70 + i * 133 + ((i * 29) % 30);
-  const red = i % 3 !== 1;
+  const red = i % 2 === 0;
   return { x, y: wave(x) + 30 + ((i * 17) % 22), r: 12 + ((i * 5) % 5), red };
 }).filter((b) => Math.abs(b.x - W / 2) > 90);
 
@@ -67,18 +77,18 @@ function Mistletoe({ x, y }) {
 function Bow({ x, y }) {
   return (
     <g transform={`translate(${x} ${y}) scale(1.35)`}>
-      <path d="M-4 6 C -14 30, -20 44, -26 58 L -14 54 L -10 62 C -6 44, -2 26, 2 8 Z" fill="#b3061b" />
-      <path d="M4 6 C 14 30, 20 44, 26 58 L 14 54 L 10 62 C 6 44, 2 26, -2 8 Z" fill="#c8102e" />
-      <path d="M0 0 C -18 -26, -52 -22, -44 2 C -40 14, -16 12, 0 0 Z" fill="#d42a2a" stroke="#8f1414" strokeWidth="1.2" />
-      <path d="M0 0 C 18 -26, 52 -22, 44 2 C 40 14, 16 12, 0 0 Z" fill="#c8102e" stroke="#8f1414" strokeWidth="1.2" />
-      <path d="M-30 -8 C -24 -14, -14 -12, -8 -4" fill="none" stroke="#fff" strokeOpacity="0.35" strokeWidth="2" />
-      <ellipse cx="0" cy="1" rx="9" ry="8" fill="#a51d1d" stroke="#7a0618" strokeWidth="1" />
+      <path d="M-4 6 C -14 30, -20 44, -26 58 L -14 54 L -10 62 C -6 44, -2 26, 2 8 Z" fill="#b07a1a" />
+      <path d="M4 6 C 14 30, 20 44, 26 58 L 14 54 L 10 62 C 6 44, 2 26, -2 8 Z" fill="#c98a1f" />
+      <path d="M0 0 C -18 -26, -52 -22, -44 2 C -40 14, -16 12, 0 0 Z" fill="#e8a62c" stroke="#9a6512" strokeWidth="1.2" />
+      <path d="M0 0 C 18 -26, 52 -22, 44 2 C 40 14, 16 12, 0 0 Z" fill="#dc9a22" stroke="#9a6512" strokeWidth="1.2" />
+      <path d="M-30 -8 C -24 -14, -14 -12, -8 -4" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="2" />
+      <ellipse cx="0" cy="1" rx="9" ry="8" fill="#c98a1f" stroke="#9a6512" strokeWidth="1" />
     </g>
   );
 }
 
 /**
- * Guirnalda navideña (muérdago, pino, cinta roja con moño y esferas) que separa la imagen
+ * Guirnalda navideña (pino nevado, lucecitas, muérdago, cinta roja con moño dorado y esferas) que separa la imagen
  * de fondo del Home de "Propiedades destacadas". Decorativa (`aria-hidden`).
  */
 export default function ChristmasGarland() {
@@ -99,13 +109,26 @@ export default function ChristmasGarland() {
   return (
     <div className="xmas-garland" aria-hidden="true" data-testid="christmas-garland">
       <svg viewBox={`0 0 ${W} 140`} preserveAspectRatio="xMidYMid slice" className="w-full h-full">
+        <defs>
+          <filter id="xmas-garland-glow" x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="2.2" />
+          </filter>
+        </defs>
         <g>{SPRIGS.map((s, i) => <Sprig key={i} {...s} />)}</g>
         <g>{SPRIGS.filter((_, i) => i % 3 === 0).map((s, i) => <Sprig key={i} {...s} tilt={-s.tilt} />)}</g>
         <path d={ribbon(1)} fill="none" stroke="#c8102e" strokeWidth="8" strokeLinecap="round" />
         <path d={ribbon(-1)} fill="none" stroke="#c8102e" strokeWidth="8" strokeLinecap="round" />
-        <g fill="#ffffff" opacity="0.9">
-          {SPRIGS.filter((_, i) => i % 2 === 0).map((s, i) => (
-            <ellipse key={i} cx={s.x + 4} cy={s.y - 11} rx={7 + (i % 4)} ry="3" />
+        <g fill="#ffffff">
+          {SNOW.map((n, i) => (
+            <ellipse key={i} cx={n.x} cy={n.y} rx={n.rx} ry={n.ry} />
+          ))}
+        </g>
+        <g>
+          {LIGHTS.map((l, i) => (
+            <g key={i}>
+              <circle cx={l.x} cy={l.y} r="4.5" fill="#ffe08a" opacity="0.45" filter="url(#xmas-garland-glow)" />
+              <circle cx={l.x} cy={l.y} r="2" fill="#fff6cf" />
+            </g>
           ))}
         </g>
         {MISTLETOE.map((m, i) => <Mistletoe key={i} {...m} />)}

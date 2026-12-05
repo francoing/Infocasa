@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
-import ChristmasHeaderTrim from "@/common/components/ChristmasHeaderTrim";
+import ChristmasHeaderTrim, { ChristmasHeaderBranch } from "@/common/components/ChristmasHeaderTrim";
 import Snowfall from "@/common/components/Snowfall";
 import ChristmasHero from "@/features/home/components/ChristmasHero";
 import ChristmasGarland from "@/features/home/components/ChristmasGarland";
@@ -16,6 +16,14 @@ describe("Tema navideño", () => {
     const trim = screen.getByTestId("christmas-header-trim");
     expect(trim).toHaveAttribute("aria-hidden", "true");
     expect(trim).toHaveClass("xmas-header-trim");
+    expect(trim.querySelector("svg.xmas-snow-bank")).not.toBeNull();
+  });
+
+  it("ChristmasHeaderBranch: rama de pino con esferas, decorativa", () => {
+    render(<ChristmasHeaderBranch />);
+    const branch = screen.getByTestId("christmas-header-branch");
+    expect(branch).toHaveAttribute("aria-hidden", "true");
+    expect(branch.querySelectorAll("circle").length).toBeGreaterThan(5);
   });
 
   it("ChristmasHero: imagen de campaña accesible, título, buscador navideño y guirnalda", () => {

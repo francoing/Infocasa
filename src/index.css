@@ -466,6 +466,12 @@ h1, h2, h3, h4, h5, h6 {
 .xmas-text-shadow {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85), 0 4px 18px rgba(0, 0, 0, 0.6);
 }
+/* El texto dorado usa background-clip: text; un text-shadow lo taparía y lo oscurece.
+   La sombra va con drop-shadow para que "Infocasa" se lea dorado sobre la foto. */
+.xmas-text-shadow .xmas-gold-text {
+  text-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 10px rgba(0, 0, 0, 0.55));
+}
 
 /* Guirnalda que separa el hero de "Propiedades destacadas" */
 .xmas-garland {
@@ -526,24 +532,46 @@ h1, h2, h3, h4, h5, h6 {
 .xmas-header .xmas-on-red { color: #ffffff; }
 .xmas-header a.xmas-on-red:hover,
 .xmas-header button.xmas-on-red:hover { background-color: rgba(255, 255, 255, 0.15); }
+.xmas-header::before {
+  /* copos quietos y espaciados sobre el rojo */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1.6px 1.6px at 6% 30%, #fff, transparent 70%),
+    radial-gradient(1.2px 1.2px at 22% 70%, #fff, transparent 70%),
+    radial-gradient(1.8px 1.8px at 41% 20%, #fff, transparent 70%),
+    radial-gradient(1.2px 1.2px at 58% 75%, #fff, transparent 70%),
+    radial-gradient(1.6px 1.6px at 73% 35%, #fff, transparent 70%),
+    radial-gradient(1.2px 1.2px at 88% 65%, #fff, transparent 70%),
+    radial-gradient(1.8px 1.8px at 96% 25%, #fff, transparent 70%);
+}
 .xmas-header-trim {
   position: relative;
-  height: 6px;
+  height: 4px;
   background: linear-gradient(180deg, #ffe58a 0%, var(--xmas-gold) 50%, var(--xmas-gold-deep) 100%);
-  box-shadow: 0 1px 0 rgba(122, 6, 24, 0.5);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
 }
-.xmas-snow-drips {
+.xmas-snow-bank {
   position: absolute;
-  top: 100%;
   left: 0;
-  right: 0;
-  height: 12px;
+  bottom: 100%;
+  width: 100%;
+  height: 16px;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 9px 7px at 12px 0, #fff 98%, transparent 100%) 0 0 / 46px 12px repeat-x,
-    radial-gradient(ellipse 5px 9px at 27px 0, #fff 98%, transparent 100%) 0 0 / 46px 12px repeat-x,
-    radial-gradient(ellipse 7px 5px at 38px 0, #fff 98%, transparent 100%) 0 0 / 46px 12px repeat-x;
-  filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.2));
+  filter: drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.12));
+}
+.xmas-header-branch {
+  position: absolute;
+  z-index: 0;
+  width: 210px;
+  left: -70px;
+  top: 50%;
+  transform: translateY(-58%);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
 
 /* Componentes compartidos con el tema activo */
@@ -582,7 +610,8 @@ h1, h2, h3, h4, h5, h6 {
   top: -10px;
   border-radius: 9999px;
   background: #ffffff;
-  box-shadow: 0 0 2px rgba(15, 23, 42, 0.25);
+  /* contorno gris-azulado suave: así el copo se distingue también sobre fondo blanco */
+  box-shadow: 0 0 0 1px rgba(100, 116, 139, 0.45), 0 1px 3px rgba(15, 23, 42, 0.3);
   animation-name: xmas-flake-fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -595,3 +624,80 @@ h1, h2, h3, h4, h5, h6 {
 @media (prefers-reduced-motion: reduce) {
   .xmas-snowfall { display: none; }
 }
+
+/* ============================================================
+   MODO NOCTURNO (clase `dark` en <html>; ver src/lib/colorScheme.js)
+   Capa global sobre las utilidades de color más usadas, así todo el sitio
+   pasa a oscuro sin tocar cada componente. Las fotos y mapas no se tocan.
+   ============================================================ */
+html.dark {
+  --ic-bg: #0b1120;
+  --ic-surface: #111a2e;
+  --ic-surface-2: #172238;
+  --ic-surface-3: #22304a;
+  --ic-border: #24324b;
+  --ic-border-soft: #1b2740;
+  --ic-text: #e8edf5;
+  --ic-text-2: #cbd5e1;
+  --ic-text-3: #a3b0c2;
+  --ic-text-4: #7d8ba0;
+}
+html.dark body { background-color: var(--ic-bg); color: var(--ic-text); }
+
+html.dark .bg-white,
+html.dark .glass-card { background-color: var(--ic-surface); }
+html.dark .bg-white\/95,
+html.dark .bg-white\/90 { background-color: rgba(17, 26, 46, 0.94); }
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/50,
+html.dark .bg-gray-50 { background-color: var(--ic-bg); }
+html.dark .bg-slate-100 { background-color: var(--ic-surface-2); }
+html.dark .bg-slate-200,
+html.dark .bg-slate-300 { background-color: var(--ic-surface-3); }
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/50,
+html.dark .bg-blue-50\/30,
+html.dark .bg-blue-100 { background-color: rgba(255, 0, 25, 0.14); }
+html.dark .to-white { --tw-gradient-to: var(--ic-surface) var(--tw-gradient-to-position); }
+
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-gray-900,
+html.dark .text-gray-800 { color: var(--ic-text); }
+html.dark .text-slate-700,
+html.dark .text-gray-700 { color: var(--ic-text-2); }
+html.dark .text-slate-600,
+html.dark .text-gray-600 { color: var(--ic-text-3); }
+html.dark .text-slate-500,
+html.dark .text-gray-500 { color: var(--ic-text-3); }
+html.dark .text-slate-400,
+html.dark .text-gray-400 { color: var(--ic-text-4); }
+html.dark .text-blue-700,
+html.dark .text-blue-800 { color: #ff6b78; }
+
+html.dark .border-slate-100,
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--ic-border-soft); }
+html.dark .border-slate-200,
+html.dark .border-slate-200\/50,
+html.dark .border-slate-300,
+html.dark .border-gray-200 { border-color: var(--ic-border); }
+html.dark .border-blue-100,
+html.dark .border-blue-200 { border-color: rgba(255, 0, 25, 0.35); }
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover { background-color: var(--ic-surface-2); }
+html.dark .hover\:text-slate-900:hover,
+html.dark .hover\:text-slate-800:hover { color: #ffffff; }
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+html.dark select,
+html.dark textarea {
+  background-color: var(--ic-bg);
+  color: var(--ic-text);
+  border-color: var(--ic-border);
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder { color: var(--ic-text-4); }
+
+/* Buscador navideño en modo nocturno */
+html.dark .xmas-search > form { background: var(--ic-surface); }

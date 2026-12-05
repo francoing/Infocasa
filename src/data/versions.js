@@ -8,12 +8,21 @@
 
 export const VERSIONS = [
   {
+    version: "1.11",
+    date: "2026-12-05",
+    title: "Llegó el modo nocturno",
+    highlights: [
+      "Nuevo modo nocturno para todo Infocasa: tocá la luna en el menú para pasar a colores oscuros, más cómodos de noche.",
+      "Recordamos tu elección para la próxima visita y, si nunca elegiste, usamos la preferencia de tu celular o computadora.",
+    ],
+  },
+  {
     version: "1.10",
     date: "2026-12-05",
     title: "Infocasa se viste de Navidad",
     highlights: [
-      "Llegó \"La llave de la Navidad\": la página de inicio estrena de fondo la imagen de nuestra campaña de Navidad 2026, con un buscador navideño y una guirnalda de muérdago, moño y esferas.",
-      "El sitio se viste de fiesta: menú rojo con franja dorada y nieve, y una nieve muy suave que cae en todas las páginas.",
+      "Llegó \"La llave de la Navidad\": la página de inicio estrena de fondo la imagen de nuestra campaña de Navidad 2026, con un buscador navideño y una guirnalda de pino con lucecitas, muérdago, moño dorado y esferas.",
+      "El sitio se viste de fiesta: menú rojo con una rama de pino, franja dorada y nieve, y una nieve muy suave que cae en todas las páginas.",
       "Todas las fotos de perfil llevan su gorrito de Navidad: en tu menú, en las tarjetas de las propiedades y en la ficha de cada aviso.",
     ],
   },

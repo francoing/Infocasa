@@ -10,8 +10,9 @@ import UserMenu from "./UserMenu";
 import WhatsAppButton from "./WhatsAppButton";
 import EmailVerificationBanner from "./EmailVerificationBanner";
 import NotificationBell from "./NotificationBell";
-import ChristmasHeaderTrim from "./ChristmasHeaderTrim";
+import ChristmasHeaderTrim, { ChristmasHeaderBranch } from "./ChristmasHeaderTrim";
 import Snowfall from "./Snowfall";
+import ColorSchemeToggle from "./ColorSchemeToggle";
 import { isChristmasThemeActive } from "../../lib/seasonalTheme";
 
 // Paleta corporativa (según manual de marca)
@@ -128,7 +129,8 @@ function Header({ isHome = false }) {
               className="hidden lg:flex items-center cursor-pointer group relative"
               aria-label="Volver atrás"
             >
-              <div className="relative flex items-center justify-center transition-all duration-300 active:scale-95 group-hover:scale-105">
+              {xmas && <ChristmasHeaderBranch />}
+              <div className="relative z-10 flex items-center justify-center transition-all duration-300 active:scale-95 group-hover:scale-105">
                 <Logo
                   size="text-2xl"
                   white={xmas}
@@ -186,6 +188,7 @@ function Header({ isHome = false }) {
 
           {/* DERECHA: acciones */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0 z-10">
+            <ColorSchemeToggle />
             {user ? (
               <div className="flex items-center gap-2">
                 {(user.role === 'owner' || user.role === 'agent' || user.role === 'admin') && <NotificationBell />}
