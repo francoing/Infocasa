@@ -14,7 +14,7 @@ export const VERSIONS = [
     highlights: [
       "Nuevo modo nocturno para todo Infocasa: tocá la luna en el menú para pasar a colores oscuros, más cómodos de noche.",
       "Recordamos tu elección para la próxima visita y, si nunca elegiste, usamos la preferencia de tu celular o computadora.",
-      "Más Navidad: logo navideño, una nieve más realista y campanitas suaves al tocar los botones. La nieve y los sonidos se pueden apagar desde el menú, y recordamos tu elección.",
+      "Menú renovado: el logo al centro te lleva al inicio, una flecha para volver a la página anterior y una tuerca con tus opciones (modo nocturno y nieve). Para las fiestas, el menú se viste de rojo con una rama de pino y la nieve es más realista.",
     ],
   },
   {

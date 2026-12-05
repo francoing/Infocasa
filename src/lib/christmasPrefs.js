@@ -1,7 +1,7 @@
-// Preferencias del tema navideño que elige la persona (se recuerdan en este navegador):
-// nieve y campanitas de los botones. Ambas vienen activadas por defecto.
+// Preferencias del tema navideño que elige la persona (se recuerdan en este navegador).
+// Hoy: la nieve (activada por defecto). Se cambia desde la tuerca del header (SettingsMenu).
 
-const KEYS = { snow: "infocasa_xmas_snow", sound: "infocasa_xmas_sound" };
+const KEYS = { snow: "infocasa_xmas_snow" };
 const EVENT = "infocasa:xmas-prefs";
 
 /** true salvo que la persona la haya apagado. */
@@ -13,7 +13,7 @@ export function readPref(name, storage = globalThis.localStorage) {
   }
 }
 
-/** Guarda la preferencia y avisa a los componentes montados (header, menú, nieve). */
+/** Guarda la preferencia y avisa a los componentes montados (tuerca del header y capa de nieve). */
 export function writePref(name, enabled, storage = globalThis.localStorage) {
   try {
     storage?.setItem(KEYS[name], enabled ? "on" : "off");

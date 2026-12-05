@@ -82,7 +82,7 @@ export default function UserMenu() {
               )}
             </span>
           </SantaHat>
-          <ChevronDown className={`w-4 h-4 text-[#1a1a1a]/60 xmas-on-red transition-transform ${open ? "rotate-180" : ""}`} />
+          <ChevronDown className={`hidden sm:block w-4 h-4 text-[#1a1a1a]/60 xmas-on-red transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
 
         {open && (

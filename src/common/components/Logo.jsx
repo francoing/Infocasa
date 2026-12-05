@@ -1,12 +1,10 @@
 import React from "react";
-import { isChristmasThemeActive } from "../../lib/seasonalTheme";
 
 /**
- * Imagotipo de Infocasa. Con el tema navideño activo muestra el logo de Navidad
- * (casita nevada con muérdago, PNG/WebP sin fondo y recortado al contenido). Como ese
- * archivo no tiene márgenes transparentes, usa `xmasClassName` para su tamaño si se pasa.
+ * Imagotipo horizontal de Infocasa. `tight` usa la versión recortada al contenido (sin márgenes
+ * transparentes), para controlar el tamaño con la altura. `white` lo pinta completamente blanco.
  */
-export default function Logo({ className = "", size = "text-2xl", white = false, xmasClassName }) {
+export default function Logo({ className = "", size = "text-2xl", white = false, tight = false }) {
   // Mapeamos tamaños de texto a alturas aproximadas para el imagotipo
   const heightClass = size.includes("text-3xl")
     ? "h-12"
@@ -14,34 +12,26 @@ export default function Logo({ className = "", size = "text-2xl", white = false,
     ? "h-8"
     : "h-10";
 
-  const onError = (e) => {
-    // Fallback visual para detectar si la imagen no carga
-    console.error("No se pudo cargar el logo:", e.currentTarget.src);
-    e.currentTarget.style.outline = "2px dashed #ff0019";
-  };
-
-  if (isChristmasThemeActive()) {
-    return (
-      <picture>
-        <source srcSet="/img/navidad/logo-navidad.webp" type="image/webp" />
-        <img
-          src="/img/navidad/logo-navidad.png"
-          alt="Infocasa"
-          data-testid="logo-navidad"
-          className={`object-contain ${xmasClassName ?? `${heightClass} ${className}`}`}
-          onError={onError}
-        />
-      </picture>
-    );
-  }
-
-  return (
+  const img = (
     <img
-      src="/img/imagotipo-horizontal.png"
+      src={tight ? "/img/imagotipo-horizontal-recortado.png" : "/img/imagotipo-horizontal.png"}
       alt="Infocasa"
-      className={`object-contain ${heightClass} ${className}`}
+      data-testid="site-logo"
+      className={`object-contain ${tight ? "" : heightClass} ${className}`.trim()}
       style={{ filter: white ? "brightness(0) invert(1)" : "none" }}
-      onError={onError}
+      onError={(e) => {
+        // Fallback visual para detectar si la imagen no carga
+        console.error("No se pudo cargar el logo:", e.currentTarget.src);
+        e.currentTarget.style.outline = "2px dashed #ff0019";
+      }}
     />
+  );
+
+  if (!tight) return img;
+  return (
+    <picture>
+      <source srcSet="/img/imagotipo-horizontal-recortado.webp" type="image/webp" />
+      {img}
+    </picture>
   );
 }

@@ -2,13 +2,11 @@ import { useCallback, useSyncExternalStore } from "react";
 import { readPref, subscribePrefs, writePref } from "../lib/christmasPrefs";
 
 /**
- * Nieve y campanitas del tema navideño: estado compartido entre el header, el menú mobile
- * y la capa de efectos (todos se enteran al instante cuando cambia).
+ * Nieve del tema navideño (on/off): estado compartido entre la tuerca del header
+ * (`SettingsMenu`) y la capa de efectos (`ChristmasEffects`); todos se enteran al instante.
  */
 export function useChristmasPrefs() {
   const snow = useSyncExternalStore(subscribePrefs, () => readPref("snow"), () => true);
-  const sound = useSyncExternalStore(subscribePrefs, () => readPref("sound"), () => true);
   const toggleSnow = useCallback(() => writePref("snow", !readPref("snow")), []);
-  const toggleSound = useCallback(() => writePref("sound", !readPref("sound")), []);
-  return { snow, sound, toggleSnow, toggleSound };
+  return { snow, toggleSnow };
 }

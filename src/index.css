@@ -526,64 +526,39 @@ h1, h2, h3, h4, h5, h6 {
   transform: scaleX(-1);
 }
 
-/* Header navideño: rojo → bordó (inline en Layout) + franja dorada con nieve.
-   En desktop flota con margen y esquinas redondeadas, como la referencia del usuario. */
+/* Header navideño (common/components/SiteHeader): imagen del usuario (rojo con franja dorada,
+   rama de pino al centro y nieve) a todo el ancho, fijo arriba. La imagen se muestra con su
+   proporción (alto del header) centrada: el pino queda detrás del logo. La imagen se extendió con
+   los extremos en espejo (sin cortes) para cubrir hasta ~2560 px de ancho. La nieve de abajo cuelga
+   ~11-14 px sobre el contenido sin captar clics. */
+.xmas-header-bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 75px;
+  pointer-events: none;
+  background-image:
+    url("/img/navidad/header-navidad-94.webp"),
+    linear-gradient(180deg, #e3b04b 0, #e3b04b 4%, #a50d16 4%, #a50d16 82%, transparent 82%);
+  background-image:
+    image-set(url("/img/navidad/header-navidad-94.webp") 1x, url("/img/navidad/header-navidad-188.webp") 2x),
+    linear-gradient(180deg, #e3b04b 0, #e3b04b 4%, #a50d16 4%, #a50d16 82%, transparent 82%);
+  background-size: auto 100%, 100% 100%;
+  background-position: center top, center top;
+  background-repeat: no-repeat;
+}
 @media (min-width: 1024px) {
-  header.xmas-header {
-    top: 10px;
-    left: 16px;
-    right: 16px;
-    width: auto;
-    border-radius: 18px;
-  }
-  header.xmas-header .xmas-header-trim {
-    border-radius: 0 0 18px 18px;
-  }
+  .xmas-header-bg { height: 94px; }
+}
+.xmas-text-on-band { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.xmas-logo-shadow {
+  /* logo común, completamente blanco, con sombra para leerse sobre el pino */
+  filter: brightness(0) invert(1) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65)) !important;
 }
 .xmas-header .xmas-on-red { color: #ffffff; }
 .xmas-header a.xmas-on-red:hover,
 .xmas-header button.xmas-on-red:hover { background-color: rgba(255, 255, 255, 0.15); }
-.xmas-header::before {
-  /* copos quietos y espaciados sobre el rojo */
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.55;
-  background-image:
-    radial-gradient(1.6px 1.6px at 6% 30%, #fff, transparent 70%),
-    radial-gradient(1.2px 1.2px at 22% 70%, #fff, transparent 70%),
-    radial-gradient(1.8px 1.8px at 41% 20%, #fff, transparent 70%),
-    radial-gradient(1.2px 1.2px at 58% 75%, #fff, transparent 70%),
-    radial-gradient(1.6px 1.6px at 73% 35%, #fff, transparent 70%),
-    radial-gradient(1.2px 1.2px at 88% 65%, #fff, transparent 70%),
-    radial-gradient(1.8px 1.8px at 96% 25%, #fff, transparent 70%);
-}
-.xmas-header-trim {
-  position: relative;
-  height: 4px;
-  background: linear-gradient(180deg, #ffe58a 0%, var(--xmas-gold) 50%, var(--xmas-gold-deep) 100%);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
-}
-.xmas-snow-bank {
-  position: absolute;
-  left: 0;
-  bottom: 100%;
-  width: 100%;
-  height: 26px;
-  pointer-events: none;
-  filter: drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.12));
-}
-.xmas-header-branch {
-  position: absolute;
-  z-index: 0;
-  width: 230px;
-  left: -95px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
-}
 
 /* Componentes compartidos con el tema activo */
 .theme-navidad .xmas-footer {
@@ -608,7 +583,7 @@ h1, h2, h3, h4, h5, h6 {
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
 }
 
-/* Nieve en todas las páginas (common/components/Snowfall, canvas; se apaga desde ChristmasControls) */
+/* Nieve en todas las páginas (common/components/Snowfall, canvas; se apaga desde la tuerca del header, SettingsMenu) */
 .xmas-snowfall {
   position: fixed;
   inset: 0;
