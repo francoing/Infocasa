@@ -11,9 +11,9 @@ import WhatsAppButton from "./WhatsAppButton";
 import EmailVerificationBanner from "./EmailVerificationBanner";
 import NotificationBell from "./NotificationBell";
 import ChristmasHeaderTrim, { ChristmasHeaderBranch } from "./ChristmasHeaderTrim";
-import Snowfall from "./Snowfall";
+import ChristmasEffects from "./ChristmasEffects";
 import ColorSchemeToggle from "./ColorSchemeToggle";
-import ChristmasSoundToggle from "./ChristmasSoundToggle";
+import ChristmasControls from "./ChristmasControls";
 import { isChristmasThemeActive } from "../../lib/seasonalTheme";
 
 // Paleta corporativa (según manual de marca)
@@ -50,7 +50,7 @@ export default function Layout({ children }) {
       </main>
       <Footer />
       <WhatsAppButton />
-      {xmas && <Snowfall />}
+      {xmas && <ChristmasEffects />}
     </div>
   );
 }
@@ -144,8 +144,7 @@ function Header({ isHome = false }) {
           {/* CENTRO: logo en mobile y tablet */}
           <div className="lg:hidden absolute left-1/2 -translate-x-1/2">
             <Link to="/" className="flex items-center" aria-label="Ir al inicio">
-              <Logo
-                size="text-3xl" white={xmas}
+              <Logo size="text-3xl" white={xmas}
                 className="h-16 sm:h-20 w-auto object-contain drop-shadow-sm" 
                 xmasClassName="h-11 sm:h-12 w-auto drop-shadow-sm"
               />
@@ -189,7 +188,7 @@ function Header({ isHome = false }) {
 
           {/* DERECHA: acciones */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0 z-10">
-            {xmas && <span className="hidden sm:inline-flex"><ChristmasSoundToggle /></span>}
+            {xmas && <ChristmasControls className="hidden sm:inline-flex" />}
             <ColorSchemeToggle />
             {user ? (
               <div className="flex items-center gap-2">
@@ -401,6 +400,7 @@ function MobileMenu({ open, onClose, navItems, user }) {
             <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[#ffda31]/50 to-transparent" />
           </div>
 
+          {isChristmasThemeActive() && <ChristmasControls variant="menu" className="mb-4" />}
           {/* Info de contacto rápida */}
           <div className="px-5 py-4 rounded-xl bg-[#ffda31]/10 border border-[#ffda31]/30">
             <p className="text-xs font-bold text-[#4a4a49] uppercase tracking-wider mb-1">

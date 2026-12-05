@@ -3,10 +3,9 @@ import {
   BELL_NOTES,
   SOUND_VOLUME,
   findSoundTarget,
-  isSoundEnabled,
   pickNote,
-  setSoundEnabled,
 } from "../../lib/christmasSounds";
+import { readPref, subscribePrefs, writePref } from "../../lib/christmasPrefs";
 
 function memoryStorage() {
   const m = new Map();
@@ -14,13 +13,24 @@ function memoryStorage() {
 }
 
 describe("christmasSounds", () => {
-  it("suena por defecto y recuerda el silencio", () => {
+  it("nieve y sonido vienen activados y recuerdan la elección", () => {
     const s = memoryStorage();
-    expect(isSoundEnabled(s)).toBe(true);
-    setSoundEnabled(false, s);
-    expect(isSoundEnabled(s)).toBe(false);
-    setSoundEnabled(true, s);
-    expect(isSoundEnabled(s)).toBe(true);
+    expect(readPref("snow", s)).toBe(true);
+    expect(readPref("sound", s)).toBe(true);
+    writePref("snow", false, s);
+    expect(readPref("snow", s)).toBe(false);
+    expect(readPref("sound", s)).toBe(true);
+    writePref("snow", true, s);
+    expect(readPref("snow", s)).toBe(true);
+  });
+
+  it("avisa a los suscriptos cuando cambia una preferencia", () => {
+    let calls = 0;
+    const off = subscribePrefs(() => calls++);
+    writePref("sound", false, memoryStorage());
+    off();
+    writePref("sound", true, memoryStorage());
+    expect(calls).toBe(1);
   });
 
   it("el volumen es bajo", () => {

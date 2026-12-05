@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import Layout from "@/common/components/Layout";
 import Logo from "@/common/components/Logo";
-import ChristmasSoundToggle from "@/common/components/ChristmasSoundToggle";
+import ChristmasControls from "@/common/components/ChristmasControls";
 
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: null, logout: vi.fn() }) }));
 vi.mock("@/common/components/UserMenu", () => ({ default: () => null }));
@@ -25,7 +25,9 @@ describe("Layout con tema navideño", () => {
     );
     expect(screen.getByText("contenido")).toBeInTheDocument();
     expect(screen.getAllByTestId("logo-navidad").length).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: /sonidos navideños/i })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /sonidos navideños/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: /desactivar la nieve/i }).length).toBeGreaterThan(0);
+    expect(screen.getByTestId("snowfall")).toBeInTheDocument();
   });
 
   it("Logo: con el tema activo usa el logo navideño sin filtro blanco", () => {
@@ -36,11 +38,26 @@ describe("Layout con tema navideño", () => {
     expect(img.style.filter).toBe("");
   });
 
-  it("ChristmasSoundToggle: silencia y recuerda la elección", () => {
-    render(<ChristmasSoundToggle />);
-    const btn = screen.getByRole("button", { name: /silenciar sonidos navideños/i });
-    expect(btn).toHaveAttribute("aria-pressed", "true");
-    act(() => btn.click());
+  it("ChristmasControls: apagar la nieve la saca de la página y se recuerda", () => {
+    render(
+      <MemoryRouter>
+        <Layout>
+          <p>x</p>
+        </Layout>
+      </MemoryRouter>
+    );
+    expect(screen.getByTestId("snowfall")).toBeInTheDocument();
+    act(() => screen.getAllByRole("button", { name: /desactivar la nieve/i })[0].click());
+    expect(screen.queryByTestId("snowfall")).toBeNull();
+    expect(localStorage.getItem("infocasa_xmas_snow")).toBe("off");
+    expect(screen.getAllByRole("button", { name: /activar la nieve/i })[0]).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("ChristmasControls (menú): silencia las campanitas con texto visible", () => {
+    render(<ChristmasControls variant="menu" />);
+    expect(screen.getByText("Nieve: sí")).toBeInTheDocument();
+    act(() => screen.getByRole("button", { name: /silenciar sonidos navideños/i }).click());
     expect(localStorage.getItem("infocasa_xmas_sound")).toBe("off");
+    expect(screen.getByText("Sonidos: no")).toBeInTheDocument();
   });
 });

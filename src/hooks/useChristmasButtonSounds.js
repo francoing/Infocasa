@@ -1,12 +1,13 @@
 import { useEffect } from "react";
-import { findSoundTarget, isSoundEnabled, pickNote, playBell } from "../lib/christmasSounds";
+import { findSoundTarget, pickNote, playBell } from "../lib/christmasSounds";
+import { readPref } from "../lib/christmasPrefs";
 
 const MIN_GAP_MS = 90;
 
 /**
  * Campanita suave al tocar cualquier botón del sitio mientras el tema navideño está activo.
  * Un solo listener delegado (no hay que tocar cada botón). Respeta el silencio guardado
- * (`ChristmasSoundToggle`) y no suena antes del primer clic de la persona.
+ * (`ChristmasControls`) y no suena antes del primer clic de la persona.
  */
 export function useChristmasButtonSounds(active) {
   useEffect(() => {
@@ -14,7 +15,7 @@ export function useChristmasButtonSounds(active) {
     let count = 0;
     let last = 0;
     const onClick = (e) => {
-      if (!isSoundEnabled() || !findSoundTarget(e.target)) return;
+      if (!readPref("sound") || !findSoundTarget(e.target)) return;
       const now = Date.now();
       if (now - last < MIN_GAP_MS) return;
       last = now;

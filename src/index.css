@@ -608,7 +608,7 @@ h1, h2, h3, h4, h5, h6 {
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
 }
 
-/* Nieve muy leve en todas las páginas (common/components/Snowfall) */
+/* Nieve en todas las páginas (common/components/Snowfall, canvas; se apaga desde ChristmasControls) */
 .xmas-snowfall {
   position: fixed;
   inset: 0;
@@ -616,22 +616,10 @@ h1, h2, h3, h4, h5, h6 {
   overflow: hidden;
   z-index: 40; /* debajo del header (z-50) y de los modales */
 }
-.xmas-flake {
-  position: absolute;
-  top: -10px;
-  border-radius: 9999px;
-  /* copo blanco con centro levemente celeste y contorno gris: se distingue sobre fondo
-     blanco (modo diurno) y sobre fondos oscuros (modo nocturno) */
-  background: radial-gradient(circle, #ffffff 0%, #ffffff 45%, #dbe7f3 100%);
-  box-shadow: 0 0 0 1px rgba(71, 85, 105, 0.7), 0 1px 4px rgba(0, 0, 0, 0.35);
-  animation-name: xmas-flake-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform;
-}
-@keyframes xmas-flake-fall {
-  from { transform: translate3d(0, -10px, 0); }
-  to { transform: translate3d(var(--drift, 0), 105vh, 0); }
+.xmas-snow-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 @media (prefers-reduced-motion: reduce) {
   .xmas-snowfall { display: none; }

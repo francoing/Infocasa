@@ -14,8 +14,8 @@
 - **Gorrito en fotos de perfil** (pedido 2026-12-05): `SantaHat` en todos los avatares visibles en dashboard, home, marketplace y ficha (header `UserMenu`, `PropertyCard`, `PropertyContactForm`, `AdminUsersTab`, `ProfileAvatarCard`). También sobre el círculo con la inicial cuando no hay foto.
 - **Nieve muy leve en todas las páginas** (pedido 2026-12-05: "un muuuy leve efecto"): `Snowfall` en `Layout`, pocos copos chicos, lentos y semitransparentes; no capta clics; oculta con `prefers-reduced-motion`.
 - **Logo navideño** (pedido 2026-12-05): PNG del usuario recortado y sin fondo, se usa como logo en todo el sitio con el tema activo.
-- **Campanitas en los botones** (pedido 2026-12-05): suaves y bajitas, sintetizadas; solo tras el primer clic, solo con el tema activo; se silencian con el botón de campana del header (se recuerda).
-- Nieve más visible de día (copos más grandes y con contorno gris marcado).
+- **Campanitas en los botones** (pedido 2026-12-05): suaves y bajitas, sintetizadas; solo tras el primer clic, solo con el tema activo; se silencian con el botón de campana del header o del menú mobile (se recuerda).
+- Nieve más realista y que no moleste (pedido 2026-12-05): canvas con profundidad, vaivén y viento suave, pocos copos. Botón para desactivarla (copo en el header; "Nieve: sí/no" en el menú mobile), se recuerda.
 - **Apagado:** un único flag `CHRISTMAS_THEME.enabled` en `src/lib/seasonalTheme.js`; además se apaga solo después de `until` (2027-01-07). Apagado, todo vuelve exactamente al diseño anterior.
 - Accesibilidad: la imagen tiene texto alternativo con la frase de la campaña; guirnalda, franja y nieve son `aria-hidden` y se detienen con `prefers-reduced-motion`.
 
@@ -27,3 +27,4 @@
 - [x] Avatares con gorrito en header, tarjetas, ficha, usuarios admin y perfil; sin gorrito con el tema apagado.
 - [x] Tests: `helpers/seasonalTheme`, `components/ChristmasTheme`, `components/SantaHat`.
 - [x] Logo navideño con el tema activo; campanitas silenciables; tests `components/LayoutChristmas`, `helpers/christmasSounds`.
+- [x] Nieve en canvas con profundidad y botón para desactivarla (se recuerda).

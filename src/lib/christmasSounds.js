@@ -2,8 +2,6 @@
 // sin archivos, muy cortas y a volumen bajo. El AudioContext se crea recién en el primer clic
 // del usuario, así nunca suena nada antes de que la persona interactúe.
 
-const SOUND_KEY = "infocasa_xmas_sound";
-
 /** Volumen máximo (ganancia) de cada campanita: bajito a propósito. */
 export const SOUND_VOLUME = 0.05;
 
@@ -11,23 +9,6 @@ export const SOUND_VOLUME = 0.05;
 export const BELL_NOTES = [1318.5, 1568, 1760, 2093];
 
 const CLICKABLE = 'button, [role="button"], input[type="submit"], input[type="button"]';
-
-/** true salvo que el usuario haya silenciado los sonidos. */
-export function isSoundEnabled(storage = globalThis.localStorage) {
-  try {
-    return storage?.getItem(SOUND_KEY) !== "off";
-  } catch {
-    return true;
-  }
-}
-
-export function setSoundEnabled(enabled, storage = globalThis.localStorage) {
-  try {
-    storage?.setItem(SOUND_KEY, enabled ? "on" : "off");
-  } catch {
-    /* sin storage: no se recuerda la elección */
-  }
-}
 
 /** Devuelve el botón clickeado (o null) si el clic merece sonido. Ignora deshabilitados. */
 export function findSoundTarget(target) {
