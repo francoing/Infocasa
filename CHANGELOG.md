@@ -5,6 +5,12 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 1.10 — 2026-12-05 · Tema navideño + imagen de campaña en el Home
+- **Flag único** `src/lib/seasonalTheme.js` → `CHRISTMAS_THEME = { enabled, until }` + helper puro `isChristmasThemeActive(now, config)`. Apagar: `enabled: false`; además se apaga solo después de `until` (2027-01-07). Sin cambios de API.
+- Home: `HomeHero` muestra `home/components/ChristmasHero` con el tema activo: imagen de campaña "La llave de la Navidad" completa (`<picture>` con WebP 960/1600/2560 + JPG 1600 de respaldo, `fetchpriority="high"`; original PNG 3840×2160 de 12,7 MB → 87–412 KB) y debajo, sobre azul nocturno con nieve CSS, el título de siempre (Infocasa en dorado) + `HomeSearchBox` con borde dorado. El gate de ubicación se comparte entre las dos variantes. Sin tema, el hero queda igual que antes.
+- Compartidos: `Layout` agrega la clase `theme-navidad` al contenedor, la guirnalda `common/components/ChristmasLights` bajo el header y el footer en azul nocturno (`.theme-navidad .xmas-footer`). Estilos y paleta (`--xmas-*`) al final de `index.css`; animaciones desactivadas con `prefers-reduced-motion`.
+- Imágenes en `public/img/navidad/`. Tests `helpers/seasonalTheme`, `components/ChristmasTheme`. Spec `home/christmas_theme`.
+
 ## 1.9 — 2026-12-03 · Vendedores de la inmobiliaria y consultas por WhatsApp en ciclo
 - Pestaña **Vendedores** del panel (`dashboard/components/SellersTab`, solo cuentas con `user.agency`, no admin; link directo `/dashboard?tab=vendedores`): "Añadir vendedor" (nombre + código de área sin 0 + número sin 15; se normaliza y valida 10 dígitos en el front y en el back), lista con consultas asignadas, "Recibe la próxima consulta", pausar/reactivar, editar y eliminar. `api/sellers.js` (back `me/sellers`) + hook `useSellers` + helpers `sellers.helpers`.
 - "Enviar consulta" (`usePropertyDetail`): abre una pestaña en blanco dentro del click (`openPendingWindow`, para que no la bloquee el navegador) y, con la respuesta de `POST /leads`, la lleva a `contact.whatsapp_url` (WhatsApp del vendedor asignado o, sin vendedores, el celular del publicador) con `redirectToWhatsApp`; si no hay pestaña navega en la misma, si no hay link la cierra. `PropertyContactForm` muestra "Abrir WhatsApp" como respaldo. 401 → "Iniciá sesión para enviar la consulta."

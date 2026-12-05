@@ -3,10 +3,34 @@ import { motion } from "framer-motion";
 import { useHomeSearch } from "../../../hooks/useHomeSearch";
 import HomeSearchBox from "./HomeSearchBox";
 import LocationGateModal from "./LocationGateModal";
+import ChristmasHero from "./ChristmasHero";
+import { isChristmasThemeActive } from "../../../lib/seasonalTheme";
 
-/** Sección hero del Home: título y la caja de búsqueda (con su gate de ubicación). */
+/**
+ * Sección hero del Home: título y la caja de búsqueda (con su gate de ubicación).
+ * Con el tema navideño activo (`lib/seasonalTheme`) muestra `ChristmasHero`.
+ */
 export default function HomeHero() {
   const s = useHomeSearch();
+  const gate = (
+    <LocationGateModal
+      open={s.gate.open}
+      status={s.gate.status}
+      province={s.gate.province}
+      error={s.gate.error}
+      onAccept={s.gate.onAccept}
+      onClose={s.gate.onClose}
+    />
+  );
+
+  if (isChristmasThemeActive()) {
+    return (
+      <section className="relative" data-testid="christmas-hero">
+        <ChristmasHero s={s} />
+        {gate}
+      </section>
+    );
+  }
 
   return (
     <section className="hero-bg-mockup pt-20 pb-32 md:pt-24 md:pb-40 lg:pt-32 lg:pb-32 px-6 lg:px-12 relative overflow-hidden flex items-center min-h-[600px] md:min-h-[650px] lg:min-h-[620px]">
@@ -34,14 +58,7 @@ export default function HomeHero() {
         </div>
       </div>
 
-      <LocationGateModal
-        open={s.gate.open}
-        status={s.gate.status}
-        province={s.gate.province}
-        error={s.gate.error}
-        onAccept={s.gate.onAccept}
-        onClose={s.gate.onClose}
-      />
+      {gate}
     </section>
   );
 }

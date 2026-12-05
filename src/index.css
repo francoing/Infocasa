@@ -411,3 +411,118 @@ h1, h2, h3, h4, h5, h6 {
     font-size: 1.4rem;
   }
 }
+/* ============================================================
+   TEMA NAVIDEÑO (se activa/desactiva en src/lib/seasonalTheme.js)
+   Paleta: rojo Infocasa, dorado, azul nocturno y blanco nieve.
+   ============================================================ */
+:root {
+  --xmas-red: #c8102e;
+  --xmas-gold: #f5c542;
+  --xmas-gold-deep: #c9962b;
+  --xmas-night: #0b1a3a;
+  --xmas-night-2: #13284f;
+  --xmas-snow: #f8fafc;
+}
+
+/* Banner de campaña: la imagen se ve completa, fundida con el azul de abajo */
+.xmas-hero-banner {
+  position: relative;
+  background: var(--xmas-night);
+}
+.xmas-hero-banner::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 18%;
+  background: linear-gradient(to bottom, rgba(11, 26, 58, 0), var(--xmas-night));
+  pointer-events: none;
+}
+
+.xmas-night {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(245, 197, 66, 0.12), transparent 55%),
+    linear-gradient(180deg, var(--xmas-night) 0%, var(--xmas-night-2) 100%);
+  border-bottom: 4px solid var(--xmas-gold);
+}
+
+.xmas-gold-text {
+  background: linear-gradient(180deg, #ffe58a 0%, var(--xmas-gold) 45%, var(--xmas-gold-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.xmas-search > form {
+  border: 2px solid rgba(245, 197, 66, 0.55);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 6px rgba(245, 197, 66, 0.12);
+}
+
+/* Nieve suave (puro CSS) */
+.xmas-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, rgba(255, 255, 255, 0.9), transparent 60%),
+    radial-gradient(2px 2px at 120px 80px, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(3px 3px at 200px 150px, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(1.5px 1.5px at 300px 40px, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(2.5px 2.5px at 380px 190px, rgba(255, 255, 255, 0.75), transparent 60%);
+  background-size: 420px 220px;
+  animation: xmas-snowfall 14s linear infinite;
+  opacity: 0.7;
+}
+@keyframes xmas-snowfall {
+  from { background-position: 0 0; }
+  to { background-position: 60px 220px; }
+}
+
+/* Guirnalda de luces bajo el header */
+.xmas-lights {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 14px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  pointer-events: none;
+  overflow: hidden;
+}
+.xmas-lights::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #14532d;
+  opacity: 0.6;
+}
+.xmas-bulb {
+  position: relative;
+  top: 3px;
+  width: 7px;
+  height: 10px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--bulb);
+  box-shadow: 0 2px 8px var(--bulb);
+  animation: xmas-twinkle 1.4s ease-in-out infinite alternate;
+}
+@keyframes xmas-twinkle {
+  from { opacity: 1; }
+  to { opacity: 0.45; box-shadow: 0 1px 3px var(--bulb); }
+}
+
+/* Componentes compartidos con el tema activo */
+.theme-navidad .xmas-footer {
+  background: linear-gradient(180deg, var(--xmas-night) 0%, #081330 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow,
+  .xmas-bulb {
+    animation: none;
+  }
+}

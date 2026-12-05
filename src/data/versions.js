@@ -8,6 +8,15 @@
 
 export const VERSIONS = [
   {
+    version: "1.10",
+    date: "2026-12-05",
+    title: "Infocasa se viste de Navidad",
+    highlights: [
+      "Llegó \"La llave de la Navidad\": la página de inicio estrena la imagen de nuestra campaña de Navidad 2026.",
+      "El sitio se viste de fiesta con colores navideños, luces en el menú y una nieve suave en el buscador del inicio.",
+    ],
+  },
+  {
     version: "1.9",
     date: "2026-12-03",
     title: "Tus vendedores reciben las consultas por WhatsApp",

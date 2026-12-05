@@ -1,7 +1,7 @@
 # PROJECT MAP — Frontend (Front-inmob / InfoCasa)
 
-> ⏱ **Última sincronización: 2026-12-03** (versión **1.9**: pestaña Vendedores de la inmobiliaria + consulta → WhatsApp del vendedor en ciclo). Anterior: 2026-12-03 (versión **1.8**: precios nuevos de planes e InfoMonedas; landings de planes leen el precio de la API con `usePlanPrices`). Anterior: 2026-12-02 (versión **1.7**: pestaña admin Métricas + registro propio de visitas + filtros en Moderación). Anterior: 2026-11-30 (versión **1.6**: barra de la importación en tiempo real + publicar borradores uno/seleccionados/todos los importados) — actualizar al terminar cualquier feature (Regla de oro #5).
-> 🔢 **Versión del sistema: 1.9** (`package.json` `1.9.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
+> ⏱ **Última sincronización: 2026-12-05** (versión **1.10**: tema navideño con flag único `lib/seasonalTheme` + imagen de campaña en el hero del Home). Anterior: 2026-12-03 (versión **1.9**: pestaña Vendedores de la inmobiliaria + consulta → WhatsApp del vendedor en ciclo). Anterior: 2026-12-03 (versión **1.8**: precios nuevos de planes e InfoMonedas; landings de planes leen el precio de la API con `usePlanPrices`). Anterior: 2026-12-02 (versión **1.7**: pestaña admin Métricas + registro propio de visitas + filtros en Moderación). Anterior: 2026-11-30 (versión **1.6**: barra de la importación en tiempo real + publicar borradores uno/seleccionados/todos los importados) — actualizar al terminar cualquier feature (Regla de oro #5).
+> 🔢 **Versión del sistema: 1.10** (`package.json` `1.10.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
 
 > **Capa 4 (Estado real).** Fuente de verdad del ESTADO del frontend. El código manda sobre este mapa.
 > Sincronizar tras cada feature (STEP 7 de `.ai/workflows/create-feature.workflow.md`).
@@ -39,9 +39,9 @@ src/
 ├── common/components/    ← Layout, PropertyCard, PlanStatusCard, ToastContainer, Pagination,
 │                            WhatsAppButton, Loader, Logo, FooterLogo, EmailVerificationBanner, UserMenu, 
 │                            PasswordInput, OneTimePaymentNote, ArchivePolicyNote,
-│                            NotificationBell, PropertyMediaModal
+│                            NotificationBell, PropertyMediaModal, ChristmasLights (tema navideño)
 ├── router/               ← AppRouter (rutas) + ProtectedRoute (auth + allowedRoles)
-├── lib/                  ← utils.js (clsx/tailwind-merge) · queryClient.js (singleton react-query) · pagination.js (helpers puros de paginado) · tracking.js (eventos ic_* al dataLayer de GTM)
+├── lib/                  ← utils.js (clsx/tailwind-merge) · queryClient.js (singleton react-query) · pagination.js (helpers puros de paginado) · tracking.js (eventos ic_* al dataLayer de GTM) · seasonalTheme.js (flag del tema navideño `CHRISTMAS_THEME` + `isChristmasThemeActive`)
 ├── data/provincias.json  ← datos estáticos de provincias
 ├── data/versions.js      ← historial PÚBLICO de versiones (`VERSIONS`, `CURRENT_VERSION`, `formatVersionDate`) → `/versiones` + footer
 ├── mock/                 ← mockApi + handlers/searchProperties + data (switch por VITE_USE_MOCK)
@@ -133,7 +133,7 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 ## Versionado (desde 1.5)
 - **Regla de oro** en `CLAUDE.md`: cada cambio sube la versión menor (1.5 → 1.6); la mayor (2.0) solo si lo pide el usuario. Front y back comparten número.
 - Se registra en 3 lugares: `src/data/versions.js` (notas **públicas**, sin detalles técnicos ni de seguridad), `CHANGELOG.md` (técnico, interno) y `package.json` (`X.Y.0`) + `config/app.php` `version` del back (env `APP_VERSION`).
-- Historial público hoy: 1.0 (17/11 lanzamiento) · 1.1 (20/11 destacados permanentes, súper destacadas, archivado, pago único) · 1.2 (23/11 plano + pop-up) · 1.3 (24/11 vistas en tarjetas, soporte@) · 1.4 (25/11 InfoCasa Guía) · 1.5 (28/11 importación CSV) · 1.6 (30/11 progreso de la importación en tiempo real + publicar borradores desde la lista y en lote). La página de versiones no se anuncia como novedad en ninguna nota pública.
+- Historial público hoy: 1.0 (17/11 lanzamiento) · 1.1 (20/11 destacados permanentes, súper destacadas, archivado, pago único) · 1.2 (23/11 plano + pop-up) · 1.3 (24/11 vistas en tarjetas, soporte@) · 1.4 (25/11 InfoCasa Guía) · 1.5 (28/11 importación CSV) · 1.6 (30/11 progreso de la importación en tiempo real + publicar borradores desde la lista y en lote) · 1.7 (02/12 métricas) · 1.8 (03/12 precios) · 1.9 (03/12 vendedores) · 1.10 (05/12 tema navideño). La página de versiones no se anuncia como novedad en ninguna nota pública.
 - Test `components/VersionesPage`: `package.json` = `CURRENT_VERSION`, orden descendente, formato de entradas.
 
 ## Pendientes de deploy (a hacer a mano)
@@ -143,6 +143,9 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - Promoción: `docs/versionado-y-mapas` → `QA` → PR `QA` → `production`.
 
 ## Deuda técnica / drift conocido
+
+### Ciclo 2026-12-05 (versión 1.10: tema navideño)
+- ✅ **Tema navideño** con un único flag: `src/lib/seasonalTheme.js` (`CHRISTMAS_THEME.enabled`; se apaga solo después de `until` = 2027-01-07). Activo → `HomeHero` usa `home/components/ChristmasHero` (imagen de campaña completa en `<picture>` WebP/JPG desde `public/img/navidad/` + franja azul nocturno con nieve, título y buscador); `Layout` suma clase `theme-navidad`, guirnalda `ChristmasLights` bajo el header y footer azul nocturno. CSS `--xmas-*` al final de `index.css`. Spec `home/christmas_theme`. Tests `helpers/seasonalTheme`, `components/ChristmasTheme`.
 
 ### Ciclo 2026-12-03 (versión 1.9: vendedores y consultas por WhatsApp)
 - ✅ Pestaña **Vendedores** (`dashboard/components/SellersTab`, `?tab=vendedores`, cuentas con `user.agency`): "Añadir vendedor" (nombre + WhatsApp, área sin 0 y número sin 15), consultas asignadas, quién recibe la próxima, pausar/reactivar, editar, eliminar. Spec `dashboard/sellers`; back `agencies/seller_rotation`.

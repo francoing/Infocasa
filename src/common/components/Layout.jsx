@@ -10,6 +10,8 @@ import UserMenu from "./UserMenu";
 import WhatsAppButton from "./WhatsAppButton";
 import EmailVerificationBanner from "./EmailVerificationBanner";
 import NotificationBell from "./NotificationBell";
+import ChristmasLights from "./ChristmasLights";
+import { isChristmasThemeActive } from "../../lib/seasonalTheme";
 
 // Paleta corporativa (según manual de marca)
 const BRAND = {
@@ -34,9 +36,10 @@ const RED_BACKGROUND_ROUTES = [
 export default function Layout({ children }) {
   const location = useLocation();
   const isHome = location.pathname === "/";
+  const xmas = isChristmasThemeActive();
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className={cn("flex flex-col min-h-screen", xmas && "theme-navidad")}>
       <Header isHome={isHome} />
       <main className="flex-grow pt-16 lg:pt-20">
         <EmailVerificationBanner />
@@ -201,8 +204,9 @@ function Header({ isHome = false }) {
           </div>
         </div>
 
-        {/* FRANJA ROJA DELGADA INFERIOR */}
+        {/* FRANJA ROJA DELGADA INFERIOR (+ guirnalda de luces con el tema navideño) */}
         <div className="h-1 w-full" style={{ background: BRAND.red }} />
+        {isChristmasThemeActive() && <ChristmasLights />}
       </header>
 
       <MobileMenu
@@ -438,7 +442,7 @@ function Footer() {
   return (
     <footer
       className={cn(
-        "w-full bg-[#1a1a1a] text-white",
+        "w-full bg-[#1a1a1a] text-white xmas-footer",
         isHome ? "mt-0" : "mt-20"
       )}
     >
