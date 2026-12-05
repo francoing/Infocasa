@@ -8,33 +8,6 @@ import { SCENES } from "../../../lib/heroScenes";
 const ALT =
   "Infocasa, La llave de la Navidad. Campaña de Navidad 2026: esta Navidad, que todos los sueños encuentren su hogar.";
 
-/** Ramita de pino con esfera para las esquinas del buscador navideño. */
-function CornerSprig({ flip = false }) {
-  return (
-    <svg
-      viewBox="0 0 90 60"
-      className={`xmas-search-corner ${flip ? "xmas-search-corner--right" : ""}`}
-      aria-hidden="true"
-    >
-      <g stroke="#14532d" strokeWidth="3" strokeLinecap="round">
-        {[0, 1, 2, 3, 4, 5, 6].map((k) => (
-          <g key={k}>
-            <line x1={8 + k * 10} y1={14 + k * 2} x2={2 + k * 10} y2={4 + k * 2} />
-            <line x1={8 + k * 10} y1={14 + k * 2} x2={4 + k * 10} y2={24 + k * 2} />
-          </g>
-        ))}
-      </g>
-      <line x1="4" y1="12" x2="80" y2="28" stroke="#3f2a14" strokeWidth="2" />
-      <ellipse cx="34" cy="10" rx="18" ry="4" fill="#fff" opacity="0.95" />
-      <circle cx="22" cy="24" r="4" fill="#d42a2a" />
-      <circle cx="29" cy="27" r="4" fill="#d42a2a" />
-      <line x1="66" y1="28" x2="66" y2="42" stroke="#c9962b" strokeWidth="1.2" />
-      <circle cx="66" cy="49" r="8" fill="#d42a2a" stroke="#8f1414" />
-      <circle cx="63" cy="46" r="2.5" fill="#fff" opacity="0.6" />
-    </svg>
-  );
-}
-
 /**
  * Fondos de la campaña (día / tarde / noche). Solo están en el DOM el actual y el anterior:
  * el actual entra con un fundido suave encima del anterior.
@@ -96,8 +69,6 @@ export default function ChristmasHero({ s }) {
               </motion.p>
             </div>
             <div className="xl:col-span-5 w-full xmas-search" data-testid="christmas-search">
-              <CornerSprig />
-              <CornerSprig flip />
               <HomeSearchBox s={s} />
             </div>
           </div>

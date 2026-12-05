@@ -500,12 +500,14 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Guirnalda que separa el hero de "Propiedades destacadas" */
 .xmas-garland {
+  --garland-h: clamp(48px, 7vw, 130px);
   position: relative;
   z-index: 10;
-  height: 128px;
-  margin-top: -60px;
+  height: var(--garland-h);
+  margin-top: calc(var(--garland-h) * -0.5);
   pointer-events: none;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+  background: url('/img/navidad/guirnalda.webp') center / auto 100% no-repeat;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
 }
 
 .xmas-gold-text {
@@ -515,42 +517,45 @@ h1, h2, h3, h4, h5, h6 {
   color: transparent;
 }
 
+/* Buscador navideño: marco del usuario (blanco de día, negro de noche) detrás del formulario.
+   Va en un ::before con border-image (9 partes): las esquinas con el pino, la esfera y el
+   cascanueces no se deforman y el resto estira al alto del buscador. El borde dorado del marco
+   coincide con el borde del formulario; los adornos sobresalen por fuera. --xs = escala de los
+   adornos (más chicos en el celular). */
 .xmas-search {
+  --xs: 0.27;
   position: relative;
+  isolation: isolate;
 }
-.xmas-search > form {
-  background: #fffdf7;
-  border: 3px solid var(--xmas-gold);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(201, 150, 43, 0.4);
+@media (min-width: 768px) {
+  .xmas-search { --xs: 0.36; }
 }
-.xmas-search > form::before {
-  /* nieve sobre el borde superior del buscador */
+.xmas-search::before {
   content: "";
   position: absolute;
-  left: 18px;
-  right: 18px;
-  top: -9px;
-  height: 14px;
-  border-radius: 9999px;
-  background:
-    radial-gradient(ellipse 22px 8px at 30px 8px, #fff 98%, transparent 100%) 0 0 / 70px 14px repeat-x,
-    radial-gradient(ellipse 14px 7px at 60px 8px, #fff 98%, transparent 100%) 0 0 / 70px 14px repeat-x;
-  filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.18));
+  z-index: -1;
   pointer-events: none;
+  top: calc(-36px * var(--xs));
+  right: calc(-75px * var(--xs));
+  bottom: calc(-48px * var(--xs));
+  left: calc(-72px * var(--xs));
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(458px * var(--xs)) calc(336px * var(--xs)) calc(370px * var(--xs)) calc(360px * var(--xs));
+  border-image: url('/img/navidad/marco-buscador-claro.webp') 458 336 370 360 fill stretch;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.45));
 }
-.xmas-search-corner {
-  position: absolute;
-  z-index: 30;
-  width: 96px;
-  top: -26px;
-  left: -26px;
-  pointer-events: none;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+html.dark .xmas-search::before {
+  border-image-source: url('/img/navidad/marco-buscador-oscuro.webp');
 }
-.xmas-search-corner--right {
-  left: auto;
-  right: -26px;
-  transform: scaleX(-1);
+.xmas-search > form {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  /* deja libre el cascanueces y la esfera del lado derecho */
+  padding-right: calc(175px * var(--xs)) !important;
 }
 
 /* Header navideño (common/components/SiteHeader): imagen del usuario (rojo con franja dorada,
@@ -702,8 +707,6 @@ html.dark textarea {
 html.dark input::placeholder,
 html.dark textarea::placeholder { color: var(--ic-text-4); }
 
-/* Buscador navideño en modo nocturno */
-html.dark .xmas-search > form { background: var(--ic-surface); }
 
 /* Noticias del home (estilos propios arriba, con colores fijos) en modo nocturno */
 html.dark .noticias-section { background: var(--ic-bg); }

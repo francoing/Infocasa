@@ -33,10 +33,11 @@ describe("Tema navideño", () => {
     vi.useRealTimers();
   });
 
-  it("ChristmasGarland: moño, esferas y muérdago en un SVG decorativo", () => {
-    const { container } = render(<ChristmasGarland />);
-    expect(screen.getByTestId("christmas-garland")).toHaveAttribute("aria-hidden", "true");
-    expect(container.querySelectorAll("circle").length).toBeGreaterThan(20);
+  it("ChristmasGarland: guirnalda decorativa (imagen) que separa el hero", () => {
+    render(<ChristmasGarland />);
+    const g = screen.getByTestId("christmas-garland");
+    expect(g).toHaveAttribute("aria-hidden", "true");
+    expect(g).toHaveClass("xmas-garland");
   });
 
   it("Snowfall: pocos copos, decorativos y que no tapan clics", () => {
