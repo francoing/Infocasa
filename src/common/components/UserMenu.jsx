@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { LayoutDashboard, PlusCircle, LogOut, ChevronDown, Wallet, User, FileSpreadsheet } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import WalletModal from "../../features/infocoins/components/WalletModal";
+import SantaHat from "./SantaHat";
 
 /**
  * Avatar del usuario logueado en el header. Al hacer click despliega un card con
@@ -72,26 +73,30 @@ export default function UserMenu() {
           <span className="hidden sm:block font-bold text-sm text-[#1a1a1a]/85 group-hover:text-[#1a1a1a] transition-colors">
             Hola, {firstName}
           </span>
-          <span className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-black text-sm overflow-hidden ring-2 ring-white/60 shadow-sm">
-            {user?.avatar_url ? (
-              <img src={user.avatar_url} alt={user.name} className="w-full h-full object-cover" />
-            ) : (
-              initial
-            )}
-          </span>
+          <SantaHat>
+            <span className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-black text-sm overflow-hidden ring-2 ring-white/60 shadow-sm">
+              {user?.avatar_url ? (
+                <img src={user.avatar_url} alt={user.name} className="w-full h-full object-cover" />
+              ) : (
+                initial
+              )}
+            </span>
+          </SantaHat>
           <ChevronDown className={`w-4 h-4 text-[#1a1a1a]/60 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
 
         {open && (
           <div className="absolute right-0 mt-3 w-64 bg-white rounded-2xl border border-slate-100 shadow-xl overflow-hidden z-50">
             <div className="flex items-center gap-3 p-4 bg-slate-50 border-b border-slate-100">
-              <span className="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black overflow-hidden shrink-0">
-                {user?.avatar_url ? (
-                  <img src={user.avatar_url} alt={user.name} className="w-full h-full object-cover" />
-                ) : (
-                  initial
-                )}
-              </span>
+              <SantaHat>
+                <span className="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black overflow-hidden shrink-0">
+                  {user?.avatar_url ? (
+                    <img src={user.avatar_url} alt={user.name} className="w-full h-full object-cover" />
+                  ) : (
+                    initial
+                  )}
+                </span>
+              </SantaHat>
               <div className="min-w-0">
                 <p className="font-bold text-sm text-slate-900 truncate">{user.name}</p>
                 <p className="text-xs text-slate-500 truncate">{user.email}</p>

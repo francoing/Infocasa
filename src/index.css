@@ -540,3 +540,20 @@ h1, h2, h3, h4, h5, h6 {
     animation: none;
   }
 }
+
+/* Gorrito navideño sobre las fotos de perfil (common/components/SantaHat) */
+.santa-hat-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.santa-hat {
+  position: absolute;
+  width: 78%;
+  left: -14%;
+  top: -40%;
+  transform: rotate(-18deg);
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+}

@@ -1,4 +1,5 @@
 import React from "react";
+import SantaHat from "../../../common/components/SantaHat";
 
 /** Tab admin: tabla de gestión de usuarios (bloquear/activar/eliminar). */
 export default function AdminUsersTab({ adminUsers, currentUserId, onUpdateUserStatus, onDeleteUser }) {
@@ -22,9 +23,11 @@ export default function AdminUsersTab({ adminUsers, currentUserId, onUpdateUserS
                   <tr key={u.id} className="hover:bg-slate-50 transition-colors">
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs overflow-hidden">
-                          {u.avatar_url ? <img src={u.avatar_url} className="w-full h-full object-cover" /> : u.name?.charAt(0)}
-                        </div>
+                        <SantaHat>
+                          <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs overflow-hidden">
+                            {u.avatar_url ? <img src={u.avatar_url} className="w-full h-full object-cover" /> : u.name?.charAt(0)}
+                          </div>
+                        </SantaHat>
                         <span className="font-bold text-slate-900 text-sm">{u.name}</span>
                       </div>
                     </td>

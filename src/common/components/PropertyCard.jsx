@@ -4,6 +4,7 @@ import { MapPin, Bed, Bath, Maximize, Heart, Calendar, Car, Crown, Star, Coins, 
 import { setPropertyFavorite } from "../../hooks/useFavorites";
 import PropertyMediaModal, { readyVideos } from "./PropertyMediaModal";
 import { useToast } from "../../hooks/useToast";
+import SantaHat from './SantaHat';
 
 // --- Helpers puros ---
 const CONDITION_LABELS = { new: 'A Estrenar', under_construction: 'En Pozo', to_refurbish: 'A Refaccionar' };
@@ -102,12 +103,14 @@ function MediaBottomBar({ property, onOpenMedia }) {
         )}
       </div>
       {avatar && (
-        <img
-          src={avatar}
-          alt={`Foto de ${property.owner?.name || 'quien publica'}`}
-          className="w-10 h-10 rounded-full border-2 border-white bg-white object-cover shadow-md"
-          onError={(e) => { e.currentTarget.style.display = 'none'; }}
-        />
+        <SantaHat>
+          <img
+            src={avatar}
+            alt={`Foto de ${property.owner?.name || 'quien publica'}`}
+            className="w-10 h-10 rounded-full border-2 border-white bg-white object-cover shadow-md"
+            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+          />
+        </SantaHat>
       )}
     </div>
   );
