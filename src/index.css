@@ -426,37 +426,55 @@ h1, h2, h3, h4, h5, h6 {
   --xmas-elf-dark: #0a2e1e; /* verde elfo oscuro */
 }
 
-/* Hero navideño: la imagen de campaña va de FONDO y cubre el tamaño que tenga el hero
-   (background-size: cover). Velo verde elfo → azul noche para que se lean título y buscador. */
+/* Hero navideño: imagen de campaña LIMPIA (sin velos ni degradés) y completa (16:9).
+   < xl: imagen arriba (bloque 16:9) + contenido debajo sobre color liso.
+   >= xl: la imagen es el fondo del hero con su proporción real y el contenido va encima. */
 .xmas-hero {
-  --xmas-veil: linear-gradient(
-    100deg,
-    rgba(10, 46, 30, 0.88) 0%,
-    rgba(14, 61, 36, 0.72) 38%,
-    rgba(11, 26, 58, 0.45) 70%,
-    rgba(11, 26, 58, 0.55) 100%
-  );
-  background-color: var(--xmas-elf-dark);
-  background-image: var(--xmas-veil), url('/img/navidad/navidad-hero-1600.jpg');
-  background-image: var(--xmas-veil), image-set(url('/img/navidad/navidad-hero-1600.webp') type('image/webp'), url('/img/navidad/navidad-hero-1600.jpg') type('image/jpeg'));
+  position: relative;
+  background-color: var(--xmas-night);
+}
+.xmas-hero-img,
+.xmas-hero {
+  background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
-  background-repeat: no-repeat;
-  border-bottom: 6px solid var(--xmas-elf);
-  box-shadow: inset 0 -10px 0 -4px var(--xmas-gold);
 }
-@media (min-width: 1024px) {
+.xmas-hero-img {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background-image: url('/img/navidad/navidad-hero-1600.jpg');
+  background-image: image-set(url('/img/navidad/navidad-hero-1600.webp') type('image/webp'), url('/img/navidad/navidad-hero-1600.jpg') type('image/jpeg'));
+}
+.xmas-hero-content {
+  padding: 2.5rem 1.5rem 4.5rem;
+}
+@media (min-width: 1280px) {
   .xmas-hero {
-    background-image: var(--xmas-veil), image-set(url('/img/navidad/navidad-hero-2560.webp') type('image/webp'), url('/img/navidad/navidad-hero-1600.jpg') type('image/jpeg'));
-    background-position: center 40%;
+    aspect-ratio: 16 / 9;
+    max-height: none;
+    background-image: url('/img/navidad/navidad-hero-1600.jpg');
+    background-image: image-set(url('/img/navidad/navidad-hero-2560.webp') type('image/webp'), url('/img/navidad/navidad-hero-1600.jpg') type('image/jpeg'));
+  }
+  .xmas-hero-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 3rem;
   }
 }
-@media (max-width: 767px) {
-  .xmas-hero {
-    /* En vertical se ve sobre todo la casa; velo más parejo para el texto */
-    --xmas-veil: linear-gradient(180deg, rgba(10, 46, 30, 0.85) 0%, rgba(14, 61, 36, 0.7) 50%, rgba(11, 26, 58, 0.8) 100%);
-    background-position: 45% center;
-  }
+.xmas-text-shadow {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85), 0 4px 18px rgba(0, 0, 0, 0.6);
+}
+
+/* Guirnalda que separa el hero de "Propiedades destacadas" */
+.xmas-garland {
+  position: relative;
+  z-index: 10;
+  height: 128px;
+  margin-top: -60px;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
 }
 
 .xmas-gold-text {
@@ -466,67 +484,66 @@ h1, h2, h3, h4, h5, h6 {
   color: transparent;
 }
 
+.xmas-search {
+  position: relative;
+}
 .xmas-search > form {
-  border: 2px solid rgba(245, 197, 66, 0.6);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(20, 83, 45, 0.55);
+  background: #fffdf7;
+  border: 3px solid var(--xmas-gold);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(201, 150, 43, 0.4);
 }
-
-/* Nieve suave (puro CSS) */
-.xmas-snow {
+.xmas-search > form::before {
+  /* nieve sobre el borde superior del buscador */
+  content: "";
   position: absolute;
-  inset: 0;
+  left: 18px;
+  right: 18px;
+  top: -9px;
+  height: 14px;
+  border-radius: 9999px;
+  background:
+    radial-gradient(ellipse 22px 8px at 30px 8px, #fff 98%, transparent 100%) 0 0 / 70px 14px repeat-x,
+    radial-gradient(ellipse 14px 7px at 60px 8px, #fff 98%, transparent 100%) 0 0 / 70px 14px repeat-x;
+  filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.18));
   pointer-events: none;
-  background-image:
-    radial-gradient(2px 2px at 20px 30px, rgba(255, 255, 255, 0.9), transparent 60%),
-    radial-gradient(2px 2px at 120px 80px, rgba(255, 255, 255, 0.7), transparent 60%),
-    radial-gradient(3px 3px at 200px 150px, rgba(255, 255, 255, 0.8), transparent 60%),
-    radial-gradient(1.5px 1.5px at 300px 40px, rgba(255, 255, 255, 0.6), transparent 60%),
-    radial-gradient(2.5px 2.5px at 380px 190px, rgba(255, 255, 255, 0.75), transparent 60%);
-  background-size: 420px 220px;
-  animation: xmas-snowfall 14s linear infinite;
-  opacity: 0.7;
 }
-@keyframes xmas-snowfall {
-  from { background-position: 0 0; }
-  to { background-position: 60px 220px; }
+.xmas-search-corner {
+  position: absolute;
+  z-index: 30;
+  width: 96px;
+  top: -26px;
+  left: -26px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+}
+.xmas-search-corner--right {
+  left: auto;
+  right: -26px;
+  transform: scaleX(-1);
 }
 
-/* Guirnalda de luces bajo el header */
-.xmas-lights {
+/* Header navideño: rojo → bordó (inline en Layout) + franja dorada con nieve */
+.xmas-header .xmas-on-red { color: #ffffff; }
+.xmas-header a.xmas-on-red:hover,
+.xmas-header button.xmas-on-red:hover { background-color: rgba(255, 255, 255, 0.15); }
+.xmas-header-trim {
+  position: relative;
+  height: 6px;
+  background: linear-gradient(180deg, #ffe58a 0%, var(--xmas-gold) 50%, var(--xmas-gold-deep) 100%);
+  box-shadow: 0 1px 0 rgba(122, 6, 24, 0.5);
+}
+.xmas-snow-drips {
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
-  height: 14px;
-  display: flex;
-  justify-content: space-around;
-  align-items: flex-start;
+  height: 12px;
   pointer-events: none;
-  overflow: hidden;
-}
-.xmas-lights::before {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: #14532d;
-  opacity: 0.6;
-}
-.xmas-bulb {
-  position: relative;
-  top: 3px;
-  width: 7px;
-  height: 10px;
-  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
-  background: var(--bulb);
-  box-shadow: 0 2px 8px var(--bulb);
-  animation: xmas-twinkle 1.4s ease-in-out infinite alternate;
-}
-@keyframes xmas-twinkle {
-  from { opacity: 1; }
-  to { opacity: 0.45; box-shadow: 0 1px 3px var(--bulb); }
+  background:
+    radial-gradient(ellipse 9px 7px at 12px 0, #fff 98%, transparent 100%) 0 0 / 46px 12px repeat-x,
+    radial-gradient(ellipse 5px 9px at 27px 0, #fff 98%, transparent 100%) 0 0 / 46px 12px repeat-x,
+    radial-gradient(ellipse 7px 5px at 38px 0, #fff 98%, transparent 100%) 0 0 / 46px 12px repeat-x;
+  filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.2));
 }
 
 /* Componentes compartidos con el tema activo */
@@ -534,12 +551,6 @@ h1, h2, h3, h4, h5, h6 {
   background: linear-gradient(180deg, var(--xmas-elf-dark) 0%, #06200f 100%);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .xmas-snow,
-  .xmas-bulb {
-    animation: none;
-  }
-}
 
 /* Gorrito navideño sobre las fotos de perfil (common/components/SantaHat) */
 .santa-hat-wrap {

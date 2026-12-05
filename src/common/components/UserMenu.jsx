@@ -70,7 +70,7 @@ export default function UserMenu() {
           aria-haspopup="menu"
           aria-expanded={open}
         >
-          <span className="hidden sm:block font-bold text-sm text-[#1a1a1a]/85 group-hover:text-[#1a1a1a] transition-colors">
+          <span className="hidden sm:block font-bold text-sm text-[#1a1a1a]/85 group-hover:text-[#1a1a1a] transition-colors xmas-on-red">
             Hola, {firstName}
           </span>
           <SantaHat>
@@ -82,7 +82,7 @@ export default function UserMenu() {
               )}
             </span>
           </SantaHat>
-          <ChevronDown className={`w-4 h-4 text-[#1a1a1a]/60 transition-transform ${open ? "rotate-180" : ""}`} />
+          <ChevronDown className={`w-4 h-4 text-[#1a1a1a]/60 xmas-on-red transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
 
         {open && (

@@ -10,7 +10,7 @@ import UserMenu from "./UserMenu";
 import WhatsAppButton from "./WhatsAppButton";
 import EmailVerificationBanner from "./EmailVerificationBanner";
 import NotificationBell from "./NotificationBell";
-import ChristmasLights from "./ChristmasLights";
+import ChristmasHeaderTrim from "./ChristmasHeaderTrim";
 import Snowfall from "./Snowfall";
 import { isChristmasThemeActive } from "../../lib/seasonalTheme";
 
@@ -62,6 +62,7 @@ function Header({ isHome = false }) {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const xmas = isChristmasThemeActive();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -99,11 +100,12 @@ function Header({ isHome = false }) {
       <header
         className={cn(
           "fixed top-0 left-0 w-full z-50 transition-all duration-300",
+          xmas && "xmas-header",
           hasRedBackground
             ? "shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
             : "shadow-[0_4px_20px_rgba(74,74,73,0.15)]"
         )}
-        style={{ background: BRAND.gold }}
+        style={{ background: xmas ? "linear-gradient(180deg, #e10f25 0%, #b3061b 55%, #7a0618 100%)" : BRAND.gold }}
       >
         <div className="relative flex items-center justify-between gap-2 sm:gap-4 px-4 sm:px-6 lg:px-12 h-16 lg:h-20 max-w-7xl mx-auto w-full">
           {/* IZQUIERDA: mobile/tablet → hamburguesa | desktop → logo con efecto */}
@@ -111,7 +113,7 @@ function Header({ isHome = false }) {
             {/* Hamburguesa solo en mobile y tablet */}
             <button
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-[#4a4a49] hover:bg-white/30 transition-colors"
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-[#4a4a49] hover:bg-white/30 transition-colors xmas-on-red"
               aria-label="Abrir menú"
             >
               <Menu className="w-6 h-6" />
@@ -129,6 +131,7 @@ function Header({ isHome = false }) {
               <div className="relative flex items-center justify-center transition-all duration-300 active:scale-95 group-hover:scale-105">
                 <Logo
                   size="text-2xl"
+                  white={xmas}
                   className="h-28 w-auto object-contain drop-shadow-md" // 👈 Sombra en el PNG
                 />
               </div>
@@ -140,6 +143,7 @@ function Header({ isHome = false }) {
             <Link to="/" className="flex items-center" aria-label="Ir al inicio">
               <Logo
                 size="text-3xl"
+                white={xmas}
                 className="h-16 sm:h-20 w-auto object-contain drop-shadow-sm" 
               />
             </Link>
@@ -157,9 +161,13 @@ function Header({ isHome = false }) {
                   to={item.path}
                   className={cn(
                     "group relative px-4 py-2 rounded-full text-sm font-bold tracking-wide whitespace-nowrap transition-all duration-200",
-                    active
-                      ? "text-[#4a4a49] bg-white/40 hover:bg-[#ff0019] hover:text-white"
-                      : "text-[#4a4a49]/85 hover:bg-[#ff0019] hover:text-white"
+                    xmas
+                      ? active
+                        ? "text-white bg-white/20 hover:bg-white hover:text-[#b3061b]"
+                        : "text-white/90 hover:bg-white hover:text-[#b3061b]"
+                      : active
+                        ? "text-[#4a4a49] bg-white/40 hover:bg-[#ff0019] hover:text-white"
+                        : "text-[#4a4a49]/85 hover:bg-[#ff0019] hover:text-white"
                   )}
                 >
                   {item.name}
@@ -167,7 +175,7 @@ function Header({ isHome = false }) {
                     <span
                       className={cn(
                         "absolute left-1/2 -translate-x-1/2 bottom-0.5 h-[3px] w-6 rounded-full transition-colors duration-200",
-                        "bg-[#ff0019] group-hover:bg-white"
+                        xmas ? "bg-[#f5c542] group-hover:bg-[#b3061b]" : "bg-[#ff0019] group-hover:bg-white"
                       )}
                     />
                   )}
@@ -187,17 +195,18 @@ function Header({ isHome = false }) {
               <>
                 <Link
                   to="/login"
-                  className="hidden sm:inline-flex text-sm font-bold text-[#4a4a49] px-4 py-2 rounded-full hover:bg-white/30 transition-all whitespace-nowrap"
+                  className="hidden sm:inline-flex text-sm font-bold text-[#4a4a49] px-4 py-2 rounded-full hover:bg-white/30 transition-all whitespace-nowrap xmas-on-red"
                 >
                   Iniciar sesión
                 </Link>
                 <Link
                   to="/register"
                   className="hidden sm:inline-flex items-center text-white px-5 py-2.5 rounded-full text-sm font-black transition-all active:scale-95 whitespace-nowrap"
-                  style={{
-                    background: BRAND.red,
-                    boxShadow: `0 10px 25px -8px ${BRAND.red}80`,
-                  }}
+                  style={
+                    xmas
+                      ? { background: "linear-gradient(180deg, #ffe58a 0%, #f5c542 60%, #c9962b 100%)", color: "#7a0618", boxShadow: "0 10px 25px -8px rgba(0,0,0,0.45)" }
+                      : { background: BRAND.red, boxShadow: `0 10px 25px -8px ${BRAND.red}80` }
+                  }
                 >
                   Publicar propiedad
                 </Link>
@@ -206,9 +215,8 @@ function Header({ isHome = false }) {
           </div>
         </div>
 
-        {/* FRANJA ROJA DELGADA INFERIOR (+ guirnalda de luces con el tema navideño) */}
-        <div className="h-1 w-full" style={{ background: BRAND.red }} />
-        {isChristmasThemeActive() && <ChristmasLights />}
+        {/* FRANJA INFERIOR: roja delgada; con el tema navideño, franja dorada con nieve */}
+        {xmas ? <ChristmasHeaderTrim /> : <div className="h-1 w-full" style={{ background: BRAND.red }} />}
       </header>
 
       <MobileMenu
@@ -373,7 +381,7 @@ function MobileMenu({ open, onClose, navItems, user }) {
                   {active && (
                     <div 
                       className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 rounded-r-full"
-                      style={{ background: BRAND.gold }}
+                      style={{ background: xmas ? "linear-gradient(180deg, #e10f25 0%, #b3061b 55%, #7a0618 100%)" : BRAND.gold }}
                     />
                   )}
                 </Link>
