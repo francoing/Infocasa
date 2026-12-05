@@ -5,9 +5,9 @@ const W = 1600;
 const MID = 58;
 const wave = (x) => MID + Math.sin(x / 95) * 6;
 
-const SPRIGS = Array.from({ length: 170 }, (_, i) => {
-  const x = (i * 9.6 + ((i * 7) % 9)) % (W + 20) - 10;
-  const y = wave(x) + ((i * 13) % 19) - 9;
+const SPRIGS = Array.from({ length: 230 }, (_, i) => {
+  const x = (i * 7.1 + ((i * 7) % 9)) % (W + 20) - 10;
+  const y = wave(x) + ((i * 13) % 29) - 14;
   const tilt = ((i * 37) % 70) - 35;
   const len = 32 + ((i * 11) % 14);
   const shade = ["#0f3d24", "#14532d", "#166534", "#1b6b3a"][i % 4];
@@ -21,7 +21,7 @@ const LIGHTS = Array.from({ length: 60 }, (_, i) => {
 
 const SNOW = Array.from({ length: 70 }, (_, i) => {
   const x = i * 23 + ((i * 17) % 13);
-  return { x, y: wave(x) - 14 + ((i * 7) % 5), rx: 9 + ((i * 13) % 9), ry: 3.5 + ((i * 5) % 3) };
+  return { x, y: wave(x) - 19 + ((i * 7) % 5), rx: 11 + ((i * 13) % 10), ry: 4.5 + ((i * 5) % 3) };
 });
 
 const MISTLETOE = [180, 520, 1080, 1420].map((x) => ({ x, y: wave(x) - 6 }));
@@ -29,7 +29,7 @@ const MISTLETOE = [180, 520, 1080, 1420].map((x) => ({ x, y: wave(x) - 6 }));
 const BAUBLES = Array.from({ length: 12 }, (_, i) => {
   const x = 70 + i * 133 + ((i * 29) % 30);
   const red = i % 2 === 0;
-  return { x, y: wave(x) + 30 + ((i * 17) % 22), r: 12 + ((i * 5) % 5), red };
+  return { x, y: wave(x) + 4 + ((i * 17) % 16), r: 11 + ((i * 5) % 5), red };
 }).filter((b) => Math.abs(b.x - W / 2) > 90);
 
 function Sprig({ x, y, tilt, len, shade }) {
@@ -53,7 +53,6 @@ function Bauble({ x, y, r, red }) {
   const dark = red ? "#8f1414" : "#a77a16";
   return (
     <g>
-      <line x1={x} y1={y - r - 24} x2={x} y2={y - r} stroke="#c9962b" strokeWidth="1.2" />
       <rect x={x - 3} y={y - r - 4} width="6" height="5" rx="1" fill="#c9962b" />
       <circle cx={x} cy={y} r={r} fill={fill} stroke={dark} strokeWidth="1" />
       <circle cx={x - r / 3} cy={y - r / 3} r={r / 3.2} fill="#fff" opacity="0.55" />
@@ -116,8 +115,8 @@ export default function ChristmasGarland() {
         </defs>
         <g>{SPRIGS.map((s, i) => <Sprig key={i} {...s} />)}</g>
         <g>{SPRIGS.filter((_, i) => i % 3 === 0).map((s, i) => <Sprig key={i} {...s} tilt={-s.tilt} />)}</g>
-        <path d={ribbon(1)} fill="none" stroke="#c8102e" strokeWidth="8" strokeLinecap="round" />
-        <path d={ribbon(-1)} fill="none" stroke="#c8102e" strokeWidth="8" strokeLinecap="round" />
+        <path d={ribbon(1)} fill="none" stroke="#c8102e" strokeWidth="10" strokeLinecap="round" />
+        <path d={ribbon(-1)} fill="none" stroke="#c8102e" strokeWidth="10" strokeLinecap="round" />
         <g fill="#ffffff">
           {SNOW.map((n, i) => (
             <ellipse key={i} cx={n.x} cy={n.y} rx={n.rx} ry={n.ry} />

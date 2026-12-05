@@ -7,9 +7,9 @@ const LUMPS = (() => {
   let x = -20;
   let i = 0;
   while (x < W + 20) {
-    const edge = Math.min(x, W - x) < 260;
+    const edge = Math.min(x, W - x) < 300;
     const w = (edge ? 70 : 45) + ((i * 37) % 50);
-    const h = edge ? 10 + ((i * 13) % 6) : 3 + ((i * 7) % 5);
+    const h = edge ? 12 + ((i * 13) % 6) - Math.max(0, Math.min(x, W - x)) / 50 : 2.5 + ((i * 7) % 3);
     out.push({ x, w, h });
     x += w * 0.7;
     i += 1;
@@ -17,9 +17,9 @@ const LUMPS = (() => {
   return out;
 })();
 const SNOW_PATH =
-  `M-20 18 ` +
-  LUMPS.map(({ x, w, h }) => `L${x} 18 Q ${x + w / 2} ${18 - h * 2} ${x + w} 18`).join(" ") +
-  ` L${W + 20} 18 Z`;
+  `M-20 40 ` +
+  LUMPS.map(({ x, w, h }) => `L${x} 40 Q ${x + w / 2} ${40 - Math.max(h, 2.5) * 3.2} ${x + w} 40`).join(" ") +
+  ` L${W + 20} 40 Z`;
 
 /**
  * Borde inferior del header con el tema navideño: nieve acumulada sobre una franja dorada.
@@ -28,7 +28,7 @@ const SNOW_PATH =
 export default function ChristmasHeaderTrim() {
   return (
     <div className="xmas-header-trim" aria-hidden="true" data-testid="christmas-header-trim">
-      <svg className="xmas-snow-bank" viewBox={`0 0 ${W} 18`} preserveAspectRatio="none">
+      <svg className="xmas-snow-bank" viewBox={`0 0 ${W} 40`} preserveAspectRatio="none">
         <path d={SNOW_PATH} fill="#ffffff" />
         <path d={SNOW_PATH} fill="none" stroke="#dbe4ee" strokeWidth="1" />
       </svg>

@@ -43,7 +43,7 @@ export default function Layout({ children }) {
   return (
     <div className={cn("flex flex-col min-h-screen", xmas && "theme-navidad")}>
       <Header isHome={isHome} />
-      <main className="flex-grow pt-16 lg:pt-20">
+      <main className={cn("flex-grow pt-16", xmas ? "lg:pt-[94px]" : "lg:pt-20")}>
         <EmailVerificationBanner />
         {children}
       </main>

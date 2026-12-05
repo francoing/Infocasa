@@ -528,7 +528,20 @@ h1, h2, h3, h4, h5, h6 {
   transform: scaleX(-1);
 }
 
-/* Header navideño: rojo → bordó (inline en Layout) + franja dorada con nieve */
+/* Header navideño: rojo → bordó (inline en Layout) + franja dorada con nieve.
+   En desktop flota con margen y esquinas redondeadas, como la referencia del usuario. */
+@media (min-width: 1024px) {
+  header.xmas-header {
+    top: 10px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    border-radius: 18px;
+  }
+  header.xmas-header .xmas-header-trim {
+    border-radius: 0 0 18px 18px;
+  }
+}
 .xmas-header .xmas-on-red { color: #ffffff; }
 .xmas-header a.xmas-on-red:hover,
 .xmas-header button.xmas-on-red:hover { background-color: rgba(255, 255, 255, 0.15); }
@@ -559,17 +572,17 @@ h1, h2, h3, h4, h5, h6 {
   left: 0;
   bottom: 100%;
   width: 100%;
-  height: 16px;
+  height: 26px;
   pointer-events: none;
   filter: drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.12));
 }
 .xmas-header-branch {
   position: absolute;
   z-index: 0;
-  width: 210px;
-  left: -70px;
+  width: 300px;
+  left: -40px;
   top: 50%;
-  transform: translateY(-58%);
+  transform: translateY(-62%);
   pointer-events: none;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
@@ -717,3 +730,8 @@ html.dark .noticia-card,
 html.dark .noticia-modal-content { background: var(--ic-surface); border-color: var(--ic-border); }
 html.dark .noticia-footer,
 html.dark .noticia-modal-body .modal-meta { border-color: var(--ic-border); }
+
+/* Fondo de Login / Registro / contraseñas en modo nocturno */
+html.dark .hero-gradient {
+  background: radial-gradient(circle at 0% 0%, rgba(255, 0, 25, 0.1) 0%, var(--ic-bg) 50%);
+}
