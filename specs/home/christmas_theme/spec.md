@@ -10,6 +10,7 @@
 - Optimización: `image-set` WebP 1600 (móvil/tablet) / 2560 (desktop) + JPG 1600 de respaldo (`public/img/navidad/`). 12,7 MB → 196–412 KB.
 - Alcance del tema: hero del Home + componentes compartidos del `Layout` (guirnalda de luces bajo el header, footer verde elfo oscuro). El resto de las páginas no se rediseña. Paleta: rojo Infocasa, dorado `#f5c542`, verde elfo `#14532d` / `#0a2e1e` (pedido del usuario: "como la chaqueta de un elfo"), azul nocturno `#0b1a3a`, blanco nieve.
 - **Gorrito en fotos de perfil** (pedido 2026-12-05): `SantaHat` en todos los avatares visibles en dashboard, home, marketplace y ficha (header `UserMenu`, `PropertyCard`, `PropertyContactForm`, `AdminUsersTab`, `ProfileAvatarCard`). También sobre el círculo con la inicial cuando no hay foto.
+- **Nieve muy leve en todas las páginas** (pedido 2026-12-05: "un muuuy leve efecto"): `Snowfall` en `Layout`, pocos copos chicos, lentos y semitransparentes; no capta clics; oculta con `prefers-reduced-motion`.
 - **Apagado:** un único flag `CHRISTMAS_THEME.enabled` en `src/lib/seasonalTheme.js`; además se apaga solo después de `until` (2027-01-07). Apagado, todo vuelve exactamente al diseño anterior.
 - Accesibilidad: el texto de la campaña va en `sr-only`; luces y nieve son `aria-hidden` y se detienen con `prefers-reduced-motion`.
 

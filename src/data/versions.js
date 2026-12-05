@@ -13,7 +13,7 @@ export const VERSIONS = [
     title: "Infocasa se viste de Navidad",
     highlights: [
       "Llegó \"La llave de la Navidad\": el buscador de la página de inicio estrena de fondo la imagen de nuestra campaña de Navidad 2026.",
-      "El sitio se viste de fiesta con rojo, dorado y verde navideño, luces en el menú y una nieve suave en el inicio.",
+      "El sitio se viste de fiesta con rojo, dorado y verde navideño, luces en el menú y una nieve muy suave que cae en todas las páginas.",
       "Todas las fotos de perfil llevan su gorrito de Navidad: en tu menú, en las tarjetas de las propiedades y en la ficha de cada aviso.",
     ],
   },

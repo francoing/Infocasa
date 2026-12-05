@@ -11,6 +11,7 @@ import WhatsAppButton from "./WhatsAppButton";
 import EmailVerificationBanner from "./EmailVerificationBanner";
 import NotificationBell from "./NotificationBell";
 import ChristmasLights from "./ChristmasLights";
+import Snowfall from "./Snowfall";
 import { isChristmasThemeActive } from "../../lib/seasonalTheme";
 
 // Paleta corporativa (según manual de marca)
@@ -47,6 +48,7 @@ export default function Layout({ children }) {
       </main>
       <Footer />
       <WhatsAppButton />
+      {xmas && <Snowfall />}
     </div>
   );
 }

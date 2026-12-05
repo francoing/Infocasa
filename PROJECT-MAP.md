@@ -39,7 +39,7 @@ src/
 ├── common/components/    ← Layout, PropertyCard, PlanStatusCard, ToastContainer, Pagination,
 │                            WhatsAppButton, Loader, Logo, FooterLogo, EmailVerificationBanner, UserMenu, 
 │                            PasswordInput, OneTimePaymentNote, ArchivePolicyNote,
-│                            NotificationBell, PropertyMediaModal, ChristmasLights + SantaHat (tema navideño)
+│                            NotificationBell, PropertyMediaModal, ChristmasLights + SantaHat + Snowfall (tema navideño)
 ├── router/               ← AppRouter (rutas) + ProtectedRoute (auth + allowedRoles)
 ├── lib/                  ← utils.js (clsx/tailwind-merge) · queryClient.js (singleton react-query) · pagination.js (helpers puros de paginado) · tracking.js (eventos ic_* al dataLayer de GTM) · seasonalTheme.js (flag del tema navideño `CHRISTMAS_THEME` + `isChristmasThemeActive`)
 ├── data/provincias.json  ← datos estáticos de provincias
@@ -145,7 +145,7 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 ## Deuda técnica / drift conocido
 
 ### Ciclo 2026-12-05 (versión 1.10: tema navideño)
-- ✅ **Tema navideño** con un único flag: `src/lib/seasonalTheme.js` (`CHRISTMAS_THEME.enabled`; se apaga solo después de `until` = 2027-01-07). Activo → `HomeHero` usa la clase `xmas-hero` (imagen de campaña de fondo con `cover` + velo verde elfo/azul noche, WebP/JPG desde `public/img/navidad/`) con `home/components/ChristmasHero` adentro (título, buscador, nieve); `Layout` suma clase `theme-navidad`, guirnalda `ChristmasLights` bajo el header y footer verde elfo oscuro. `SantaHat` pone gorrito a las fotos de perfil (`UserMenu`, `PropertyCard`, `PropertyContactForm`, `AdminUsersTab`, `ProfileAvatarCard`). CSS `--xmas-*` al final de `index.css`. Spec `home/christmas_theme`. Tests `helpers/seasonalTheme`, `components/ChristmasTheme`, `components/SantaHat`.
+- ✅ **Tema navideño** con un único flag: `src/lib/seasonalTheme.js` (`CHRISTMAS_THEME.enabled`; se apaga solo después de `until` = 2027-01-07). Activo → `HomeHero` usa la clase `xmas-hero` (imagen de campaña de fondo con `cover` + velo verde elfo/azul noche, WebP/JPG desde `public/img/navidad/`) con `home/components/ChristmasHero` adentro (título, buscador, nieve); `Layout` suma clase `theme-navidad`, guirnalda `ChristmasLights` bajo el header y footer verde elfo oscuro. `Snowfall` (nieve muy leve, capa fija en todas las páginas del `Layout`). `SantaHat` pone gorrito a las fotos de perfil (`UserMenu`, `PropertyCard`, `PropertyContactForm`, `AdminUsersTab`, `ProfileAvatarCard`). CSS `--xmas-*` al final de `index.css`. Spec `home/christmas_theme`. Tests `helpers/seasonalTheme`, `components/ChristmasTheme`, `components/SantaHat`.
 
 ### Ciclo 2026-12-03 (versión 1.9: vendedores y consultas por WhatsApp)
 - ✅ Pestaña **Vendedores** (`dashboard/components/SellersTab`, `?tab=vendedores`, cuentas con `user.agency`): "Añadir vendedor" (nombre + WhatsApp, área sin 0 y número sin 15), consultas asignadas, quién recibe la próxima, pausar/reactivar, editar, eliminar. Spec `dashboard/sellers`; back `agencies/seller_rotation`.
