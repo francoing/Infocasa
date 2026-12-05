@@ -424,24 +424,53 @@ h1, h2, h3, h4, h5, h6 {
   --xmas-snow: #f8fafc;
 }
 
-/* Hero navideño: imagen de campaña LIMPIA (sin velos ni degradés) y completa (16:9).
+/* Hero navideño: imagen de campaña LIMPIA (sin velos ni degradés) y completa (16:9), en tres
+   versiones (día / tarde / noche) que rotan cada 5 min (ChristmasHero + lib/heroScenes).
    < xl: imagen arriba (bloque 16:9) + contenido debajo sobre color liso.
    >= xl: la imagen es el fondo del hero con su proporción real y el contenido va encima. */
 .xmas-hero {
   position: relative;
   background-color: var(--xmas-dark);
 }
-.xmas-hero-img,
-.xmas-hero {
+.xmas-hero-img {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+/* Fondos que rotan (día / tarde / noche): capas absolutas; el nuevo entra con fundido. */
+.xmas-scenes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.xmas-scene {
+  position: absolute;
+  inset: 0;
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
 }
-.xmas-hero-img {
-  aspect-ratio: 16 / 9;
-  width: 100%;
-  background-image: url('/img/navidad/navidad-hero-1600.jpg');
-  background-image: image-set(url('/img/navidad/navidad-hero-1600.webp') type('image/webp'), url('/img/navidad/navidad-hero-1600.jpg') type('image/jpeg'));
+.xmas-scene.is-entering { animation: xmas-scene-fade 1.8s ease both; }
+@keyframes xmas-scene-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-scene.is-entering { animation: none; }
+}
+.xmas-scene--dia { background-image: url('/img/navidad/fondo-dia-1600.webp'); }
+.xmas-scene--tarde { background-image: url('/img/navidad/fondo-tarde-1600.webp'); }
+.xmas-scene--noche { background-image: url('/img/navidad/fondo-noche-1600.webp'); }
+@media (min-width: 1600px), (min-width: 1000px) and (min-resolution: 1.5dppx) {
+  .xmas-scene--dia { background-image: url('/img/navidad/fondo-dia-2560.webp'); }
+  .xmas-scene--tarde { background-image: url('/img/navidad/fondo-tarde-2560.webp'); }
+  .xmas-scene--noche { background-image: url('/img/navidad/fondo-noche-2560.webp'); }
+}
+/* Botón flotante de la música: sin marco, solo el ícono (rojo con halo blanco: se ve sobre
+   fondos claros y oscuros). */
+.xmas-music-toggle {
+  color: var(--xmas-red);
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
 }
 .xmas-hero-content {
   padding: 2.5rem 1.5rem 4.5rem;
@@ -450,8 +479,6 @@ h1, h2, h3, h4, h5, h6 {
   .xmas-hero {
     aspect-ratio: 16 / 9;
     max-height: none;
-    background-image: url('/img/navidad/navidad-hero-1600.jpg');
-    background-image: image-set(url('/img/navidad/navidad-hero-2560.webp') type('image/webp'), url('/img/navidad/navidad-hero-1600.jpg') type('image/jpeg'));
   }
   .xmas-hero-content {
     position: absolute;

@@ -1,7 +1,8 @@
-// Preferencias del tema navideño que elige la persona (se recuerdan en este navegador).
-// Hoy: la nieve (activada por defecto). Se cambia desde la tuerca del header (SettingsMenu).
+// Preferencias del tema navideño que elige la persona (se recuerdan en este navegador):
+// nieve y música de fondo, activadas por defecto. Se cambian desde la tuerca del header
+// (SettingsMenu) y la música también con el botón flotante (MusicToggle).
 
-const KEYS = { snow: "infocasa_xmas_snow" };
+const KEYS = { snow: "infocasa_xmas_snow", music: "infocasa_xmas_music" };
 const EVENT = "infocasa:xmas-prefs";
 
 /** true salvo que la persona la haya apagado. */

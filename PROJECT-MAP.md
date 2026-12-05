@@ -23,7 +23,7 @@ src/
 ├── api/{infocoins,searchAlerts,guide,propertyImports,analytics}.js ← módulos de endpoints (envuelven api.js, sin fetch propio). Solo se importan desde hooks/ (lint)
 ├── features/{home,search,explore,property,auth,dashboard,profile,share,legal,infocoins,searchAlerts,guide}/{pages,components}   ← admin vive dentro de dashboard (no hay feature `admin`); `legal` = páginas de contenido estático (Términos/Privacidad)
 ├── store/                ← Zustand: useAuthStore · useToastStore
-├── hooks/                ← capa de datos (react-query): useColorScheme (modo nocturno, sin red), useChristmasPrefs (nieve on/off, sin red), useProperties, useMapProperties, usePropertyDetail, usePlans, usePlanPrices (precios de las landings de planes),
+├── hooks/                ← capa de datos (react-query): useColorScheme (modo nocturno, sin red), useChristmasPrefs (nieve/música on/off, sin red), useHeroScene (fondo del hero navideño: día/tarde/noche, rota cada 5 min), useProperties, useMapProperties, usePropertyDetail, usePlans, usePlanPrices (precios de las landings de planes),
 │                            useDashboardData (queries/mutations), useAuth, useAgencies, usePropertyFormRefs,
 │                            usePropertyForm, useMercadoPagoReturn, useFavorites, usePublicationQuota, useWallet, useFeatureProperty, 
 │                            usePackages, useAssignInfocoins, useInfocoinPurchase (checkout + vuelta de MP), useSearchAlerts,
@@ -39,9 +39,9 @@ src/
 ├── common/components/    ← Layout, PropertyCard, PlanStatusCard, ToastContainer, Pagination,
 │                            WhatsAppButton, Loader, Logo, FooterLogo, EmailVerificationBanner, UserMenu, 
 │                            PasswordInput, OneTimePaymentNote, ArchivePolicyNote,
-│                            NotificationBell, PropertyMediaModal, SiteHeader (header del sitio: flecha atrás, logo al centro → inicio, nav a los costados, menú mobile) + SettingsMenu (tuerca: modo nocturno y nieve), SantaHat + Snowfall + ChristmasEffects (tema navideño)
+│                            NotificationBell, PropertyMediaModal, SiteHeader (header del sitio: flecha atrás, logo al centro → inicio, nav a los costados, menú mobile) + SettingsMenu (tuerca: modo nocturno y nieve), SantaHat + Snowfall + ChristmasEffects + MusicToggle (tema navideño: nieve, música de fondo y su botón flotante)
 ├── router/               ← AppRouter (rutas) + ProtectedRoute (auth + allowedRoles)
-├── lib/                  ← utils.js (clsx/tailwind-merge) · queryClient.js (singleton react-query) · pagination.js (helpers puros de paginado) · tracking.js (eventos ic_* al dataLayer de GTM) · seasonalTheme.js (flag del tema navideño `CHRISTMAS_THEME` + `isChristmasThemeActive`) · colorScheme.js (modo nocturno: esquema guardado/sistema + `applyScheme`) · christmasPrefs.js (preferencia de nieve)
+├── lib/                  ← utils.js (clsx/tailwind-merge) · queryClient.js (singleton react-query) · pagination.js (helpers puros de paginado) · tracking.js (eventos ic_* al dataLayer de GTM) · seasonalTheme.js (flag del tema navideño `CHRISTMAS_THEME` + `isChristmasThemeActive`) · colorScheme.js (modo nocturno: esquema guardado/sistema + `applyScheme`) · christmasPrefs.js (preferencias nieve/música) · christmasMusic.js (audio único de la música navideña, arranca con el primer gesto) · heroScenes.js (fondos del hero navideño + rotación)
 ├── data/provincias.json  ← datos estáticos de provincias
 ├── data/versions.js      ← historial PÚBLICO de versiones (`VERSIONS`, `CURRENT_VERSION`, `formatVersionDate`) → `/versiones` + footer
 ├── mock/                 ← mockApi + handlers/searchProperties + data (switch por VITE_USE_MOCK)

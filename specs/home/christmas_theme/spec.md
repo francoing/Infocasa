@@ -15,6 +15,8 @@
 - **Nieve muy leve en todas las páginas** (pedido 2026-12-05: "un muuuy leve efecto"): `Snowfall` en `Layout`, pocos copos chicos, lentos y semitransparentes; no capta clics; oculta con `prefers-reduced-motion`.
 - Logo navideño y campanitas en los botones: probados y descartados por el usuario (2026-12-05).
 - Nieve más realista y que no moleste (pedido 2026-12-05): canvas con profundidad, vaivén y viento suave, pocos copos. Se apaga desde la tuerca del header ("Nieve"), se recuerda.
+- **Fondos que rotan** (pedido 2026-12-05): tres versiones de la imagen de campaña (día, tarde, noche); arranca según la hora, cambia cada 5 minutos con fundido suave; "Cambiar fondo" en la tuerca.
+- **Música de fondo** (pedido 2026-12-05): caja de música con villancicos de dominio público ("Jingle Bells", J. L. Pierpont 1857; "We Wish You a Merry Christmas", tradicional), arreglo y síntesis propios de Infocasa. En loop, volumen bajo; arranca con el primer clic o tecla (los navegadores no permiten audio automático). Se silencia con el botón flotante sin marco (nota musical, abajo a la izquierda) o desde la tuerca; se recuerda. Sigue sonando al cambiar de página.
 - **Apagado:** un único flag `CHRISTMAS_THEME.enabled` en `src/lib/seasonalTheme.js`; además se apaga solo después de `until` (2027-01-07). Apagado, todo vuelve exactamente al diseño anterior.
 - Accesibilidad: la imagen tiene texto alternativo con la frase de la campaña; guirnalda, franja y nieve son `aria-hidden` y se detienen con `prefers-reduced-motion`.
 
@@ -27,3 +29,4 @@
 - [x] Tests: `helpers/seasonalTheme`, `components/ChristmasTheme`, `components/SantaHat`.
 - [x] Header con la imagen navideña, logo blanco al centro → inicio, flecha atrás, tuerca (modo nocturno + nieve); tests `components/LayoutChristmas`, `helpers/christmasPrefs`.
 - [x] Nieve en canvas con profundidad y botón para desactivarla (se recuerda).
+- [x] Fondos día/tarde/noche cada 5 min + "Cambiar fondo"; música en loop con botón flotante para silenciar (tests `helpers/heroScenes`, `helpers/christmasMusic`).

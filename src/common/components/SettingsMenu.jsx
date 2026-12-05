@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Moon, Settings, Snowflake } from "lucide-react";
+import { Image as ImageIcon, Moon, Music, Settings, Snowflake } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useColorScheme } from "../../hooks/useColorScheme";
 import { useChristmasPrefs } from "../../hooks/useChristmasPrefs";
+import { useHeroScene } from "../../hooks/useHeroScene";
 import { isChristmasThemeActive } from "../../lib/seasonalTheme";
 
 function Switch({ icon: Icon, label, checked, onChange }) {
@@ -24,14 +25,16 @@ function Switch({ icon: Icon, label, checked, onChange }) {
 }
 
 /**
- * Tuerca del header con las opciones de visualización: modo nocturno y, con el tema
- * navideño activo, la nieve. Las elecciones se recuerdan en este navegador.
+ * Tuerca del header con las opciones de visualización: modo nocturno y, con el tema navideño
+ * activo, nieve, música y "Cambiar fondo" (fondo del inicio: día / tarde / noche).
+ * Nieve, música y modo nocturno se recuerdan en este navegador.
  */
 export default function SettingsMenu({ buttonClassName = "" }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const { isDark, toggle } = useColorScheme();
-  const { snow, toggleSnow } = useChristmasPrefs();
+  const { snow, music, toggleSnow, toggleMusic } = useChristmasPrefs();
+  const { scene, next } = useHeroScene();
   const xmas = isChristmasThemeActive();
 
   useEffect(() => {
@@ -71,7 +74,21 @@ export default function SettingsMenu({ buttonClassName = "" }) {
         >
           <p className="px-4 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Opciones</p>
           <Switch icon={Moon} label="Modo nocturno" checked={isDark} onChange={toggle} />
-          {xmas && <Switch icon={Snowflake} label="Nieve" checked={snow} onChange={toggleSnow} />}
+          {xmas && (
+            <>
+              <Switch icon={Snowflake} label="Nieve" checked={snow} onChange={toggleSnow} />
+              <Switch icon={Music} label="Música navideña" checked={music} onChange={toggleMusic} />
+              <button
+                type="button"
+                onClick={next}
+                className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+              >
+                <ImageIcon className="w-4 h-4 text-slate-500" />
+                <span className="flex-1">Cambiar fondo</span>
+                <span className="text-xs font-bold text-slate-400">{scene.label}</span>
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import Snowfall from "@/common/components/Snowfall";
 import ChristmasHero from "@/features/home/components/ChristmasHero";
@@ -18,6 +18,19 @@ describe("Tema navideño", () => {
     expect(search).toHaveClass("xmas-search");
     expect(search).toContainElement(screen.getByRole("form", { name: "buscador" }));
     expect(screen.getByTestId("christmas-garland")).toBeInTheDocument();
+  });
+
+  it("ChristmasHero: el fondo rota cada 5 minutos con fundido (día → tarde → noche)", async () => {
+    const { setSceneIndex } = await import("@/lib/heroScenes");
+    vi.useFakeTimers();
+    act(() => setSceneIndex(0));
+    const { container } = render(<ChristmasHero s={{}} />);
+    expect(container.querySelector(".xmas-hero")).toHaveAttribute("data-scene", "dia");
+    act(() => vi.advanceTimersByTime(5 * 60 * 1000));
+    expect(container.querySelector(".xmas-hero")).toHaveAttribute("data-scene", "tarde");
+    expect(container.querySelector(".xmas-scene--tarde.is-entering")).not.toBeNull();
+    expect(container.querySelector(".xmas-scene--noche")).toBeNull();
+    vi.useRealTimers();
   });
 
   it("ChristmasGarland: moño, esferas y muérdago en un SVG decorativo", () => {

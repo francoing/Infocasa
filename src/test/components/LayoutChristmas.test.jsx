@@ -70,6 +70,25 @@ describe("Header navideño (SiteHeader)", () => {
     expect(screen.queryByRole("button", { name: /sonidos/i })).toBeNull();
   });
 
+  it("tuerca: 'Cambiar fondo' pasa al siguiente fondo del inicio", async () => {
+    const { setSceneIndex } = await import("@/lib/heroScenes");
+    act(() => setSceneIndex(0));
+    renderAt("/search");
+    act(() => screen.getByRole("button", { name: "Opciones" }).click());
+    expect(screen.getByText("Día")).toBeInTheDocument();
+    act(() => screen.getByRole("button", { name: /cambiar fondo/i }).click());
+    expect(screen.getByText("Tarde")).toBeInTheDocument();
+  });
+
+  it("botón flotante sin marco para silenciar la música; se recuerda", () => {
+    renderAt("/search");
+    const btn = screen.getByTestId("music-toggle");
+    expect(btn).toHaveAttribute("aria-pressed", "true");
+    act(() => btn.click());
+    expect(localStorage.getItem("infocasa_xmas_music")).toBe("off");
+    expect(screen.getByRole("button", { name: /activar música navideña/i })).toBeInTheDocument();
+  });
+
   it("con sesión (dueño), la tuerca está junto a la campana", () => {
     mockUser = { role: "owner" };
     renderAt("/dashboard");
