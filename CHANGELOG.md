@@ -8,7 +8,7 @@
 ## 1.11 — 2026-12-05 · Modo nocturno
 - Modo nocturno para todo el sitio, independiente del tema navideño. `src/lib/colorScheme.js` (helpers puros: `getInitialScheme`, `readSavedScheme`, `saveScheme`, `applyScheme`; clave localStorage `infocasa_color_scheme`), hook `useColorScheme` (estado + `toggle`; sin elección guardada sigue `prefers-color-scheme` en vivo) y botón `common/components/ColorSchemeToggle` (luna/sol, `aria-pressed`) en el header (`Layout`, desktop y mobile).
 - `index.html`: script inline que pone la clase `dark` en `<html>` antes de pintar (sin parpadeo).
-- Estilos: capa global `html.dark` al final de `index.css` sobre las utilidades de color más usadas (`bg-white`, `bg-slate-*`, `text-slate-*`, `border-slate-*`, tintes `blue-50/100`, hovers, inputs/select/textarea y placeholders). Fotos y mapas sin cambios. Tailwind sin `darkMode` (no hizo falta tocar cada componente).
+- Estilos: capa global `html.dark` al final de `index.css` sobre las utilidades de color más usadas (`bg-white`, `bg-slate-*`, `text-slate-*`, `border-slate-*`, tintes `blue-50/100`, hovers, inputs/select/textarea y placeholders). Incluye la sección de Noticias del home (`.noticias-section`, `.noticia-card`, modal), que tenía colores fijos. Fotos y mapas sin cambios. Tailwind sin `darkMode` (no hizo falta tocar cada componente).
 - Tests `helpers/colorScheme`, `components/ColorSchemeToggle`.
 
 ## 1.10 — 2026-12-05 · Tema navideño + imagen de campaña en el Home

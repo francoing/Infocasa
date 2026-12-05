@@ -701,3 +701,19 @@ html.dark textarea::placeholder { color: var(--ic-text-4); }
 
 /* Buscador navideño en modo nocturno */
 html.dark .xmas-search > form { background: var(--ic-surface); }
+
+/* Noticias del home (estilos propios arriba, con colores fijos) en modo nocturno */
+html.dark .noticias-section { background: var(--ic-bg); }
+html.dark .noticias-section .section-header h2,
+html.dark .noticia-header h3,
+html.dark .noticia-modal-body h2 { color: var(--ic-text); }
+html.dark .noticias-subtitle,
+html.dark .noticia-descripcion,
+html.dark .noticia-fuente,
+html.dark .noticia-modal-close,
+html.dark .noticia-modal-body .modal-meta,
+html.dark .noticia-modal-body .modal-texto p { color: var(--ic-text-3); }
+html.dark .noticia-card,
+html.dark .noticia-modal-content { background: var(--ic-surface); border-color: var(--ic-border); }
+html.dark .noticia-footer,
+html.dark .noticia-modal-body .modal-meta { border-color: var(--ic-border); }
