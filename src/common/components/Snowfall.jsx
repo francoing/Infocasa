@@ -1,13 +1,13 @@
 import React from "react";
 
 // Copos fijos (posiciones "aleatorias" pero estables entre renders): pocos, chicos y lentos.
-const FLAKES = Array.from({ length: 22 }, (_, i) => ({
+const FLAKES = Array.from({ length: 26 }, (_, i) => ({
   left: (i * 37 + 11) % 100,
-  size: 3 + ((i * 7) % 3),
+  size: 5 + ((i * 7) % 4),
   duration: 18 + ((i * 13) % 14),
   delay: -((i * 29) % 30),
   drift: ((i % 2 === 0 ? 1 : -1) * (10 + ((i * 11) % 20))),
-  opacity: 0.35 + ((i * 17) % 30) / 100,
+  opacity: 0.6 + ((i * 17) % 35) / 100,
 }));
 
 /**

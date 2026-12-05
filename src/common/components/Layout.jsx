@@ -13,6 +13,7 @@ import NotificationBell from "./NotificationBell";
 import ChristmasHeaderTrim, { ChristmasHeaderBranch } from "./ChristmasHeaderTrim";
 import Snowfall from "./Snowfall";
 import ColorSchemeToggle from "./ColorSchemeToggle";
+import ChristmasSoundToggle from "./ChristmasSoundToggle";
 import { isChristmasThemeActive } from "../../lib/seasonalTheme";
 
 // Paleta corporativa (según manual de marca)
@@ -132,9 +133,9 @@ function Header({ isHome = false }) {
               {xmas && <ChristmasHeaderBranch />}
               <div className="relative z-10 flex items-center justify-center transition-all duration-300 active:scale-95 group-hover:scale-105">
                 <Logo
-                  size="text-2xl"
-                  white={xmas}
+                  size="text-2xl" white={xmas}
                   className="h-28 w-auto object-contain drop-shadow-md" // 👈 Sombra en el PNG
+                  xmasClassName="h-14 w-auto drop-shadow-md"
                 />
               </div>
             </div>
@@ -144,9 +145,9 @@ function Header({ isHome = false }) {
           <div className="lg:hidden absolute left-1/2 -translate-x-1/2">
             <Link to="/" className="flex items-center" aria-label="Ir al inicio">
               <Logo
-                size="text-3xl"
-                white={xmas}
+                size="text-3xl" white={xmas}
                 className="h-16 sm:h-20 w-auto object-contain drop-shadow-sm" 
+                xmasClassName="h-11 sm:h-12 w-auto drop-shadow-sm"
               />
             </Link>
           </div>
@@ -188,6 +189,7 @@ function Header({ isHome = false }) {
 
           {/* DERECHA: acciones */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0 z-10">
+            {xmas && <span className="hidden sm:inline-flex"><ChristmasSoundToggle /></span>}
             <ColorSchemeToggle />
             {user ? (
               <div className="flex items-center gap-2">
@@ -384,7 +386,7 @@ function MobileMenu({ open, onClose, navItems, user }) {
                   {active && (
                     <div 
                       className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 rounded-r-full"
-                      style={{ background: xmas ? "linear-gradient(180deg, #e10f25 0%, #b3061b 55%, #7a0618 100%)" : BRAND.gold }}
+                      style={{ background: BRAND.gold }}
                     />
                   )}
                 </Link>

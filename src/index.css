@@ -413,17 +413,15 @@ h1, h2, h3, h4, h5, h6 {
 }
 /* ============================================================
    TEMA NAVIDEÑO (se activa/desactiva en src/lib/seasonalTheme.js)
-   Paleta: rojo Infocasa, dorado, azul nocturno y blanco nieve.
+   Paleta: rojo Infocasa, dorado, gris oscuro / negro y blanco nieve.
    ============================================================ */
 :root {
   --xmas-red: #c8102e;
   --xmas-gold: #f5c542;
   --xmas-gold-deep: #c9962b;
-  --xmas-night: #0b1a3a;
-  --xmas-night-2: #13284f;
+  --xmas-dark: #1f1f1f;     /* gris oscuro */
+  --xmas-black: #0a0a0a;    /* negro */
   --xmas-snow: #f8fafc;
-  --xmas-elf: #14532d;      /* verde elfo */
-  --xmas-elf-dark: #0a2e1e; /* verde elfo oscuro */
 }
 
 /* Hero navideño: imagen de campaña LIMPIA (sin velos ni degradés) y completa (16:9).
@@ -431,7 +429,7 @@ h1, h2, h3, h4, h5, h6 {
    >= xl: la imagen es el fondo del hero con su proporción real y el contenido va encima. */
 .xmas-hero {
   position: relative;
-  background-color: var(--xmas-night);
+  background-color: var(--xmas-dark);
 }
 .xmas-hero-img,
 .xmas-hero {
@@ -589,7 +587,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Componentes compartidos con el tema activo */
 .theme-navidad .xmas-footer {
-  background: linear-gradient(180deg, var(--xmas-elf-dark) 0%, #06200f 100%);
+  background: linear-gradient(180deg, var(--xmas-dark) 0%, var(--xmas-black) 100%);
 }
 
 
@@ -622,9 +620,10 @@ h1, h2, h3, h4, h5, h6 {
   position: absolute;
   top: -10px;
   border-radius: 9999px;
-  background: #ffffff;
-  /* contorno gris-azulado suave: así el copo se distingue también sobre fondo blanco */
-  box-shadow: 0 0 0 1px rgba(100, 116, 139, 0.45), 0 1px 3px rgba(15, 23, 42, 0.3);
+  /* copo blanco con centro levemente celeste y contorno gris: se distingue sobre fondo
+     blanco (modo diurno) y sobre fondos oscuros (modo nocturno) */
+  background: radial-gradient(circle, #ffffff 0%, #ffffff 45%, #dbe7f3 100%);
+  box-shadow: 0 0 0 1px rgba(71, 85, 105, 0.7), 0 1px 4px rgba(0, 0, 0, 0.35);
   animation-name: xmas-flake-fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -644,23 +643,24 @@ h1, h2, h3, h4, h5, h6 {
    pasa a oscuro sin tocar cada componente. Las fotos y mapas no se tocan.
    ============================================================ */
 html.dark {
-  --ic-bg: #0b1120;
-  --ic-surface: #111a2e;
-  --ic-surface-2: #172238;
-  --ic-surface-3: #22304a;
-  --ic-border: #24324b;
-  --ic-border-soft: #1b2740;
-  --ic-text: #e8edf5;
-  --ic-text-2: #cbd5e1;
-  --ic-text-3: #a3b0c2;
-  --ic-text-4: #7d8ba0;
+  /* negro y grises neutros (sin tinte azul) */
+  --ic-bg: #0a0a0a;
+  --ic-surface: #171717;
+  --ic-surface-2: #212121;
+  --ic-surface-3: #2c2c2c;
+  --ic-border: #333333;
+  --ic-border-soft: #262626;
+  --ic-text: #ededed;
+  --ic-text-2: #d4d4d4;
+  --ic-text-3: #a8a8a8;
+  --ic-text-4: #808080;
 }
 html.dark body { background-color: var(--ic-bg); color: var(--ic-text); }
 
 html.dark .bg-white,
 html.dark .glass-card { background-color: var(--ic-surface); }
 html.dark .bg-white\/95,
-html.dark .bg-white\/90 { background-color: rgba(17, 26, 46, 0.94); }
+html.dark .bg-white\/90 { background-color: rgba(23, 23, 23, 0.94); }
 html.dark .bg-slate-50,
 html.dark .bg-slate-50\/50,
 html.dark .bg-gray-50 { background-color: var(--ic-bg); }

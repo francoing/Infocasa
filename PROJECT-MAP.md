@@ -23,7 +23,7 @@ src/
 ├── api/{infocoins,searchAlerts,guide,propertyImports,analytics}.js ← módulos de endpoints (envuelven api.js, sin fetch propio). Solo se importan desde hooks/ (lint)
 ├── features/{home,search,explore,property,auth,dashboard,profile,share,legal,infocoins,searchAlerts,guide}/{pages,components}   ← admin vive dentro de dashboard (no hay feature `admin`); `legal` = páginas de contenido estático (Términos/Privacidad)
 ├── store/                ← Zustand: useAuthStore · useToastStore
-├── hooks/                ← capa de datos (react-query): useColorScheme (modo nocturno, sin red), useProperties, useMapProperties, usePropertyDetail, usePlans, usePlanPrices (precios de las landings de planes),
+├── hooks/                ← capa de datos (react-query): useColorScheme (modo nocturno, sin red), useChristmasButtonSounds (campanitas de los botones, sin red), useProperties, useMapProperties, usePropertyDetail, usePlans, usePlanPrices (precios de las landings de planes),
 │                            useDashboardData (queries/mutations), useAuth, useAgencies, usePropertyFormRefs,
 │                            usePropertyForm, useMercadoPagoReturn, useFavorites, usePublicationQuota, useWallet, useFeatureProperty, 
 │                            usePackages, useAssignInfocoins, useInfocoinPurchase (checkout + vuelta de MP), useSearchAlerts,
@@ -39,9 +39,9 @@ src/
 ├── common/components/    ← Layout, PropertyCard, PlanStatusCard, ToastContainer, Pagination,
 │                            WhatsAppButton, Loader, Logo, FooterLogo, EmailVerificationBanner, UserMenu, 
 │                            PasswordInput, OneTimePaymentNote, ArchivePolicyNote,
-│                            NotificationBell, PropertyMediaModal, ChristmasHeaderTrim + SantaHat + Snowfall (tema navideño), ColorSchemeToggle (modo nocturno)
+│                            NotificationBell, PropertyMediaModal, ChristmasHeaderTrim + SantaHat + Snowfall (tema navideño), ColorSchemeToggle (modo nocturno), ChristmasSoundToggle (silenciar campanitas)
 ├── router/               ← AppRouter (rutas) + ProtectedRoute (auth + allowedRoles)
-├── lib/                  ← utils.js (clsx/tailwind-merge) · queryClient.js (singleton react-query) · pagination.js (helpers puros de paginado) · tracking.js (eventos ic_* al dataLayer de GTM) · seasonalTheme.js (flag del tema navideño `CHRISTMAS_THEME` + `isChristmasThemeActive`) · colorScheme.js (modo nocturno: esquema guardado/sistema + `applyScheme`)
+├── lib/                  ← utils.js (clsx/tailwind-merge) · queryClient.js (singleton react-query) · pagination.js (helpers puros de paginado) · tracking.js (eventos ic_* al dataLayer de GTM) · seasonalTheme.js (flag del tema navideño `CHRISTMAS_THEME` + `isChristmasThemeActive`) · colorScheme.js (modo nocturno: esquema guardado/sistema + `applyScheme`) · christmasSounds.js (campanitas Web Audio del tema navideño)
 ├── data/provincias.json  ← datos estáticos de provincias
 ├── data/versions.js      ← historial PÚBLICO de versiones (`VERSIONS`, `CURRENT_VERSION`, `formatVersionDate`) → `/versiones` + footer
 ├── mock/                 ← mockApi + handlers/searchProperties + data (switch por VITE_USE_MOCK)
