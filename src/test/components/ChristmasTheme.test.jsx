@@ -16,12 +16,9 @@ describe("Tema navideño", () => {
     expect(lights.children.length).toBeGreaterThan(10);
   });
 
-  it("ChristmasHero: imagen de campaña optimizada, título y buscador", () => {
-    const { container } = render(<ChristmasHero s={{}} />);
-    const img = screen.getByRole("img", { name: /la llave de la navidad/i });
-    expect(img).toHaveAttribute("src", "/img/navidad/navidad-hero-1600.jpg");
-    const source = container.querySelector('source[type="image/webp"]');
-    expect(source.getAttribute("srcset")).toContain("navidad-hero-2560.webp 2560w");
+  it("ChristmasHero: título, buscador y texto de la campaña para lectores de pantalla", () => {
+    render(<ChristmasHero s={{}} />);
+    expect(screen.getByText(/la llave de la navidad/i)).toHaveClass("sr-only");
     expect(screen.getByRole("heading", { level: 1, name: /encontrá tu próximo/i })).toBeInTheDocument();
     expect(screen.getByRole("form", { name: "buscador" })).toBeInTheDocument();
   });

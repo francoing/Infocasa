@@ -25,7 +25,10 @@ export default function HomeHero() {
 
   if (isChristmasThemeActive()) {
     return (
-      <section className="relative" data-testid="christmas-hero">
+      <section
+        className="xmas-hero pt-20 pb-32 md:pt-24 md:pb-40 lg:pt-32 lg:pb-32 px-6 lg:px-12 relative overflow-hidden flex items-center min-h-[600px] md:min-h-[650px] lg:min-h-[620px]"
+        data-testid="christmas-hero"
+      >
         <ChristmasHero s={s} />
         {gate}
       </section>
