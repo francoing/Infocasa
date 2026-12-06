@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/api";
 import { queryClient } from "../lib/queryClient";
+import { readPaginated } from "../lib/pagination";
 import { buildProperty, buildMapMarker } from "./property.mappers";
 import { buildSearchQueryString, buildMapQueryString } from "./properties.query";
 import { chunkRanges, newUploadId } from "../features/property/videoUpload.helpers";
@@ -17,47 +18,46 @@ export const mapProperty = (p) => {
  * → se mapea con buildMapMarker. Ver spec explore/map_filters_parity.
  */
 export const useMapProperties = (filters = {}) => {
-  const queryKey = ["properties", "map", filters];
+  const queryString = buildMapQueryString(filters);
+  const queryKey = ["properties", "map", queryString];
 
   const query = useQuery({
     queryKey,
     queryFn: async () => {
-      const queryString = buildMapQueryString(filters);
       const res = await api.get(`/properties/map${queryString}`);
       const raw = res.data || [];
       return raw.map((p) => buildMapMarker(p.data ? p.data : p));
     },
-    staleTime: 5 * 60 * 1000,
   });
 
   return {
     data: query.data || [],
     loading: query.isLoading,
     error: query.error?.message || null,
+    areaUnavailable: query.error?.code === "area_unavailable",
     refresh: () => queryClient.invalidateQueries({ queryKey }),
   };
 };
 
 export const useProperties = (filters = {}) => {
-  const queryKey = ["properties", "search", filters];
+  const queryString = buildSearchQueryString(filters);
+  const queryKey = ["properties", "search", queryString];
 
   const query = useQuery({
     queryKey,
     queryFn: async () => {
       // Moneda nativa (sin conversión) y orden secundario por precio los resuelve
       // buildSearchQueryString; el backend impone "destacadas primero". Ver api-contract.md.
-      const queryString = buildSearchQueryString(filters);
-      const res = await api.get(`/properties/search${queryString}`);
-      const rawProperties = res.data || [];
-      return rawProperties.map(p => mapProperty(p));
+      return readPaginated(await api.get(`/properties/search${queryString}`), mapProperty);
     },
-    staleTime: 5 * 60 * 1000,
   });
 
   return { 
-    data: query.data || [], 
+    data: query.data?.items || [],
+    meta: query.data?.meta,
     loading: query.isLoading, 
     error: query.error?.message || null,
+    areaUnavailable: query.error?.code === "area_unavailable",
     refresh: () => queryClient.invalidateQueries({ queryKey }) 
   };
 };
@@ -65,14 +65,6 @@ export const useProperties = (filters = {}) => {
 export const fetchPropertyById = async (id) => {
   const res = await api.get(`/properties/${id}`);
   return mapProperty(res.data);
-};
-
-export const getPropertyById = async (id) => {
-  return queryClient.fetchQuery({
-    queryKey: ["property", id],
-    queryFn: () => fetchPropertyById(id),
-    staleTime: 5 * 60 * 1000
-  });
 };
 
 export const createProperty = async (propertyData) => {

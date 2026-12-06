@@ -1,268 +1,160 @@
-import React, { useState } from "react";
-import { X, MapPin } from "lucide-react";
-import LocationAutocomplete from "./LocationAutocomplete";
-import { deriveLocationOptions, CONDITION_OPTIONS, OPERATION_OPTIONS } from "../search.helpers";
+import React, { useId, useRef, useState } from "react";
+import { MapPin, SlidersHorizontal, X } from "lucide-react";
+import SearchFilterFields from "./SearchFilterFields";
+import { filterGroups as groups, countFilters as count, filterGroupLabel as labelFor, filterValidationError } from "./searchFilterGroups";
 
-const selectCls =
-  "w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 focus:border-blue-600 outline-none cursor-pointer";
-const inputCls =
-  "w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-blue-600 outline-none";
+const chip = "min-h-10 shrink-0 items-center gap-2 rounded-lg border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700";
 
-function Field({ label, children }) {
-  return (
-    <div className="space-y-2">
-      <label className="text-sm font-semibold text-slate-500 block">{label}</label>
-      {children}
+function FilterSidebar({ form, applied, setField, onApply, onReset, onCrossView, crossViewLabel,
+  crossViewIcon: CrossIcon, agencies, propertyTypes, locations, availableFeatures, total, hasInvalidRange }) {
+  const [group, setGroup] = useState("property");
+  const fieldsId = useId();
+  const selected = groups.find((item) => item.id === group);
+
+  return <aside aria-label="Filtros de búsqueda"
+    className="absolute inset-0 hidden min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:flex">
+    <header className="flex shrink-0 items-center gap-2.5 border-b border-slate-200 px-4 py-3">
+      <SlidersHorizontal size={18} aria-hidden="true" className="text-blue-700" />
+      <h2 className="text-base font-bold text-slate-900">Filtros</h2>
+      {total > 0 && <span aria-label={`${total} filtros aplicados`}
+        className="ml-auto rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-red-800">{total}</span>}
+    </header>
+    <div role="group" aria-label="Grupos de filtros" className="grid shrink-0 gap-1 border-b border-slate-200 p-2.5">
+      {groups.map((item) => {
+        const active = count(item.fields, applied);
+        const summary = labelFor(item, applied, propertyTypes);
+        return <button key={item.id} type="button" aria-pressed={group === item.id} aria-controls={fieldsId}
+          onClick={() => setGroup(item.id)} title={summary && summary !== item.label ? summary : undefined}
+          className={`flex min-h-10 min-w-0 items-center gap-2.5 rounded-lg border px-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-700 ${group === item.id ? "border-red-100 bg-red-50 text-red-900" : "border-transparent text-slate-700 hover:bg-slate-50"}`}>
+          <item.icon size={16} aria-hidden="true" className="shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block">{item.label}</span>
+            {summary && summary !== item.label && <span className="block truncate text-xs font-normal">{summary}</span>}
+          </span>
+          {active > 0 && <span aria-label={`${active} filtros aplicados`}
+            className="rounded-full bg-white px-1.5 text-xs tabular-nums text-red-800">{active}</span>}
+        </button>;
+      })}
     </div>
-  );
+    <div key={group} id={fieldsId} role="region" aria-label={selected.label}
+      className="min-h-0 grow overflow-y-auto overscroll-contain px-4 py-3">
+      <SearchFilterFields group={group} form={form} setField={setField} agencies={agencies}
+        propertyTypes={propertyTypes} locations={locations} availableFeatures={availableFeatures} stacked />
+    </div>
+    <footer className="grid shrink-0 gap-2 border-t border-slate-200 bg-slate-50/70 p-3">
+      {hasInvalidRange && <p role="alert" className="text-xs text-red-800">{hasInvalidRange}</p>}
+      <button type="button" onClick={onApply} disabled={hasInvalidRange}
+        className="min-h-11 rounded-lg bg-primary px-3 text-sm font-bold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:opacity-50">
+        Aplicar filtros
+      </button>
+      <div className="flex flex-wrap items-center justify-between gap-1">
+        <button type="button" onClick={onReset}
+          className="min-h-9 rounded px-1.5 text-sm font-medium text-slate-700 underline underline-offset-4 hover:text-slate-900 focus-visible:outline-red-700">
+          Restablecer
+        </button>
+        {onCrossView && <button type="button" onClick={() => onCrossView(form)} disabled={hasInvalidRange}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 text-sm font-semibold text-slate-900 hover:bg-slate-100 focus-visible:outline-red-700 disabled:opacity-50">
+          <CrossIcon size={15} aria-hidden="true" /> {crossViewLabel}
+        </button>}
+      </div>
+    </footer>
+  </aside>;
 }
 
-/** Select de mínimo (ambientes/dormitorios/cocheras): "Cualquiera" + 1..max con sufijo "+". */
-function MinSelect({ label, value, onChange, max }) {
-  return (
-    <Field label={label}>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={selectCls}>
-        <option value="">Cualquiera</option>
-        {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
-          <option key={n} value={n}>
-            {n}
-            {n === max ? "+" : ""}
-          </option>
-        ))}
-      </select>
-    </Field>
-  );
-}
-
-function Checkbox({ label, checked, onChange }) {
-  return (
-    <label className="flex items-center gap-3 cursor-pointer group">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-600"
-      />
-      <span className="text-sm font-medium text-slate-700 group-hover:text-blue-600 transition-colors">
-        {label}
-      </span>
-    </label>
-  );
-}
-
-/**
- * Barra lateral de filtros de búsqueda. `form` es el draft; `setField(key, value)` lo muta.
- * Datos de referencia (agencies, propertyTypes, locations) vienen de la capa de datos.
- */
 export default function SearchFilters({
-  form,
-  setField,
-  onApply,
-  onReset,
-  onClose,
-  onCrossView,
-  crossViewLabel,
-  crossViewIcon: CrossIcon = MapPin,
-  agencies = [],
-  propertyTypes = [],
-  locations = [],
+  form, applied = form, setField, onApply, onReset, onDismiss, onCrossView, crossViewLabel,
+  crossViewIcon: CrossIcon = MapPin, agencies = [], propertyTypes = [], locations = [], availableFeatures = [], sidebar = false,
 }) {
-  const { provinces, departments } = deriveLocationOptions(locations, form.province);
-
-  // Coords de la última sugerencia elegida en el autocomplete (para el zoom del mapa).
-  // Guardamos también el texto: si el usuario edita la ubicación luego de elegir, dejan
-  // de coincidir y descartamos las coords (evita mandar coords que ya no corresponden).
-  const [selectedPlace, setSelectedPlace] = useState(null);
-  const handlePickLocation = (s) =>
-    setSelectedPlace({ text: s.city || s.state || s.value, lat: s.lat, lng: s.lon, bbox: s.bbox });
-
-  // Cruce a la otra vista (mapa ↔ listado) conservando los filtros. Adjunta coords de la
-  // sugerencia elegida (para el zoom del mapa) solo si el texto sigue coincidiendo.
-  const handleCrossView = () => {
-    const coordsMatch = selectedPlace && selectedPlace.text === form.location;
-    onCrossView({
-      ...form,
-      lat: coordsMatch ? selectedPlace.lat : undefined,
-      lng: coordsMatch ? selectedPlace.lng : undefined,
-      bbox: coordsMatch ? selectedPlace.bbox : undefined,
-    });
+  const dialog = useRef(null);
+  const headingId = useId();
+  const confirmed = useRef(false);
+  const [group, setGroup] = useState("property");
+  const total = groups.reduce((sum, item) => sum + count(item.fields, applied), 0);
+  const hasInvalidRange = filterValidationError(form);
+  const open = (id) => {
+    confirmed.current = false;
+    setGroup(id);
+    dialog.current.showModal();
   };
 
-  return (
-    <div className="h-full flex flex-col p-6 overflow-y-auto lg:sticky lg:top-28 lg:overflow-visible bg-slate-50 lg:bg-transparent rounded-none lg:border-0 lg:p-0">
-      <div className="flex justify-between items-center lg:hidden mb-6">
-        <h2 className="text-2xl font-bold text-slate-900">Filtros</h2>
-        <button onClick={onClose} className="p-2 text-slate-400 hover:bg-slate-100 rounded-lg">
-          <X className="w-6 h-6" />
+  const toolbar = (
+    <section aria-label="Filtros de búsqueda"
+      className={`min-w-0 rounded-xl border border-slate-200 bg-white p-2.5 sm:p-3 ${sidebar ? "lg:hidden" : "mb-5"}`}>
+      <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+        <button type="button" onClick={() => open("property")} aria-haspopup="dialog"
+          className={`${chip} inline-flex border-slate-900 bg-slate-900 text-white hover:bg-slate-800`}>
+          <SlidersHorizontal size={16} aria-hidden="true" /> Filtros
+          {total > 0 && <span className="rounded-full bg-white/15 px-1.5 text-xs tabular-nums">{total}</span>}
         </button>
-      </div>
-      <div>
-        <h2 className="hidden lg:block text-2xl font-bold text-slate-900 mb-4">Filtros</h2>
-
-        {/* Cruce a la otra vista (mapa ↔ listado) conservando los filtros. */}
-        {onCrossView && (
-          <button
-            type="button"
-            onClick={handleCrossView}
-            className="w-full flex items-center justify-center gap-2 mb-3 bg-slate-900 text-white py-3 rounded-lg font-bold hover:bg-slate-800 transition-all"
-          >
-            <CrossIcon className="w-4 h-4" /> {crossViewLabel}
-          </button>
-        )}
-
-        {/* Aplicar (la búsqueda) va debajo del botón de cruce. */}
-        <button
-          onClick={onApply}
-          className="w-full mb-4 bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/10"
-        >
-          Aplicar Filtros
-        </button>
-
-        <div className="mb-6">
-          <button onClick={onReset} className="text-sm font-bold text-blue-600 hover:underline">
-            Restablecer búsqueda
-          </button>
+        <div className="-my-1 hidden min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1 sm:flex">
+          {groups.map((item) => {
+            const active = count(item.fields, applied);
+            const label = labelFor(item, applied, propertyTypes);
+            return <button key={item.id} type="button" onClick={() => open(item.id)} aria-haspopup="dialog" title={label}
+              className={`inline-flex min-h-10 min-w-[4.5rem] items-center gap-1.5 rounded-lg border px-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-700 xl:px-2.5 ${active ? "border-red-200 bg-red-50 text-red-900 hover:bg-red-100" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}>
+              <item.icon size={15} aria-hidden="true" className="shrink-0" />
+              <span className="min-w-0 max-w-40 truncate">{label}</span>
+              {active > 0 && <span className="shrink-0 text-xs tabular-nums">{active}</span>}
+            </button>;
+          })}
         </div>
+        {onCrossView && <button type="button" onClick={() => onCrossView(form)} disabled={hasInvalidRange}
+          className={`${chip} ml-auto inline-flex border-slate-200 text-slate-900 hover:bg-slate-50 disabled:opacity-50`}>
+          <CrossIcon size={16} aria-hidden="true" /> {crossViewLabel}
+        </button>}
+      </div>
 
-        <div className="space-y-8">
-          <Field label="Operación">
-            <select
-              value={form.operation}
-              onChange={(e) => setField("operation", e.target.value)}
-              className={selectCls}
-            >
-              {OPERATION_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </Field>
-
-          <LocationAutocomplete
-            value={form.location}
-            onChange={(v) => setField("location", v)}
-            onPick={handlePickLocation}
-          />
-
-          {provinces.length > 0 && (
-            <Field label="Provincia">
-              <select
-                value={form.province}
-                onChange={(e) => {
-                  setField("province", e.target.value);
-                  setField("department", "");
-                }}
-                className={selectCls}
-              >
-                <option value="">Todas las provincias</option>
-                {provinces.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          )}
-
-          {departments.length > 0 && (
-            <Field label="Departamento / Partido">
-              <select
-                value={form.department}
-                onChange={(e) => setField("department", e.target.value)}
-                className={selectCls}
-              >
-                <option value="">Todos</option>
-                {departments.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          )}
-
-          <Field label="Rango de Precio">
-            {/* Moneda nativa (sin conversión). "Automática" deja que el backend decida por operación. */}
-            <select value={form.currency} onChange={(e) => setField("currency", e.target.value)} className={selectCls}>
-              <option value="">Moneda: automática</option>
-              <option value="USD">USD (dólares)</option>
-              <option value="ARS">ARS (pesos)</option>
-            </select>
-            <div className="flex gap-4 items-center pt-2">
-              <input
-                className={inputCls}
-                placeholder="Mín"
-                type="number"
-                value={form.minPrice}
-                onChange={(e) => setField("minPrice", e.target.value)}
-              />
-              <span className="text-slate-400">—</span>
-              <input
-                className={inputCls}
-                placeholder="Máx"
-                type="number"
-                value={form.maxPrice}
-                onChange={(e) => setField("maxPrice", e.target.value)}
-              />
-            </div>
-          </Field>
-
-          <Field label="Tipo de Propiedad">
-            <select
-              value={form.propertyTypeId}
-              onChange={(e) => setField("propertyTypeId", e.target.value)}
-              className={selectCls}
-            >
-              <option value="">Todos los tipos</option>
-              {propertyTypes.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-
-          <MinSelect label="Ambientes (mín.)" value={form.roomsMin} onChange={(v) => setField("roomsMin", v)} max={5} />
-          <MinSelect
-            label="Dormitorios (mín.)"
-            value={form.bedroomsMin}
-            onChange={(v) => setField("bedroomsMin", v)}
-            max={5}
-          />
-          <MinSelect label="Cocheras (mín.)" value={form.parkingMin} onChange={(v) => setField("parkingMin", v)} max={3} />
-
-          <Field label="Condición">
-            <select value={form.condition} onChange={(e) => setField("condition", e.target.value)} className={selectCls}>
-              {CONDITION_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </Field>
-
-          <div className="space-y-3">
-            <Checkbox label="Acepta mascotas" checked={form.petsAllowed} onChange={(v) => setField("petsAllowed", v)} />
-            <Checkbox
-              label="Apto uso profesional"
-              checked={form.professionalUse}
-              onChange={(v) => setField("professionalUse", v)}
-            />
+      <dialog ref={dialog} aria-labelledby={headingId} onClose={() => {
+        if (!confirmed.current) onDismiss?.();
+      }}
+        className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[88dvh] w-full max-w-none overflow-hidden rounded-t-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-950/40 sm:inset-0 sm:m-auto sm:max-w-2xl sm:rounded-2xl">
+        <div className="flex max-h-[88dvh] flex-col">
+          <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-6">
+            <h2 id={headingId} className="text-lg font-bold">Filtros de propiedades</h2>
+            <button type="button" onClick={() => dialog.current.close()} aria-label="Cerrar filtros"
+              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline-red-700">
+              <X size={21} aria-hidden="true" />
+            </button>
+          </header>
+          <div className="flex flex-wrap gap-2 border-b border-slate-200 px-4 py-3 sm:px-6" aria-label="Grupos de filtros" role="group">
+            {groups.map((item) => <button key={item.id} type="button" aria-pressed={group === item.id} onClick={() => setGroup(item.id)}
+              className={`${chip} ${group === item.id ? "border-red-200 bg-red-50 text-red-900" : "border-transparent text-slate-600 hover:bg-slate-50"}`}>
+              {item.label}
+            </button>)}
           </div>
-
-          <Field label="Inmobiliaria">
-            <select value={form.agencyId} onChange={(e) => setField("agencyId", e.target.value)} className={selectCls}>
-              <option value="">Todas las inmobiliarias</option>
-              {agencies.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <div className="min-h-0 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
+            <SearchFilterFields group={group} form={form} setField={setField} agencies={agencies}
+              propertyTypes={propertyTypes} locations={locations} availableFeatures={availableFeatures} />
+            {hasInvalidRange && <p role="alert" className="mt-4 text-sm text-red-700">{hasInvalidRange}</p>}
+          </div>
+          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-4 py-3 sm:px-6">
+            <button type="button" onClick={() => { confirmed.current = true; onReset(); dialog.current.close(); }}
+              className="rounded-lg px-2 py-2 text-sm font-semibold text-slate-700 underline underline-offset-4 focus-visible:outline-red-700">
+              Restablecer búsqueda
+            </button>
+            <div className="flex flex-wrap gap-2">
+              {onCrossView && <button type="button" disabled={hasInvalidRange}
+                onClick={() => { confirmed.current = true; dialog.current.close(); onCrossView(form); }}
+                className={`${chip} inline-flex border-slate-200 text-slate-900 hover:bg-slate-50 disabled:opacity-50`}>
+                <CrossIcon size={16} aria-hidden="true" /> {crossViewLabel}
+              </button>}
+              <button type="button" onClick={() => { confirmed.current = true; onApply(); dialog.current.close(); }} disabled={hasInvalidRange}
+                className="min-h-11 rounded-lg bg-red-700 px-4 text-sm font-bold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:opacity-50">
+                Aplicar filtros
+              </button>
+            </div>
+          </footer>
         </div>
-      </div>
-    </div>
+      </dialog>
+    </section>
   );
+
+  if (!sidebar) return toolbar;
+  return <div className="relative min-w-0">
+    <FilterSidebar form={form} applied={applied} setField={setField} onApply={onApply} onReset={onReset}
+      onCrossView={onCrossView} crossViewLabel={crossViewLabel} crossViewIcon={CrossIcon} agencies={agencies}
+      propertyTypes={propertyTypes} locations={locations} availableFeatures={availableFeatures}
+      total={total} hasInvalidRange={hasInvalidRange} />
+    {toolbar}
+  </div>;
 }

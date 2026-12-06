@@ -9,7 +9,7 @@ import Loader from "../../../common/components/Loader";
  *   idle      → pide permiso de geolocalización
  *   checking  → spinner mientras se verifica
  *   allowed   → ubicación verificada (cierra automáticamente)
- *   blocked   → usuario fuera de Tucumán/Santiago del Estero
+ *   blocked   → usuario fuera de las provincias habilitadas
  *   denied    → el navegador denegó el permiso de ubicación
  *   error     → no se pudo verificar
  *
@@ -58,7 +58,7 @@ export default function LocationGateModal({ open, status, province, error, onAcc
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 mb-2">Activá tu ubicación</h3>
                 <p className="text-slate-500 text-sm mb-6 leading-relaxed">
-                  Necesitamos saber tu ubicación para mostrarte propiedades disponibles cerca de vos.
+                  Usá tu ubicación para verificar si estás en una provincia con cobertura. También podés escribir una localidad.
                 </p>
                 <div className="flex gap-3">
                   <button
@@ -102,7 +102,7 @@ export default function LocationGateModal({ open, status, province, error, onAcc
                     </>
                   )}
                   Esta aplicación solo está disponible para las provincias de{" "}
-                  <strong>Tucumán</strong> y <strong>Santiago del Estero</strong>, Argentina.
+                  <strong>Catamarca, Jujuy, La Rioja, Salta, Santiago del Estero y Tucumán</strong>, Argentina.
                 </p>
                 <button
                   type="button"
@@ -122,9 +122,7 @@ export default function LocationGateModal({ open, status, province, error, onAcc
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 mb-2">Permiso de ubicación denegado</h3>
                 <p className="text-slate-500 text-sm mb-6 leading-relaxed">
-                  Bloqueaste el permiso de ubicación en tu navegador, por lo que no pudimos
-                  verificar tu provincia. Para volver a intentar, activá el permiso desde los
-                  ajustes del navegador y buscá nuevamente.
+                  El navegador no permitió verificar tu provincia. Podés cerrar este aviso y escribir una localidad para buscar.
                 </p>
                 <button
                   type="button"
@@ -144,8 +142,8 @@ export default function LocationGateModal({ open, status, province, error, onAcc
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 mb-2">No pudimos verificar tu ubicación</h3>
                 <p className="text-slate-500 text-sm mb-6 leading-relaxed">
-                  {error ||
-                    "Ocurrió un error al obtener tu ubicación. Asegurate de tener los servicios de ubicación activados e intentá de nuevo."}
+                  <span className="block">{error || "No pudimos obtener tu ubicación."}</span>
+                  Podés cerrar este aviso y escribir una localidad para buscar.
                 </p>
                 <button
                   type="button"

@@ -7,6 +7,7 @@ import {
   buildPropertyPayload,
   buildImageOps,
   validateFloorPlanFile,
+  resolvePropertyLocation,
 } from "../features/property/propertyForm.helpers";
 import { buildVideoOps } from "../features/property/videoUpload.helpers";
 import { UBICACIONES_NOA } from "../data/ubicacionesNOA"; // 👈 Importamos el archivo estático
@@ -92,22 +93,26 @@ export const usePropertyForm = ({ initialData, onSubmit }) => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
+    if (name === "neighborhood") setFormError("");
     setFormData((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
   };
 
   const handleProvinceChange = (e) => {
+    setFormError("");
     setSelectedProvince(e.target.value);
     setSelectedDepartment("");
     // NO borramos la dirección ni las coordenadas
   };
 
   const handleDepartmentChange = (e) => {
+    setFormError("");
     setSelectedDepartment(e.target.value);
     // NO borramos la dirección ni las coordenadas
   };
 
   // 👇 El mapa SOLO actualiza latitud y longitud
   const handleMapLocationChange = ({ latitude, longitude }) => {
+    setFormError("");
     setFormData((prev) => ({ ...prev, latitude, longitude }));
     
     if (latitude == null || longitude == null || locations.length === 0) return;
@@ -161,7 +166,9 @@ export const usePropertyForm = ({ initialData, onSubmit }) => {
     }
     setFormError("");
     
-    const fd = buildPropertyPayload(formData, selectedProvince, selectedDepartment);
+    const resolved = resolvePropertyLocation(filteredLocations, formData.neighborhood, formData.location_id);
+    if (resolved.error) return setFormError(resolved.error);
+    const fd = buildPropertyPayload({ ...formData, location_id: resolved.location.id }, selectedProvince, selectedDepartment);
     
     fd.infocoins_amount = formData.infocoins || 0;
 

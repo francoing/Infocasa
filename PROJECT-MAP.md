@@ -1,7 +1,7 @@
 # PROJECT MAP — Frontend (Front-inmob / InfoCasa)
 
-> ⏱ **Última sincronización: 2026-12-03** (versión **1.9**: pestaña Vendedores de la inmobiliaria + consulta → WhatsApp del vendedor en ciclo). Anterior: 2026-12-03 (versión **1.8**: precios nuevos de planes e InfoMonedas; landings de planes leen el precio de la API con `usePlanPrices`). Anterior: 2026-12-02 (versión **1.7**: pestaña admin Métricas + registro propio de visitas + filtros en Moderación). Anterior: 2026-11-30 (versión **1.6**: barra de la importación en tiempo real + publicar borradores uno/seleccionados/todos los importados) — actualizar al terminar cualquier feature (Regla de oro #5).
-> 🔢 **Versión del sistema: 1.9** (`package.json` `1.9.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
+> ⏱ **Última sincronización: 2026-12-06** (versión **2.0**: agrupa 1.10 Navidad + 1.11 modo nocturno/header + 1.12 entrega externa). Anterior: 2026-12-05 (versión **1.11**: modo nocturno global con `useColorScheme` + tuerca de opciones `SettingsMenu`; header nuevo `SiteHeader`). Anterior: 2026-12-05 (versión **1.10**: tema navideño con flag único `lib/seasonalTheme` + imagen de campaña en el hero del Home). Anterior: 2026-12-03 (versión **1.9**: pestaña Vendedores de la inmobiliaria + consulta → WhatsApp del vendedor en ciclo). Anterior: 2026-12-03 (versión **1.8**: precios nuevos de planes e InfoMonedas; landings de planes leen el precio de la API con `usePlanPrices`). Anterior: 2026-12-02 (versión **1.7**: pestaña admin Métricas + registro propio de visitas + filtros en Moderación). Anterior: 2026-11-30 (versión **1.6**: barra de la importación en tiempo real + publicar borradores uno/seleccionados/todos los importados) — actualizar al terminar cualquier feature (Regla de oro #5).
+> 🔢 **Versión del sistema: 2.0** (`package.json` `2.0.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
 
 > **Capa 4 (Estado real).** Fuente de verdad del ESTADO del frontend. El código manda sobre este mapa.
 > Sincronizar tras cada feature (STEP 7 de `.ai/workflows/create-feature.workflow.md`).
@@ -23,7 +23,7 @@ src/
 ├── api/{infocoins,searchAlerts,guide,propertyImports,analytics}.js ← módulos de endpoints (envuelven api.js, sin fetch propio). Solo se importan desde hooks/ (lint)
 ├── features/{home,search,explore,property,auth,dashboard,profile,share,legal,infocoins,searchAlerts,guide}/{pages,components}   ← admin vive dentro de dashboard (no hay feature `admin`); `legal` = páginas de contenido estático (Términos/Privacidad)
 ├── store/                ← Zustand: useAuthStore · useToastStore
-├── hooks/                ← capa de datos (react-query): useProperties, useMapProperties, usePropertyDetail, usePlans, usePlanPrices (precios de las landings de planes),
+├── hooks/                ← capa de datos (react-query): useColorScheme (modo nocturno, sin red), useChristmasPrefs (nieve/música on/off, sin red), useHeroScene (fondo del hero navideño: día/tarde/noche, rota cada 5 min), useProperties, useMapProperties, usePropertyDetail, usePlans, usePlanPrices (precios de las landings de planes),
 │                            useDashboardData (queries/mutations), useAuth, useAgencies, usePropertyFormRefs,
 │                            usePropertyForm, useMercadoPagoReturn, useFavorites, usePublicationQuota, useWallet, useFeatureProperty, 
 │                            usePackages, useAssignInfocoins, useInfocoinPurchase (checkout + vuelta de MP), useSearchAlerts,
@@ -39,9 +39,9 @@ src/
 ├── common/components/    ← Layout, PropertyCard, PlanStatusCard, ToastContainer, Pagination,
 │                            WhatsAppButton, Loader, Logo, FooterLogo, EmailVerificationBanner, UserMenu, 
 │                            PasswordInput, OneTimePaymentNote, ArchivePolicyNote,
-│                            NotificationBell, PropertyMediaModal
+│                            NotificationBell, PropertyMediaModal, SiteHeader (header del sitio: flecha atrás, logo al centro → inicio, nav a los costados, menú mobile) + SettingsMenu (tuerca: modo nocturno y nieve), SantaHat + Snowfall + ChristmasEffects + MusicToggle (tema navideño: nieve, música de fondo y su botón flotante)
 ├── router/               ← AppRouter (rutas) + ProtectedRoute (auth + allowedRoles)
-├── lib/                  ← utils.js (clsx/tailwind-merge) · queryClient.js (singleton react-query) · pagination.js (helpers puros de paginado) · tracking.js (eventos ic_* al dataLayer de GTM)
+├── lib/                  ← utils.js (clsx/tailwind-merge) · queryClient.js (singleton react-query) · pagination.js (helpers puros de paginado) · tracking.js (eventos ic_* al dataLayer de GTM) · seasonalTheme.js (flag del tema navideño `CHRISTMAS_THEME` + `isChristmasThemeActive`) · colorScheme.js (modo nocturno: esquema guardado/sistema + `applyScheme`) · christmasPrefs.js (preferencias nieve/música) · christmasMusic.js (audio único de la música navideña, arranca con el primer gesto) · heroScenes.js (fondos del hero navideño + rotación)
 ├── data/provincias.json  ← datos estáticos de provincias
 ├── data/versions.js      ← historial PÚBLICO de versiones (`VERSIONS`, `CURRENT_VERSION`, `formatVersionDate`) → `/versiones` + footer
 ├── mock/                 ← mockApi + handlers/searchProperties + data (switch por VITE_USE_MOCK)
@@ -91,7 +91,7 @@ src/
 - **`useAuthStore`** — `token`, `user`, `isAuthenticated`, `loading`. Fuente del Bearer para `api.js` y de `role` para `ProtectedRoute`. Acción `resendVerification`.
 - **`useToastStore`** — cola de toasts.
 
-> La búsqueda **no** usa store: `SearchPage` maneja sus filtros por `searchParams` → `useProperties`. (El viejo `useFilterStore` era código muerto → eliminado.)
+> Listado y mapa leen los filtros aplicados desde la URL. Inicio genera enlaces con el mismo formato. El punto de enfoque se conserva entre vistas y queda fuera de las consultas al servidor.
 
 ## Capa de datos (`hooks/`, react-query)
 Un hook por área de datos; **todas** las llamadas a la API pasan por acá (nunca desde componentes). Query keys: `["properties"]`, `["property", id]`, `["me_properties", ...]`, `["me_favorites"]`, `["leads", ...]`, `["sent_leads", ...]`, `["admin_properties"]` (+ `["admin_properties", "list", params]` de Moderación), `["admin_metrics", …]`, `["admin_users"]`, `["admin_leads"]`, `["plans", role]`, `["userPlan", id]`, `["auth_me"]`.
@@ -101,6 +101,9 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - **Auth/perfil:** `auth/me`, `me/properties`, `me/favorites`, `me/profile`, `me/password`, `me/avatar`, `auth/email/verification-notification` (+ login/register/logout/forgot/reset vía `useAuthStore`).
 - **Catálogos:** `locations`, `property-types`, `zones`, `property-features`, `agencies` (GET/POST/PUT).
 - **Properties:** `properties`, `properties/{id}`, `properties/search` (listado paginado), `properties/map` (mapa, sin paginar, `coordinates.{lat,lng,exact}`), `properties` (POST/PUT/PATCH/DELETE; multipart con `floor_plan` opcional y `remove_floor_plan` al editar → `floor_plan_url`), `/{id}/view`, `/{id}/favorite`, `/{id}/images` (+ `order`, DELETE), `/{id}/videos` (por partes, DELETE), `/{id}/toggle-status` (pausar/reactivar, `usePropertyStatus`), `/{id}/qr-scan` (público, `useRegisterQrScan`), `/{id}/qr-stats` (`useQrStats`).
+- **Búsqueda inteligente y áreas (v1.12, entrega externa):** `search/interpret` (POST, texto → filtros, `useTextSearch`; dictado `usePropertyDictation`), `search/areas` (POST), `search/areas/neighborhoods` y `search/areas/localities` (POST, pintar barrios/localidades), `search/areas/{token}` (GET), `search/territories/{file}` (GeoJSON). Hooks `useSearchArea`, `useNoaCatalog`. `area_token` viaja en `properties/search` y `properties/map`.
+- **Vista de búsqueda:** el listado usa el total y última página de la API. El mapa distingue el total de coincidencias de las que se pueden ubicar. Cambiar de vista mantiene los filtros y vuelve a la primera página del listado.
+- **Visibilidad y privacidad:** la ficha y la edición consultan el mismo detalle. La edición vuelve a pedirlo con la sesión vigente. La ficha presenta «Aviso no disponible» ante un 404 y solo muestra el punto exacto permitido o el centro público. La ficha, la búsqueda y el mapa revalidan al volver a abrirse.
 - **Leads:** `leads`, `leads/sent`, `leads` (POST → `contact.whatsapp_url` / `contact.seller_name`: el form redirige al WhatsApp del vendedor asignado), `leads/{id}` (PATCH), `leads/{id}/reply`.
 - **Vendedores** (vía `api/sellers.js`, spec `dashboard/sellers`): `me/sellers` (GET/POST), `me/sellers/{id}` (PATCH/DELETE). Hook `useSellers`.
 - **Admin:** `admin/properties` (con filtros y paginado, `useAdminPropertiesList`), `admin/properties/{id}/verify`, **métricas** (vía `api/analytics.js`, spec `admin/metrics`): `admin/metrics/traffic`, `admin/metrics/properties`, `admin/metrics/properties/summary`, `admin/metrics/filters`, `admin/metrics/publishers`, `admin/reports/summary`, `admin/reports/export` (CSV vía `api.download`) (`useAdminMetrics`), `users`, `users/{id}/status`, `users/{id}` (DELETE).
@@ -133,7 +136,7 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 ## Versionado (desde 1.5)
 - **Regla de oro** en `CLAUDE.md`: cada cambio sube la versión menor (1.5 → 1.6); la mayor (2.0) solo si lo pide el usuario. Front y back comparten número.
 - Se registra en 3 lugares: `src/data/versions.js` (notas **públicas**, sin detalles técnicos ni de seguridad), `CHANGELOG.md` (técnico, interno) y `package.json` (`X.Y.0`) + `config/app.php` `version` del back (env `APP_VERSION`).
-- Historial público hoy: 1.0 (17/11 lanzamiento) · 1.1 (20/11 destacados permanentes, súper destacadas, archivado, pago único) · 1.2 (23/11 plano + pop-up) · 1.3 (24/11 vistas en tarjetas, soporte@) · 1.4 (25/11 InfoCasa Guía) · 1.5 (28/11 importación CSV) · 1.6 (30/11 progreso de la importación en tiempo real + publicar borradores desde la lista y en lote). La página de versiones no se anuncia como novedad en ninguna nota pública.
+- Historial público hoy: 1.0 (17/11 lanzamiento) · 1.1 (20/11 destacados permanentes, súper destacadas, archivado, pago único) · 1.2 (23/11 plano + pop-up) · 1.3 (24/11 vistas en tarjetas, soporte@) · 1.4 (25/11 InfoCasa Guía) · 1.5 (28/11 importación CSV) · 1.6 (30/11 progreso de la importación en tiempo real + publicar borradores desde la lista y en lote) · 1.7 (02/12 métricas) · 1.8 (03/12 precios) · 1.9 (03/12 vendedores) · 1.10 (05/12 tema navideño) · 1.11 (05/12 modo nocturno). La página de versiones no se anuncia como novedad en ninguna nota pública.
 - Test `components/VersionesPage`: `package.json` = `CURRENT_VERSION`, orden descendente, formato de entradas.
 
 ## Pendientes de deploy (a hacer a mano)
@@ -143,6 +146,12 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - Promoción: `docs/versionado-y-mapas` → `QA` → PR `QA` → `production`.
 
 ## Deuda técnica / drift conocido
+
+### Ciclo 2026-12-05 (versión 1.11: modo nocturno)
+- ✅ **Modo nocturno** global: hook `useColorScheme` (guarda la elección en localStorage `infocasa_color_scheme`; sin elección sigue `prefers-color-scheme`) + interruptor en la tuerca del header (`SettingsMenu`); clase `dark` en `<html>` (script anti-parpadeo en `index.html`); capa CSS `html.dark` en `index.css` sobre las utilidades de color comunes. Independiente del tema navideño. Tests `helpers/colorScheme`, `components/LayoutChristmas`.
+
+### Ciclo 2026-12-05 (versión 1.10: tema navideño)
+- ✅ **Tema navideño** con un único flag: `src/lib/seasonalTheme.js` (`CHRISTMAS_THEME.enabled`; se apaga solo después de `until` = 2027-01-07). Activo → `HomeHero` usa `home/components/ChristmasHero` (imagen de campaña limpia y completa: fondo 16:9 desde `xl`, bloque arriba en pantallas chicas; buscador navideño `.xmas-search`) + `home/components/ChristmasGarland` (muérdago, moño, esferas) antes de "Propiedades destacadas"; `Layout` suma clase `theme-navidad`, `SiteHeader` con la imagen navideña (rojo, franja dorada, pino al centro detrás del logo blanco, nieve), footer gris oscuro → negro. `Snowfall` (nieve en canvas, se apaga desde la tuerca). `SantaHat` pone gorrito a las fotos de perfil (`UserMenu`, `PropertyCard`, `PropertyContactForm`, `AdminUsersTab`, `ProfileAvatarCard`). CSS `--xmas-*` al final de `index.css`. Spec `home/christmas_theme`. Tests `helpers/seasonalTheme`, `components/ChristmasTheme`, `components/SantaHat`.
 
 ### Ciclo 2026-12-03 (versión 1.9: vendedores y consultas por WhatsApp)
 - ✅ Pestaña **Vendedores** (`dashboard/components/SellersTab`, `?tab=vendedores`, cuentas con `user.agency`): "Añadir vendedor" (nombre + WhatsApp, área sin 0 y número sin 15), consultas asignadas, quién recibe la próxima, pausar/reactivar, editar, eliminar. Spec `dashboard/sellers`; back `agencies/seller_rotation`.
@@ -314,3 +323,5 @@ La fitness function (ESLint) arrancó verde vía **ratchet**: 16 archivos con de
 - **Coherencia contrato↔front:** `npm run api:surface` (script `scripts/api-surface.mjs`) + checklist en STEP 3.5 del workflow. Extrae la superficie de API real y la diffea contra el contrato del backend. No es gate de CI (el contrato vive en otro repo); es la ritualización del chequeo que faltaba (causa raíz de los filtros de search ausentes).
 - **Exactitud del PROJECT-MAP con dientes: `npm run map:check`** (`scripts/project-map-check.mjs`) — **gate duro** en CI y pre-commit. Deriva del código rutas/hooks/stores/componentes comunes y **falla si alguno no figura en este archivo**. Chequea PRESENCIA por nombre (no un touch → no se gamea bumpeando la fecha; no valida la descripción, eso sigue siendo criterio humano). Nace de que el mapa driftó (`BackButton`/`FooterLogo` quedaron fuera).
 - Comandos clave: `npm run lint` · `npm run knip` · `npm run map:check` · `npm run api:surface` · `npm run test` · `npm run dev`.
+- **Mapa por área** — `useNoaCatalog` carga los límites y el catálogo oficial por provincia. `useSearchArea` guarda y recupera el polígono activo. Mapa y listado conservan el identificador al cambiar de vista.
+- **Búsqueda por texto** - `useTextSearch` solicita la interpretación desde el listado. `TextPropertySearch` presenta los filtros para confirmación y conserva el área activa al aplicarlos.

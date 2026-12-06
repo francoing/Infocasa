@@ -39,7 +39,7 @@ export const usePropertyDetail = (id) => {
     enabled: !!id
   });
 
-  const property = propertyQuery.data || null;
+  const property = propertyQuery.isError ? null : propertyQuery.data || null;
   const publisher = property?.owner || (property?.userId ? { id: property.userId, name: "Propietario" } : null);
 
   // 2. Mutación para registrar visitas a la propiedad
@@ -65,7 +65,6 @@ export const usePropertyDetail = (id) => {
       return rankRelatedProperties((res.data || []).map((p) => mapProperty(p)), property);
     },
     enabled: !!property,
-    staleTime: 5 * 60 * 1000
   });
 
   // 4. Mutación para alternar favorito con actualizaciones optimistas
@@ -160,6 +159,7 @@ export const usePropertyDetail = (id) => {
 
   return {
     property,
+    unavailable: propertyQuery.error?.status === 404,
     publisher,
     loading,
     showGallery,

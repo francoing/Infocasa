@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
 import { useUserProvince } from "@/hooks/useUserProvince";
+import { readFileSync } from "node:fs";
 
 // useUserProvince usa `navigator.geolocation.getCurrentPosition` (happy-dom no lo
-// implementa) y `fetch` global (reverse geocode de Geoapify). Ambos se mockean
+// implementa) y `fetch` global (catálogo territorial local). Ambos se mockean
 // explícitamente acá: el setup no auto-mockea nada (ver src/test/setup.js).
 const TUCUMAN_COORDS = { latitude: -26.8083, longitude: -65.2176 };
+const provinces = JSON.parse(readFileSync("public/geo/noa/provinces.json", "utf8"));
 
 /** Reemplaza navigator.geolocation por un mock controlable. */
 const setGeolocation = (impl) => {
@@ -15,7 +17,6 @@ const setGeolocation = (impl) => {
   });
 };
 
-/** Respuesta JSON del reverse geocode. */
 const jsonResponse = (body, ok = true, status = 200) => ({
   ok,
   status,
@@ -47,7 +48,7 @@ describe("useUserProvince — geolocalización", () => {
   });
 
   it("éxito en provincia habilitada → allowed con coords", async () => {
-    fetch.mockResolvedValue(jsonResponse({ features: [{ properties: { state: "Tucumán" } }] }));
+    fetch.mockResolvedValue(jsonResponse(provinces));
     const { result } = renderHook(() => useUserProvince());
 
     act(() => result.current.checkProvince());
@@ -58,20 +59,19 @@ describe("useUserProvince — geolocalización", () => {
       lat: TUCUMAN_COORDS.latitude,
       lng: TUCUMAN_COORDS.longitude,
     });
-    // El reverse geocode va contra Geoapify con las coords del GPS.
-    const url = fetch.mock.calls[0][0];
-    expect(url).toContain("api.geoapify.com");
-    expect(url).toContain("lat=-26.8083");
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith("/geo/noa/provinces.json", { signal: expect.any(AbortSignal) });
   });
 
-  it("éxito en provincia NO habilitada → blocked (provincia visible, coords null)", async () => {
-    fetch.mockResolvedValue(jsonResponse({ features: [{ properties: { state: "Buenos Aires" } }] }));
+  it("punto fuera de las provincias cubiertas → blocked", async () => {
+    setGeolocation((success) => success({ coords: { latitude: -34.6, longitude: -58.4 } }));
+    fetch.mockResolvedValue(jsonResponse(provinces));
     const { result } = renderHook(() => useUserProvince());
 
     act(() => result.current.checkProvince());
 
     await waitFor(() => expect(result.current.status).toBe("blocked"));
-    expect(result.current.province).toBe("Buenos Aires");
+    expect(result.current.province).toBeNull();
     expect(result.current.coords).toBeNull();
   });
 
@@ -101,15 +101,15 @@ describe("useUserProvince — geolocalización", () => {
   });
 });
 
-describe("useUserProvince — reverse geocode (fetch)", () => {
-  it("respuesta del geocode con !ok → error", async () => {
+describe("useUserProvince — catálogo territorial", () => {
+  it("respuesta del catálogo con !ok → error", async () => {
     fetch.mockResolvedValue(jsonResponse({}, false, 500));
     const { result } = renderHook(() => useUserProvince());
 
     act(() => result.current.checkProvince());
 
     await waitFor(() => expect(result.current.status).toBe("error"));
-    expect(result.current.error).toBe("Error al verificar ubicación (500)");
+    expect(result.current.error).toBe("No pudimos cargar el mapa de cobertura.");
     expect(result.current.coords).toBeNull();
   });
 
@@ -120,16 +120,16 @@ describe("useUserProvince — reverse geocode (fetch)", () => {
     act(() => result.current.checkProvince());
 
     await waitFor(() => expect(result.current.status).toBe("error"));
-    expect(result.current.error).toBe("Error de red al verificar ubicación");
+    expect(result.current.error).toBe("No pudimos cargar el mapa de cobertura.");
   });
 
-  it("respuesta sin state → error", async () => {
-    fetch.mockResolvedValue(jsonResponse({ features: [{ properties: {} }] }));
+  it("respuesta sin geometrías → error", async () => {
+    fetch.mockResolvedValue(jsonResponse({ type: "FeatureCollection", features: [] }));
     const { result } = renderHook(() => useUserProvince());
 
     act(() => result.current.checkProvince());
 
     await waitFor(() => expect(result.current.status).toBe("error"));
-    expect(result.current.error).toBe("No se pudo determinar tu provincia");
+    expect(result.current.error).toBe("No pudimos cargar el mapa de cobertura.");
   });
 });

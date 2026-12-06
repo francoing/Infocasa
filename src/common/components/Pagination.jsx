@@ -12,7 +12,7 @@ const btnBase =
  *
  * No se renderiza si hay una sola página — los listados chicos quedan limpios.
  */
-export default function Pagination({ meta, onPageChange, className, itemLabel = "resultados" }) {
+export default function Pagination({ meta, onPageChange, className, itemLabel = "resultados", hideNextOnLastPage = false }) {
   if (!meta || meta.lastPage <= 1) return null;
 
   const { currentPage, lastPage, total, from, to } = meta;
@@ -83,7 +83,7 @@ export default function Pagination({ meta, onPageChange, className, itemLabel = 
           Página {currentPage} de {lastPage}
         </span>
 
-        <button
+        {(!isLast || !hideNextOnLastPage) && <button
           type="button"
           onClick={() => go(currentPage + 1)}
           disabled={isLast}
@@ -97,7 +97,7 @@ export default function Pagination({ meta, onPageChange, className, itemLabel = 
         >
           <span className="hidden sm:inline">Siguiente</span>
           <ChevronRight className="w-4 h-4" />
-        </button>
+        </button>}
       </div>
     </nav>
   );

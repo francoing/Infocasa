@@ -411,3 +411,359 @@ h1, h2, h3, h4, h5, h6 {
     font-size: 1.4rem;
   }
 }
+/* ============================================================
+   TEMA NAVIDEÑO (se activa/desactiva en src/lib/seasonalTheme.js)
+   Paleta: rojo Infocasa, dorado, gris oscuro / negro y blanco nieve.
+   ============================================================ */
+:root {
+  --xmas-red: #c8102e;
+  --xmas-gold: #f5c542;
+  --xmas-gold-deep: #c9962b;
+  --xmas-dark: #1f1f1f;     /* gris oscuro */
+  --xmas-black: #0a0a0a;    /* negro */
+  --xmas-snow: #f8fafc;
+}
+
+/* Hero navideño: imagen de campaña LIMPIA (sin velos ni degradés) y completa (16:9), en tres
+   versiones (día / tarde / noche) que rotan cada 5 min (ChristmasHero + lib/heroScenes).
+   < xl: imagen arriba (bloque 16:9) + contenido debajo sobre color liso.
+   >= xl: la imagen es el fondo del hero con su proporción real y el contenido va encima. */
+.xmas-hero {
+  position: relative;
+  background-color: var(--xmas-dark);
+}
+.xmas-hero-img {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+/* Fondos que rotan (día / tarde / noche): capas absolutas; el nuevo entra con fundido. */
+.xmas-scenes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.xmas-scene {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}
+.xmas-scene.is-entering { animation: xmas-scene-fade 1.8s ease both; }
+@keyframes xmas-scene-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-scene.is-entering { animation: none; }
+}
+.xmas-scene--dia { background-image: url('/img/navidad/fondo-dia-1600.webp'); }
+.xmas-scene--tarde { background-image: url('/img/navidad/fondo-tarde-1600.webp'); }
+.xmas-scene--noche { background-image: url('/img/navidad/fondo-noche-1600.webp'); }
+@media (min-width: 1600px), (min-width: 1000px) and (min-resolution: 1.5dppx) {
+  .xmas-scene--dia { background-image: url('/img/navidad/fondo-dia-2560.webp'); }
+  .xmas-scene--tarde { background-image: url('/img/navidad/fondo-tarde-2560.webp'); }
+  .xmas-scene--noche { background-image: url('/img/navidad/fondo-noche-2560.webp'); }
+}
+/* Botón flotante de la música: sin marco, solo el ícono (rojo con halo blanco: se ve sobre
+   fondos claros y oscuros). */
+.xmas-music-toggle {
+  color: var(--xmas-red);
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+.xmas-hero-content {
+  padding: 2.5rem 1.5rem 4.5rem;
+}
+@media (min-width: 1280px) {
+  .xmas-hero {
+    aspect-ratio: 16 / 9;
+    max-height: none;
+  }
+  .xmas-hero-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 3rem;
+  }
+}
+.xmas-text-shadow {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85), 0 4px 18px rgba(0, 0, 0, 0.6);
+}
+/* El texto dorado usa background-clip: text; un text-shadow lo taparía y lo oscurece.
+   La sombra va con drop-shadow para que "Infocasa" se lea dorado sobre la foto. */
+.xmas-text-shadow .xmas-gold-text {
+  text-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 10px rgba(0, 0, 0, 0.55));
+}
+
+/* Guirnalda que separa el hero de "Propiedades destacadas" */
+.xmas-garland {
+  --garland-h: clamp(48px, 7vw, 130px);
+  position: relative;
+  z-index: 10;
+  height: var(--garland-h);
+  margin-top: calc(var(--garland-h) * -0.5);
+  pointer-events: none;
+  background: url('/img/navidad/guirnalda.webp') center / auto 100% no-repeat;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+}
+
+.xmas-gold-text {
+  background: linear-gradient(180deg, #ffe58a 0%, var(--xmas-gold) 45%, var(--xmas-gold-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Buscador navideño: marco del usuario (blanco de día, negro de noche) detrás del formulario.
+   Va en un ::before con border-image (9 partes): las esquinas con el pino, la esfera y el
+   cascanueces no se deforman y el resto estira al alto del buscador. El borde dorado del marco
+   coincide con el borde del formulario; los adornos sobresalen por fuera. --xs = escala de los
+   adornos (más chicos en el celular). */
+.xmas-search {
+  --xs: 0.27;
+  position: relative;
+  isolation: isolate;
+}
+@media (min-width: 768px) {
+  .xmas-search { --xs: 0.36; }
+}
+.xmas-search::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: calc(-36px * var(--xs));
+  right: calc(-75px * var(--xs));
+  bottom: calc(-48px * var(--xs));
+  left: calc(-72px * var(--xs));
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(458px * var(--xs)) calc(336px * var(--xs)) calc(370px * var(--xs)) calc(360px * var(--xs));
+  border-image: url('/img/navidad/marco-buscador-claro.webp') 458 336 370 360 fill stretch;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.45));
+}
+html.dark .xmas-search::before {
+  border-image-source: url('/img/navidad/marco-buscador-oscuro.webp');
+  --xmas-panel: #2a232c;
+}
+/* Color liso del panel debajo del marco: tapa las uniones finas entre las 9 partes de la
+   imagen (se veían como una línea vertical en el celular). Cubre solo el rectángulo interior. */
+.xmas-search::before {
+  background-image: linear-gradient(var(--xmas-panel, #f7f8f8), var(--xmas-panel, #f7f8f8));
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-clip: border-box;
+  background-position: calc(72px * var(--xs) + 4px) calc(36px * var(--xs) + 4px);
+  background-size: calc(100% - 147px * var(--xs) - 8px) calc(100% - 84px * var(--xs) - 8px);
+}
+
+/* Papá Noel (con la llave), grande, en la esquina inferior DERECHA del hero, con los pies
+   JUSTO en el borde inferior (límite con "Propiedades destacadas"; la guirnalda le pasa por
+   delante de las botas, donde la imagen original está cortada). Desde xl el contenido del hero
+   le deja lugar a la derecha (padding-right = ancho de Papá Noel) para que no tape el buscador.
+   En pantallas chicas va abajo a la derecha, debajo del buscador (el hero suma ese alto). */
+.xmas-santa {
+  --santa-h: clamp(220px, 42vw, 360px);
+  position: absolute;
+  z-index: 0;
+  bottom: 0;
+  right: 0.75rem;
+  height: var(--santa-h);
+  width: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+}
+.xmas-hero-content { z-index: 1; }
+@media (max-width: 1279.98px) {
+  .xmas-hero-content { position: relative; }
+  .theme-navidad .xmas-hero-content { padding-bottom: calc(clamp(220px, 42vw, 360px) + 1.5rem); }
+}
+@media (min-width: 1280px) {
+  /* alto = 64% del hero (16:9 → 36vw), con tope; ancho = alto × 0,532 (proporción de la imagen) */
+  .xmas-santa { height: min(36vw, 520px); right: 1rem; }
+  .theme-navidad .xmas-hero-content { padding-right: calc(min(19.2vw, 277px) + 1.75rem); }
+}
+/* hijo directo = caja del buscador (HomeSearchBox; desde 1.12 es un div, antes el form) */
+.xmas-search > :not(img) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  /* deja libre el cascanueces y la esfera del lado derecho */
+  padding-right: calc(175px * var(--xs)) !important;
+}
+
+/* Header navideño (common/components/SiteHeader): imagen del usuario (rojo con franja dorada,
+   rama de pino al centro y nieve) a todo el ancho, fijo arriba. La imagen se muestra con su
+   proporción (alto del header) centrada: el pino queda detrás del logo. La imagen se extendió con
+   los extremos en espejo (sin cortes) para cubrir hasta ~2560 px de ancho. La nieve de abajo cuelga
+   ~11-14 px sobre el contenido sin captar clics. */
+.xmas-header-bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 75px;
+  pointer-events: none;
+  background-image:
+    url("/img/navidad/header-navidad-94.webp"),
+    linear-gradient(180deg, #e3b04b 0, #e3b04b 4%, #a50d16 4%, #a50d16 82%, transparent 82%);
+  background-image:
+    image-set(url("/img/navidad/header-navidad-94.webp") 1x, url("/img/navidad/header-navidad-188.webp") 2x),
+    linear-gradient(180deg, #e3b04b 0, #e3b04b 4%, #a50d16 4%, #a50d16 82%, transparent 82%);
+  background-size: auto 100%, 100% 100%;
+  background-position: center top, center top;
+  background-repeat: no-repeat;
+}
+@media (min-width: 1024px) {
+  .xmas-header-bg { height: 94px; }
+}
+.xmas-text-on-band { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.xmas-logo-shadow {
+  /* logo común, completamente blanco, con sombra para leerse sobre el pino */
+  filter: brightness(0) invert(1) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65)) !important;
+}
+.xmas-header .xmas-on-red { color: #ffffff; }
+.xmas-header a.xmas-on-red:hover,
+.xmas-header button.xmas-on-red:hover { background-color: rgba(255, 255, 255, 0.15); }
+
+/* Componentes compartidos con el tema activo */
+.theme-navidad .xmas-footer {
+  background: linear-gradient(180deg, var(--xmas-dark) 0%, var(--xmas-black) 100%);
+}
+
+
+/* Gorrito navideño sobre las fotos de perfil (common/components/SantaHat) */
+.santa-hat-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.santa-hat {
+  position: absolute;
+  width: 78%;
+  left: -14%;
+  top: -40%;
+  transform: rotate(-18deg);
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+}
+
+/* Nieve en todas las páginas (common/components/Snowfall, canvas; se apaga desde la tuerca del header, SettingsMenu) */
+.xmas-snowfall {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 40; /* debajo del header (z-50) y de los modales */
+}
+.xmas-snow-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snowfall { display: none; }
+}
+
+/* ============================================================
+   MODO NOCTURNO (clase `dark` en <html>; ver src/lib/colorScheme.js)
+   Capa global sobre las utilidades de color más usadas, así todo el sitio
+   pasa a oscuro sin tocar cada componente. Las fotos y mapas no se tocan.
+   ============================================================ */
+html.dark {
+  /* negro y grises neutros (sin tinte azul) */
+  --ic-bg: #0a0a0a;
+  --ic-surface: #171717;
+  --ic-surface-2: #212121;
+  --ic-surface-3: #2c2c2c;
+  --ic-border: #333333;
+  --ic-border-soft: #262626;
+  --ic-text: #ededed;
+  --ic-text-2: #d4d4d4;
+  --ic-text-3: #a8a8a8;
+  --ic-text-4: #808080;
+}
+html.dark body { background-color: var(--ic-bg); color: var(--ic-text); }
+
+html.dark .bg-white,
+html.dark .glass-card { background-color: var(--ic-surface); }
+html.dark .bg-white\/95,
+html.dark .bg-white\/90 { background-color: rgba(23, 23, 23, 0.94); }
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/50,
+html.dark .bg-gray-50 { background-color: var(--ic-bg); }
+html.dark .bg-slate-100 { background-color: var(--ic-surface-2); }
+html.dark .bg-slate-200,
+html.dark .bg-slate-300 { background-color: var(--ic-surface-3); }
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/50,
+html.dark .bg-blue-50\/30,
+html.dark .bg-blue-100 { background-color: rgba(255, 0, 25, 0.14); }
+html.dark .to-white { --tw-gradient-to: var(--ic-surface) var(--tw-gradient-to-position); }
+
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-gray-900,
+html.dark .text-gray-800 { color: var(--ic-text); }
+html.dark .text-slate-700,
+html.dark .text-gray-700 { color: var(--ic-text-2); }
+html.dark .text-slate-600,
+html.dark .text-gray-600 { color: var(--ic-text-3); }
+html.dark .text-slate-500,
+html.dark .text-gray-500 { color: var(--ic-text-3); }
+html.dark .text-slate-400,
+html.dark .text-gray-400 { color: var(--ic-text-4); }
+html.dark .text-blue-700,
+html.dark .text-blue-800 { color: #ff6b78; }
+
+html.dark .border-slate-100,
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--ic-border-soft); }
+html.dark .border-slate-200,
+html.dark .border-slate-200\/50,
+html.dark .border-slate-300,
+html.dark .border-gray-200 { border-color: var(--ic-border); }
+html.dark .border-blue-100,
+html.dark .border-blue-200 { border-color: rgba(255, 0, 25, 0.35); }
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover { background-color: var(--ic-surface-2); }
+html.dark .hover\:text-slate-900:hover,
+html.dark .hover\:text-slate-800:hover { color: #ffffff; }
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+html.dark select,
+html.dark textarea {
+  background-color: var(--ic-bg);
+  color: var(--ic-text);
+  border-color: var(--ic-border);
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder { color: var(--ic-text-4); }
+
+
+/* Noticias del home (estilos propios arriba, con colores fijos) en modo nocturno */
+html.dark .noticias-section { background: var(--ic-bg); }
+html.dark .noticias-section .section-header h2,
+html.dark .noticia-header h3,
+html.dark .noticia-modal-body h2 { color: var(--ic-text); }
+html.dark .noticias-subtitle,
+html.dark .noticia-descripcion,
+html.dark .noticia-fuente,
+html.dark .noticia-modal-close,
+html.dark .noticia-modal-body .modal-meta,
+html.dark .noticia-modal-body .modal-texto p { color: var(--ic-text-3); }
+html.dark .noticia-card,
+html.dark .noticia-modal-content { background: var(--ic-surface); border-color: var(--ic-border); }
+html.dark .noticia-footer,
+html.dark .noticia-modal-body .modal-meta { border-color: var(--ic-border); }
+
+/* Fondo de Login / Registro / contraseñas en modo nocturno */
+html.dark .hero-gradient {
+  background: radial-gradient(circle at 0% 0%, rgba(255, 0, 25, 0.1) 0%, var(--ic-bg) 50%);
+}

@@ -14,6 +14,17 @@
   </script>
   <!-- End Google Tag Manager -->
 
+  <!-- Modo nocturno: aplica la clase antes de pintar para evitar parpadeo (ver src/lib/colorScheme.js) -->
+  <script>
+    (function () {
+      try {
+        var s = localStorage.getItem('infocasa_color_scheme');
+        var dark = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) { document.documentElement.classList.add('dark'); document.documentElement.style.colorScheme = 'dark'; }
+      } catch (e) {}
+    })();
+  </script>
+
   <link rel="icon" type="image/png" href="/img/Icono.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>InfoCasa - Más opciones, mejores decisiones</title>

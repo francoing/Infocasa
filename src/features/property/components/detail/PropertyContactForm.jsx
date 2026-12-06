@@ -3,6 +3,7 @@ import { CheckCircle2, MessageCircle, Phone } from "lucide-react";
 import { useParams } from "react-router-dom";
 import loadingIcon from "@/assets/img/Icono.png";
 import { useContactTracking } from "@/hooks/useSiteTracking";
+import SantaHat from "../../../../common/components/SantaHat";
 
 /** Card de contacto con el anunciante: datos del publisher + formulario de lead. */
 export default function PropertyContactForm({
@@ -28,9 +29,11 @@ export default function PropertyContactForm({
 
       {publisher && (
         <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
-          <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-black text-base uppercase overflow-hidden border border-blue-200">
-            {publisher.avatar ? <img src={publisher.avatar} className="w-full h-full object-cover" /> : publisher.name.charAt(0)}
-          </div>
+          <SantaHat>
+            <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-black text-base uppercase overflow-hidden border border-blue-200">
+              {publisher.avatar ? <img src={publisher.avatar} className="w-full h-full object-cover" /> : publisher.name.charAt(0)}
+            </div>
+          </SantaHat>
           <div>
             <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Inmobiliaria / Agente</p>
             <h4 className="font-bold text-slate-900 text-base leading-tight">{publisher.name}</h4>

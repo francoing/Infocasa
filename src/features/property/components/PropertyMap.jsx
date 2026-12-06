@@ -42,7 +42,7 @@ export default function PropertyMap({ latitude, longitude, showExactAddress, tit
   // Hook primero, siempre — nunca después de un return condicional (rules-of-hooks).
   const [hovering, setHovering] = useState(false);
 
-  if (!latitude || !longitude) return null;
+  if (latitude == null || longitude == null) return null;
 
   const position = [latitude, longitude];
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;

@@ -1,4 +1,5 @@
-import React, { useMemo } from "react";
+import React, { useId, useMemo } from "react";
+import { propertyLocationLabel } from "../../propertyForm.helpers";
 import { MapPin } from "lucide-react";
 import MapLocationSelector from "../MapLocationSelector";
 
@@ -19,6 +20,10 @@ export default function LocationSection({
   selectedProvince, onProvinceChange, selectedDepartment, onDepartmentChange,
   provinces, departments, filteredLocations, onMapLocationChange,
 }) {
+  const locationInputId = `property-location-${useId().replaceAll(":", "")}`;
+  const suggestions = useMemo(() => selectedDepartment
+    ? [...new Set(filteredLocations.map(propertyLocationLabel).filter(Boolean))]
+    : [], [filteredLocations, selectedDepartment]);
   const hasCoords =
     formData.latitude !== null && formData.latitude !== undefined &&
     formData.longitude !== null && formData.longitude !== undefined;
@@ -82,9 +87,12 @@ export default function LocationSection({
 
         {/* 4. UBICACIÓN INTERNA (ESCRITA POR EL USUARIO) */}
         <div>
-          <label className={LABEL}>4. Barrio / Ciudad</label>
+          <label htmlFor={locationInputId} className={LABEL}>4. Barrio / Ciudad</label>
           <input
             type="text"
+            id={locationInputId}
+            list={`${locationInputId}-options`}
+            aria-describedby={`${locationInputId}-hint`}
             name="neighborhood"
             value={formData.neighborhood || ""}
             onChange={handleChange}
@@ -92,6 +100,12 @@ export default function LocationSection({
             className={INPUT}
             disabled={!selectedDepartment}
           />
+          <datalist id={`${locationInputId}-options`}>
+            {suggestions.map((name) => <option key={name} value={name} />)}
+          </datalist>
+          <p id={`${locationInputId}-hint`} className="mt-1 text-xs text-slate-500">
+            Escribí un nombre del catálogo o elegí una sugerencia. Si lo dejás vacío, se usa la ubicación del pin.
+          </p>
         </div>
       </div>
 

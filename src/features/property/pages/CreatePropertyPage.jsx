@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Layout from "../../../common/components/Layout";
 import PropertyForm from "../components/PropertyForm";
+import { propertySaveMessage, submitNewProperty } from "../propertyCreate.helpers";
 import { createProperty, uploadPropertyImages, uploadPropertyVideos } from "../../../hooks/useProperties";
 import ArchivePolicyNote from "../../../common/components/ArchivePolicyNote";
 import { useAuth } from "../../../hooks/useAuth";
@@ -14,7 +14,6 @@ export default function CreatePropertyPage() {
   const navigate = useNavigate();
   const toast = useToast();
 
-  // Extract the user's active subscription plan for the publication type selector
   const userPlan = user?.subscription?.plan || null;
 
   const handleSubmit = async (formData, imageFiles, _imageOps, videoOps = {}) => {
@@ -22,42 +21,27 @@ export default function CreatePropertyPage() {
       setLoading(true);
 
       // formData ya es un FormData (construido en PropertyForm.handleSubmit)
-      // Agregar userId y publishedAt
       formData.append("userId", user.id);
       formData.append("publishedAt", new Date().toISOString());
 
-      const res = await createProperty(formData);
-
-      const newProperty = res.data;
-
-      // Subir imágenes nuevas al endpoint dedicado (el POST de la propiedad no las procesa).
-      if (imageFiles && imageFiles.length > 0) {
-        try {
-          await uploadPropertyImages(newProperty.id, imageFiles);
-        } catch (imgErr) {
-          console.error("Error subiendo imágenes:", imgErr);
-          toast.error("La propiedad se creó, pero hubo un problema al subir algunas fotos.");
-        }
-      }
-
-      // Videos: se suben en partes y el servidor los comprime a 720p en segundo plano.
-      const videoFiles = videoOps.videoFiles || [];
-      if (videoFiles.length > 0) {
-        const failed = await uploadPropertyVideos(newProperty.id, videoFiles, (n, total, fraction) =>
+      // Un error al subir fotos o videos no debe inducir a reenviar un aviso ya creado.
+      const result = await submitNewProperty({
+        formData,
+        imageFiles,
+        videoFiles: videoOps.videoFiles || [],
+        create: createProperty,
+        upload: uploadPropertyImages,
+        uploadVideos: uploadPropertyVideos,
+        onVideoProgress: (n, total, fraction) =>
           setUploadStatus(`Subiendo video ${n} de ${total}… ${Math.round(fraction * 100)}%`),
-        );
-        setUploadStatus("");
-        if (failed > 0) {
-          toast.error("La propiedad se creó, pero no se pudieron subir algunos videos. Podés volver a intentarlo editándola.");
-        }
-      }
-
-      // El destacado y las InfoMonedas elegidos viajan en el mismo POST de la propiedad.
+      });
+      setUploadStatus("");
 
       // El alta pudo usar destacados o InfoMonedas: refrescamos los saldos del usuario.
       await refreshUser?.();
 
-      toast.success("Propiedad publicada correctamente.");
+      const notify = result.status === "published" && !result.issues.length ? toast.success : toast.info;
+      notify(propertySaveMessage(result));
       navigate("/dashboard");
     } catch (err) {
       console.error("Error al crear la propiedad:", err);

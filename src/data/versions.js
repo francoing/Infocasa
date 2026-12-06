@@ -8,6 +8,51 @@
 
 export const VERSIONS = [
   {
+    version: "2.0",
+    date: "2026-12-06",
+    title: "Llegó Infocasa 2.0",
+    highlights: [
+      "Infocasa se renueva: menú nuevo con el logo al centro que te lleva al inicio, una flecha para volver a la página anterior y una tuerca con tus opciones.",
+      "Modo nocturno para todo el sitio, para navegar de noche con colores oscuros y más cómodos.",
+      "Buscá dibujando tu zona en el mapa o pintando barrios y localidades del NOA, y pasá del mapa al listado sin perder lo elegido.",
+      "Para estas fiestas, Infocasa se viste de Navidad: fondos que cambian con el momento del día, Papá Noel con la llave de tu nuevo hogar, nieve y música navideña que podés apagar cuando quieras.",
+    ],
+  },
+  {
+    version: "1.12",
+    date: "2026-12-06",
+    title: "Buscá dibujando tu zona en el mapa",
+    highlights: [
+      "En el mapa podés dibujar la zona que te interesa, punto por punto o a mano alzada, y ver solo las propiedades de esa área.",
+      "Podés pintar barrios o localidades del NOA para buscar en varios a la vez, y pasar del mapa al listado sin perder la zona elegida.",
+      "Nuevas capas para recorrer las seis provincias del NOA: Catamarca, Jujuy, La Rioja, Salta, Santiago del Estero y Tucumán.",
+      "Si un barrio existe en más de una ciudad (por ejemplo, Barrio Norte), te preguntamos cuál querés en lugar de adivinar.",
+      "En los filtros con listas largas podés escribir para encontrar la opción más rápido.",
+      "Al publicar, el formulario te avisa si el barrio escrito no existe o es ambiguo, y te informa cuando un alquiler temporario queda pendiente de aprobación.",
+    ],
+  },
+  {
+    version: "1.11",
+    date: "2026-12-05",
+    title: "Llegó el modo nocturno",
+    highlights: [
+      "Nuevo modo nocturno para todo Infocasa: tocá la luna en el menú para pasar a colores oscuros, más cómodos de noche.",
+      "Recordamos tu elección para la próxima visita y, si nunca elegiste, usamos la preferencia de tu celular o computadora.",
+      "Menú renovado: el logo al centro te lleva al inicio, una flecha para volver a la página anterior y una tuerca con tus opciones (modo nocturno y nieve). Para las fiestas, el menú se viste de rojo con una rama de pino y la nieve es más realista.",
+      "Navidad con música: la página de inicio cambia de fondo cada 5 minutos (día, tarde y noche) y suena una música navideña suave. Podés silenciarla con la nota musical de abajo a la izquierda y cambiar el fondo desde la tuerca.",
+    ],
+  },
+  {
+    version: "1.10",
+    date: "2026-12-05",
+    title: "Infocasa se viste de Navidad",
+    highlights: [
+      "Llegó \"La llave de la Navidad\": la página de inicio estrena de fondo la imagen de nuestra campaña de Navidad 2026, con un buscador navideño y una guirnalda de pino con lucecitas, muérdago, moño dorado y esferas.",
+      "El sitio se viste de fiesta: menú rojo con una rama de pino, franja dorada y nieve, y una nieve muy suave que cae en todas las páginas.",
+      "Todas las fotos de perfil llevan su gorrito de Navidad: en tu menú, en las tarjetas de las propiedades y en la ficha de cada aviso.",
+    ],
+  },
+  {
     version: "1.9",
     date: "2026-12-03",
     title: "Tus vendedores reciben las consultas por WhatsApp",

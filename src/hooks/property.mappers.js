@@ -64,10 +64,21 @@ const mapMedia = (item) => ({
   })),
 });
 
+const usablePoint = (point) =>
+  point?.latitude != null && point.longitude != null &&
+  Math.abs(Number(point.latitude)) <= 90 && Math.abs(Number(point.longitude)) <= 180;
+
+const publicPoint = (item) => {
+  const exact = !!item.show_exact_address && usablePoint(item.coordinates);
+  const point = exact ? item.coordinates : item.location;
+  return usablePoint(point) ? { latitude: point.latitude, longitude: point.longitude, exact } : null;
+};
+
 const mapAttributes = (item) => ({
+  publicPoint: publicPoint(item),
   showExactAddress: item.show_exact_address,
-  latitude: item.coordinates?.latitude || item.location?.latitude || null,
-  longitude: item.coordinates?.longitude || item.location?.longitude || null,
+  latitude: item.coordinates?.latitude ?? null,
+  longitude: item.coordinates?.longitude ?? null,
   address: item.address || "",
   expenses: item.expenses || { amount: null, currency: "ARS" },
   parkingSpaces: item.parking_spaces || 0,

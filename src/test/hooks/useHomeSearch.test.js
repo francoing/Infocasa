@@ -57,7 +57,7 @@ describe("useHomeSearch — gate de ubicación", () => {
     act(() => result.current.handleSearch({ preventDefault: () => {} }));
 
     expect(result.current.gate.open).toBe(false);
-    expect(navigateMock).toHaveBeenCalledWith("/search?operation=sale&location=");
+    expect(navigateMock).toHaveBeenCalledWith("/search?operation=sale");
   });
 
   it("sessionStorage 'true' al montar → arranca verificado, sin gate", () => {
@@ -79,7 +79,7 @@ describe("useHomeSearch — gate de ubicación", () => {
 
     expect(result.current.gate.open).toBe(false);
     expect(sessionStorage.getItem("infocasa_location_verified")).toBe("true");
-    expect(navigateMock).toHaveBeenCalledWith("/search?operation=sale&location=");
+    expect(navigateMock).toHaveBeenCalledWith("/search?operation=sale");
   });
 
   it("resolución 'allowed' tras 'Buscar en Mapa' → navega a /explore (acción pendiente 'map')", async () => {
@@ -101,7 +101,9 @@ describe("useHomeSearch — gate de ubicación", () => {
     act(() => result.current.handleSearch({ preventDefault: () => {} }));
 
     expect(result.current.gate.open).toBe(false);
-    expect(navigateMock).toHaveBeenCalledWith("/search?operation=sale&location=Yerba+Buena");
+    const url = new URL(navigateMock.mock.lastCall[0], "http://localhost");
+    expect(url.pathname).toBe("/search");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ operation: "sale", location: "Yerba Buena" });
     expect(sessionStorage.getItem("infocasa_location_verified")).toBeNull();
   });
 
@@ -112,8 +114,24 @@ describe("useHomeSearch — gate de ubicación", () => {
     act(() => result.current.handleMapExplore());
 
     expect(result.current.gate.open).toBe(false);
-    expect(navigateMock).toHaveBeenCalledWith("/explore?operation=sale&location=Tafi+Viejo");
+    const url = new URL(navigateMock.mock.lastCall[0], "http://localhost");
+    expect(url.pathname).toBe("/explore");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ operation: "sale", location: "Tafi Viejo" });
     expect(sessionStorage.getItem("infocasa_location_verified")).toBeNull();
+  });
+
+  it("envía el mismo precio máximo y la provincia seleccionada a ambas vistas", () => {
+    const { result } = renderHook(() => useHomeSearch());
+    act(() => {
+      result.current.setMaxPrice("90000");
+      result.current.selectSuggestion({ city: "San Miguel", state: "Tucumán", lat: -26.8, lon: -65.2 });
+    });
+    act(() => result.current.handleSearch({ preventDefault: () => {} }));
+    act(() => result.current.handleMapExplore());
+    const [list, map] = navigateMock.mock.calls.map(([url]) => new URL(url, "http://localhost").searchParams);
+    expect([...list]).toEqual([...map]);
+    expect(map.get("maxPrice")).toBe("90000");
+    expect(map.get("province")).toBe("Tucumán");
   });
 
   it.each(["blocked", "denied", "error"])(
