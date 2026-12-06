@@ -49,6 +49,17 @@ export default function ChristmasHero({ s }) {
           <HeroScenes index={index} prev={prev} />
         </div>
         <span className="sr-only hidden xl:inline">{ALT}</span>
+        {/* Papá Noel grande, con los pies justo en el borde entre el fondo y "Propiedades destacadas" */}
+        <img
+          src="/img/navidad/papa-noel.webp"
+          alt=""
+          aria-hidden="true"
+          className="xmas-santa"
+          data-testid="christmas-santa"
+          width="585"
+          height="1100"
+          decoding="async"
+        />
         <div className="xmas-hero-content">
           <div className="max-w-7xl mx-auto w-full grid grid-cols-1 xl:grid-cols-12 gap-10 items-center text-left">
             <div className="xl:col-span-7 space-y-5 xl:pt-[12%]">
@@ -63,23 +74,12 @@ export default function ChristmasHero({ s }) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="text-lg md:text-xl text-white max-w-xl xmas-text-shadow"
+                className="text-lg md:text-xl text-white max-w-xl xl:max-w-md 2xl:max-w-lg xmas-text-shadow"
               >
                 Registrate gratis y publicá tu propiedad en venta o alquiler · Generá el QR y descargá el cartel de punto Infocasa
               </motion.p>
             </div>
-            <div className="xl:col-span-5 w-full xmas-search xmas-search--santa" data-testid="christmas-search">
-              <img
-                src="/img/navidad/papa-noel.webp"
-                alt=""
-                aria-hidden="true"
-                className="xmas-santa"
-                data-testid="christmas-santa"
-                width="319"
-                height="600"
-                loading="lazy"
-                decoding="async"
-              />
+            <div className="xl:col-span-5 w-full xmas-search" data-testid="christmas-search">
               <HomeSearchBox s={s} />
             </div>
           </div>

@@ -560,26 +560,33 @@ html.dark .xmas-search::before {
   background-size: calc(100% - 147px * var(--xs) - 8px) calc(100% - 84px * var(--xs) - 8px);
 }
 
-/* Papá Noel (con la llave) parado al lado del buscador. Desde xl, a la izquierda del marco,
-   apoyado abajo; en pantallas chicas, parado sobre el borde de arriba del marco (a la izquierda). */
-.xmas-search--santa { margin-top: 112px; }
+/* Papá Noel (con la llave), grande, parado con los pies JUSTO en el borde inferior del hero
+   (límite con "Propiedades destacadas"; la guirnalda le pasa por delante de las botas).
+   Desde xl: a la izquierda del buscador (el borde derecho de Papá Noel sigue el inicio de la
+   columna del buscador en la grilla de 12 columnas de max-w-7xl). En pantallas chicas: abajo a la
+   izquierda, debajo del buscador (el hero suma ese alto abajo). */
 .xmas-santa {
+  --santa-h: clamp(220px, 42vw, 360px);
   position: absolute;
-  z-index: 2;
-  pointer-events: none;
-  height: 120px;
+  z-index: 0;
+  bottom: 0;
+  left: 0.75rem;
+  height: var(--santa-h);
   width: auto;
-  left: 6px;
-  bottom: calc(100% + 36px * var(--xs) - 6px);
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+}
+.xmas-hero-content { z-index: 1; }
+@media (max-width: 1279.98px) {
+  .xmas-hero-content { position: relative; }
+  .theme-navidad .xmas-hero-content { padding-bottom: calc(clamp(220px, 42vw, 360px) + 1.5rem); }
 }
 @media (min-width: 1280px) {
-  .xmas-search--santa { margin-top: 0; }
   .xmas-santa {
-    height: 290px;
+    --cw: min(1280px, 100% - 6rem);
+    height: min(64%, 520px);
     left: auto;
-    right: calc(100% + 72px * var(--xs) - 10px);
-    bottom: -18px;
+    right: calc(100% - ((100% - var(--cw)) / 2 + (var(--cw) - 440px) * 7 / 12 + 280px) + 14px);
   }
 }
 /* hijo directo = caja del buscador (HomeSearchBox; desde 1.12 es un div, antes el form) */
