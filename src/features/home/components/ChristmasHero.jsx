@@ -68,7 +68,18 @@ export default function ChristmasHero({ s }) {
                 Registrate gratis y publicá tu propiedad en venta o alquiler · Generá el QR y descargá el cartel de punto Infocasa
               </motion.p>
             </div>
-            <div className="xl:col-span-5 w-full xmas-search" data-testid="christmas-search">
+            <div className="xl:col-span-5 w-full xmas-search xmas-search--santa" data-testid="christmas-search">
+              <img
+                src="/img/navidad/papa-noel.webp"
+                alt=""
+                aria-hidden="true"
+                className="xmas-santa"
+                data-testid="christmas-santa"
+                width="319"
+                height="600"
+                loading="lazy"
+                decoding="async"
+              />
               <HomeSearchBox s={s} />
             </div>
           </div>

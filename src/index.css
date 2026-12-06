@@ -547,8 +547,43 @@ h1, h2, h3, h4, h5, h6 {
 }
 html.dark .xmas-search::before {
   border-image-source: url('/img/navidad/marco-buscador-oscuro.webp');
+  --xmas-panel: #2a232c;
 }
-.xmas-search > form {
+/* Color liso del panel debajo del marco: tapa las uniones finas entre las 9 partes de la
+   imagen (se veían como una línea vertical en el celular). Cubre solo el rectángulo interior. */
+.xmas-search::before {
+  background-image: linear-gradient(var(--xmas-panel, #f7f8f8), var(--xmas-panel, #f7f8f8));
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-clip: border-box;
+  background-position: calc(72px * var(--xs) + 4px) calc(36px * var(--xs) + 4px);
+  background-size: calc(100% - 147px * var(--xs) - 8px) calc(100% - 84px * var(--xs) - 8px);
+}
+
+/* Papá Noel (con la llave) parado al lado del buscador. Desde xl, a la izquierda del marco,
+   apoyado abajo; en pantallas chicas, parado sobre el borde de arriba del marco (a la izquierda). */
+.xmas-search--santa { margin-top: 112px; }
+.xmas-santa {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  height: 120px;
+  width: auto;
+  left: 6px;
+  bottom: calc(100% + 36px * var(--xs) - 6px);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+@media (min-width: 1280px) {
+  .xmas-search--santa { margin-top: 0; }
+  .xmas-santa {
+    height: 290px;
+    left: auto;
+    right: calc(100% + 72px * var(--xs) - 10px);
+    bottom: -18px;
+  }
+}
+/* hijo directo = caja del buscador (HomeSearchBox; desde 1.12 es un div, antes el form) */
+.xmas-search > :not(img) {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;

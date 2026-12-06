@@ -18,6 +18,9 @@ describe("Tema navideño", () => {
     expect(search).toHaveClass("xmas-search");
     expect(search).toContainElement(screen.getByRole("form", { name: "buscador" }));
     expect(screen.getByTestId("christmas-garland")).toBeInTheDocument();
+    const santa = screen.getByTestId("christmas-santa");
+    expect(santa).toHaveAttribute("aria-hidden", "true");
+    expect(search).toContainElement(santa);
   });
 
   it("ChristmasHero: el fondo rota cada 5 minutos con fundido (día → tarde → noche)", async () => {

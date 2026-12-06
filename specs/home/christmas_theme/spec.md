@@ -31,3 +31,4 @@
 - [x] Nieve en canvas con profundidad y botón para desactivarla (se recuerda).
 - [x] Fondos día/tarde/noche cada 5 min + "Cambiar fondo"; música en loop con botón flotante para silenciar (tests `helpers/heroScenes`, `helpers/christmasMusic`).
 - [x] Marco del buscador claro/oscuro según el modo y guirnalda del usuario; bien en celular.
+- [x] Papá Noel con la llave al lado del buscador (izquierda en PC, arriba del marco en el celular).
