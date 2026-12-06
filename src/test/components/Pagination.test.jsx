@@ -77,4 +77,11 @@ describe("Pagination — extremos deshabilitados", () => {
     expect(screen.getByRole("button", { name: "Página siguiente" }).disabled).toBe(true);
     expect(screen.getByRole("button", { name: "Página anterior" }).disabled).toBe(false);
   });
+
+  it("el listado oculta Siguiente en la última página aunque esté llena", () => {
+    render(<Pagination meta={meta({ currentPage: 2, lastPage: 2, total: 12, perPage: 6 })}
+      onPageChange={vi.fn()} hideNextOnLastPage />);
+    expect(screen.queryByRole("button", { name: "Página siguiente" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Página anterior" })).toBeEnabled();
+  });
 });

@@ -47,6 +47,7 @@ const handleResponse = async (res) => {
     }
     const error = new Error(errorData?.message || `API error: ${res.status}`);
     error.status = res.status;
+    error.code = errorData?.code;
     error.errors = errorData?.errors;
     throw error;
   }
@@ -57,6 +58,14 @@ const handleResponse = async (res) => {
 
   return res.json();
 };
+
+export async function getPublicJson(endpoint, { params, signal } = {}) {
+  const response = await fetch(`${API_URL}${appendParams(endpoint, params)}`, {
+    headers: { Accept: "application/json" },
+    signal,
+  });
+  return handleResponse(response);
+}
 
 const realApi = {
   get: async (endpoint, { params } = {}) => {

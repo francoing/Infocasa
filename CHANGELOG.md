@@ -5,6 +5,15 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 1.12 — 2026-12-06 · Búsqueda inteligente, áreas en el mapa y capas del NOA (entrega externa)
+- Incorpora la entrega técnica externa (repo `infocasa-entrega`, corte 05/12, base `799e84c` del 10/11) fusionada sobre `production`. Sin dependencias nuevas.
+- Explorar: `ExploreMap` + `AreaDrawingLayer`/`AreaControls`/`useMapAreaEditor` (polígono por puntos y a mano alzada), `LocalityPaintControls`/`useLocalityPaint` (pintar localidades/barrios), `TerritoryLayers`/`TerritoryControls`/`TerritorySearch`/`useTerritorySelection` + `noaTerritory.helpers` (6 provincias del NOA, GeoJSON en `public/geo/noa/` con `manifest.json`: fuentes, versión y huellas; conservar créditos). `useSearchArea` (back `search/areas*`), `useNoaCatalog`. El área (`areaToken`) viaja entre mapa y listado.
+- Búsqueda: `MarketplaceFilters`, `MarketplaceLocationSearch` (+ `marketplaceLocation.helpers`, elige localidad ante barrios homónimos), `SearchFilterFields`/`searchFilterGroups` (filtros con búsqueda por texto), `SearchAreaBanner`, paginación real con `meta` (`lib/pagination.readPaginated`). Se elimina `LocationAutocomplete` (reemplazado).
+- Búsqueda por texto y dictado: `TextPropertySearch` + `useTextSearch` (back `POST search/interpret`) + `usePropertyDictation` (Web Speech del navegador) + `textSearch.helpers`. **Oculta** salvo `VITE_TEXT_SEARCH_ENABLED=true` (y el back con `INFOCASA_TEXT_SEARCH_ENABLED=true`).
+- Formulario de propiedad: `resolvePropertyLocation` guarda ubicación canónica y coordenadas por separado; barrio ambiguo o inexistente → error en vez de reemplazo silencioso. Alta vía `propertyCreate.helpers.submitNewProperty` (temporario → común sin InfoMonedas y aviso "pendiente de aprobación"; fallas de fotos/videos no inducen a reenviar). Se mantiene el modelo de destacados/InfoMonedas de production (billetera, mismo POST); no se adopta el bloqueo por plan gratuito de la entrega.
+- Ficha: 404 → «Aviso no disponible»; mapa con punto exacto solo si está permitido. Queries de búsqueda/mapa sin `staleTime` (revalidan al volver).
+- Tests nuevos: `TextPropertySearch`, `PropertyFormWorkflow`, `LayoutHomeLink`, `marketplaceLocation`, `noaTerritory`, `searchLocationOptions` (+ ajustes).
+
 ## 1.11 — 2026-12-05 · Modo nocturno
 - Modo nocturno para todo el sitio, independiente del tema navideño. `src/lib/colorScheme.js` (helpers puros: `getInitialScheme`, `readSavedScheme`, `saveScheme`, `applyScheme`; clave localStorage `infocasa_color_scheme`), hook `useColorScheme` (estado + `toggle`; sin elección guardada sigue `prefers-color-scheme` en vivo) y botón `common/components/ColorSchemeToggle` (luna/sol, `aria-pressed`) en el header (`Layout`, desktop y mobile).
 - `index.html`: script inline que pone la clase `dark` en `<html>` antes de pintar (sin parpadeo).

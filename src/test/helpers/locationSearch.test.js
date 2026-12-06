@@ -50,4 +50,14 @@ describe("findLocationFocus", () => {
     expect(findLocationFocus(LOCS, "")).toBeNull();
     expect(findLocationFocus([], "termas")).toBeNull();
   });
+
+  it("para ciudades homónimas respeta provincia y barrio al elegir el foco", () => {
+    const places = [
+      { city: "San Miguel", province: "Otra", neighborhood: "Norte", latitude: 11, longitude: 12 },
+      { city: "San Miguel", province: "Tucumán", neighborhood: "Sur", latitude: 21, longitude: 22 },
+      { city: "San Miguel", province: "Tucumán", neighborhood: "Norte", latitude: 31, longitude: 32 },
+    ];
+    expect(findLocationFocus(places, "San Miguel", { province: "Tucumán", neighborhood: "Norte" }))
+      .toEqual({ lat: 31, lng: 32, bbox: null });
+  });
 });

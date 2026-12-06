@@ -1,0 +1,128 @@
+.explore-map-canvas {
+  --territory-accent: theme("colors.primary");
+  height: clamp(22rem, 58dvh, 36rem);
+}
+
+.explore-map-canvas .leaflet-control-zoom.leaflet-bar {
+  border: 1px solid #cbd5e1;
+  border-radius: 0.625rem;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.14);
+}
+
+.explore-map-canvas .leaflet-control-zoom.leaflet-bar a {
+  width: 2.75rem;
+  height: 2.75rem;
+  line-height: 2.75rem;
+}
+
+.explore-map-canvas .leaflet-control-zoom.leaflet-bar a:first-child {
+  border-radius: 0.5625rem 0.5625rem 0 0;
+}
+
+.explore-map-canvas .leaflet-control-zoom.leaflet-bar a:last-child {
+  border-radius: 0 0 0.5625rem 0.5625rem;
+}
+
+.explore-map-canvas .leaflet-control-zoom.leaflet-bar a:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: -3px;
+}
+
+.explore-map-canvas .territory-zone {
+  cursor: pointer;
+}
+
+.explore-map-canvas .territory-zone:focus {
+  outline: none;
+}
+
+.explore-map-canvas .territory-zone:focus-visible {
+  stroke: var(--territory-accent);
+  stroke-width: 3.5;
+  stroke-opacity: 1;
+}
+
+.territory-paint-open .leaflet-marker-pane .leaflet-interactive,
+.territory-paint-open .leaflet-overlay-pane .leaflet-interactive {
+  pointer-events: none;
+}
+
+.territory-paint-open .leaflet-marker-pane .leaflet-marker-icon {
+  opacity: 0.45;
+}
+
+.territory-paint-open .leaflet-territory-localities-pane .territory-zone {
+  cursor: crosshair;
+}
+
+@media (hover: hover) {
+  .explore-map-canvas .territory-zone:hover {
+    stroke: var(--territory-accent);
+    stroke-opacity: 1;
+  }
+}
+.explore-map-panel {
+  container: explore-map / inline-size;
+}
+
+@media (min-width: 64rem) {
+  .explore-map-canvas {
+    height: clamp(25rem, calc(100dvh - 22.5rem), 43rem);
+  }
+}
+
+@container explore-map (min-width: 38rem) {
+  .explore-map-layers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container explore-map (min-width: 58rem) {
+  .explore-map-toolbar {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .explore-map-tools {
+    max-width: 64%;
+    flex-shrink: 0;
+    border-top-width: 0;
+    border-left-width: 1px;
+    padding-top: 0;
+    padding-left: 1rem;
+  }
+
+  .explore-map-layers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  @container explore-map (min-width: 58rem) {
+    .explore-map-canvas {
+      height: clamp(25rem, calc(100dvh - 20rem), 43rem);
+    }
+  }
+}
+
+@container explore-map (min-width: 65rem) {
+  .explore-area-hint {
+    display: inline-flex;
+  }
+}
+
+
+.explore-map-canvas .leaflet-container {
+  background: #f5f4ef;
+}
+
+.explore-map-canvas .territory-label {
+  pointer-events: none;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #374151;
+  font-weight: 650;
+  text-shadow: 0 1px 3px white, 0 0 4px white;
+}

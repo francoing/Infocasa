@@ -33,3 +33,6 @@ db.json
 
 .vercel
 .envproduction 
+
+.vercel
+.env*

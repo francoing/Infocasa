@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import Layout from "../../../common/components/Layout";
 import Loader from "../../../common/components/Loader";
 import PropertyForm from "../components/PropertyForm";
-import { getPropertyById, updateProperty, uploadPropertyImages, deletePropertyImage, updatePropertyImagesOrder, uploadPropertyVideos, deletePropertyVideo } from "../../../hooks/useProperties";
+import { fetchPropertyById, updateProperty, uploadPropertyImages, deletePropertyImage, updatePropertyImagesOrder, uploadPropertyVideos, deletePropertyVideo } from "../../../hooks/useProperties";
 import { useAuth } from "../../../hooks/useAuth";
 import { useToast } from "../../../hooks/useToast";
 
@@ -21,7 +21,7 @@ export default function EditPropertyPage() {
     if (!user) return;
     const fetchProperty = async () => {
       try {
-        const data = await getPropertyById(id);
+        const data = await fetchPropertyById(id);
         // Validar que la propiedad pertenezca al usuario o sea admin
         if (data.owner?.id !== user.id && user.role !== 'admin') {
           toast.error("No tienes permiso para editar esta propiedad.");

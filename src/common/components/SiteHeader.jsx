@@ -8,6 +8,7 @@ import UserMenu from "./UserMenu";
 import NotificationBell from "./NotificationBell";
 import SettingsMenu from "./SettingsMenu";
 import { isChristmasThemeActive } from "../../lib/seasonalTheme";
+import { scrollHomeToTop } from "../../lib/scrollHomeToTop";
 
 // Paleta corporativa (según manual de marca)
 const BRAND = {
@@ -106,7 +107,7 @@ export default function SiteHeader() {
           </div>
 
           {/* CENTRO: logo (lleva al inicio). En Navidad queda sobre la rama de pino */}
-          <Link to="/" className="flex items-center justify-center px-1 sm:px-2 transition-transform active:scale-95 hover:scale-105" aria-label="Ir al inicio">
+          <Link to="/" onClick={scrollHomeToTop} className="flex items-center justify-center px-1 sm:px-2 transition-transform active:scale-95 hover:scale-105" aria-label="Ir al inicio">
             <Logo
               tight
               white={xmas}

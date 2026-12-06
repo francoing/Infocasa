@@ -13,7 +13,7 @@ function parseQuery(endpoint) {
   for (const [key, value] of params.entries()) {
     result[key] = value;
   }
-  return result;
+  return { ...result, features: params.getAll("features[]") };
 }
 
 /**
@@ -25,7 +25,7 @@ function parseQuery(endpoint) {
  *   - price_min / price_max
  *   - page / per_page
  */
-export function searchProperties(endpoint) {
+function filterProperties(endpoint) {
   const filters = parseQuery(endpoint);
   let results = [...MOCK_PROPERTIES];
 
@@ -69,6 +69,44 @@ export function searchProperties(endpoint) {
     });
   }
 
+  if (filters.currency) results = results.filter((p) => p.price?.currency === filters.currency);
+  for (const [key, select] of [
+    ["agency_id", (p) => p.agency?.id],
+    ["zone_id", (p) => p.zone?.id],
+    ["zone", (p) => p.zone?.slug],
+    ["condition", (p) => p.condition],
+    ["pets_allowed", (p) => Number(!!p.pets_allowed)],
+    ["professional_use", (p) => Number(!!p.professional_use)],
+  ]) {
+    if (filters[key]) results = results.filter((p) => String(select(p)) === filters[key]);
+  }
+  if (filters.parking_spaces_min) {
+    results = results.filter((p) => (p.parking_spaces ?? 0) >= Number(filters.parking_spaces_min));
+  }
+  if (filters.features?.length) {
+    results = results.filter((p) => filters.features.every((name) => p.features?.some((item) => item.name === name)));
+  }
+  for (const field of ["province", "department", "neighborhood"]) {
+    if (filters[field]) results = results.filter((p) =>
+      (p.location?.[field] || "").toLowerCase().includes(filters[field].toLowerCase())
+    );
+  }
+  for (const field of ["rooms", "bedrooms"]) {
+    const min = filters[`${field}_min`];
+    const max = filters[`${field}_max`];
+    if (min) results = results.filter((p) => p.dimensions?.[field] >= Number(min));
+    if (max) results = results.filter((p) => p.dimensions?.[field] <= Number(max));
+  }
+  return results;
+}
+
+export function searchProperties(endpoint) {
+  const filters = parseQuery(endpoint);
+  const results = filterProperties(endpoint);
+  const price = (p) => Number(p.price?.amount ?? p.price?.usd ?? 0);
+  if (filters.sort === "price_asc") results.sort((a, b) => price(a) - price(b));
+  if (filters.sort === "price_desc") results.sort((a, b) => price(b) - price(a));
+
   // Paginación
   let page = parseInt(filters.page, 10) || 1;
   let perPage = parseInt(filters.per_page, 10) || 12;
@@ -86,7 +124,29 @@ export function searchProperties(endpoint) {
       per_page: perPage,
       total,
       total_pages: totalPages,
+      last_page: Math.max(1, totalPages),
+      from: paged.length ? start + 1 : null,
+      to: paged.length ? start + paged.length : null,
     },
+  };
+}
+
+export function mapProperties(endpoint) {
+  return {
+    data: filterProperties(endpoint).map((p) => {
+      const point = p.show_exact_address ? p.coordinates : p.location;
+      return {
+        id: p.id,
+        title: p.title,
+        operation: p.operation,
+        property_type: p.property_type?.name,
+        price: { currency: p.price?.currency, amount: p.price?.amount ?? p.price?.usd ?? 0 },
+        image_url: p.images?.[0]?.url ?? null,
+        coordinates: point?.latitude != null && point.longitude != null
+          ? { lat: point.latitude, lng: point.longitude, exact: !!p.show_exact_address }
+          : null,
+      };
+    }),
   };
 }
 

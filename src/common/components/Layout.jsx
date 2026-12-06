@@ -8,6 +8,7 @@ import EmailVerificationBanner from "./EmailVerificationBanner";
 import SiteHeader from "./SiteHeader";
 import ChristmasEffects from "./ChristmasEffects";
 import { isChristmasThemeActive } from "../../lib/seasonalTheme";
+import { scrollHomeToTop } from "../../lib/scrollHomeToTop";
 
 // Paleta corporativa (según manual de marca)
 const BRAND = {
@@ -53,7 +54,9 @@ function Footer() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[2fr_repeat(3,1fr)] gap-12 px-12 py-16 max-w-7xl mx-auto w-full">
         <div className="md:col-span-2 lg:col-span-1 text-center lg:text-left">
           <div className="mb-4 flex justify-center lg:justify-start">
-            <FooterLogo size="text-2xl" />
+            <Link to="/" onClick={scrollHomeToTop} className="rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Ir al inicio">
+              <FooterLogo size="text-2xl" />
+            </Link>
           </div>
           <p className="text-sm text-slate-300 font-medium mb-6">
             Más opciones, mejores decisiones.

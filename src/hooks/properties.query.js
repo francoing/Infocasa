@@ -4,16 +4,17 @@
 
 // Filtros de passthrough directo (string/number): clave del front -> param del backend.
 const SIMPLE_PARAMS = {
+  areaToken: "area_token",
   location: "city",
   province: "province",
   department: "department",
   neighborhood: "neighborhood",
+  zoneId: "zone_id",
+  zone: "zone",
   minPrice: "price_min",
   maxPrice: "price_max",
   currency: "currency",
   agencyId: "agency_id",
-  roomsMin: "rooms_min",
-  bedroomsMin: "bedrooms_min",
   parkingMin: "parking_spaces_min",
   condition: "condition",
 };
@@ -21,14 +22,23 @@ const SIMPLE_PARAMS = {
 const OPERATION_PARAM = { Alquiler: "rent", Venta: "sale" };
 
 // Compat de URLs viejas `?type=Casa|Departamento` cuando no viene un property_type_id.
-const legacyTypeId = (type) => {
+const legacyTypeSlug = (type) => {
   const t = (type || "").toLowerCase();
-  if (t === "departamento") return 1;
-  if (t === "casa") return 2;
+  if (t === "departamento" || t === "casa") return t;
   return null;
 };
 
 const hasValue = (v) => v !== undefined && v !== null && v !== "";
+
+function addRangeParams(filters, add) {
+  for (const [min, max, field] of [
+    [filters.roomsMin, filters.roomsMax, "rooms"],
+    [filters.bedroomsMin, filters.bedroomsMax, "bedrooms"],
+  ]) {
+    if (hasValue(min) || hasValue(max)) add(`${field}_min`, hasValue(min) ? min : 0);
+    if (hasValue(max)) add(`${field}_max`, max);
+  }
+}
 
 // Parámetros de FILTRO (sin paginación) que soporta el backend. Compartidos por el
 // listado (/properties/search) y el mapa (/properties/map): mismos filtros, distinta
@@ -40,12 +50,16 @@ const buildFilterParts = (filters) => {
   for (const [frontKey, param] of Object.entries(SIMPLE_PARAMS)) {
     if (hasValue(filters[frontKey])) add(param, filters[frontKey]);
   }
+  if (filters.exactNeighborhood && filters.province && filters.location && filters.neighborhood) add("exact_neighborhood", 1);
+
+  addRangeParams(filters, add);
+  for (const feature of filters.features ?? []) add("features[]", feature);
 
   if (hasValue(filters.propertyTypeId)) {
     add("property_type_id", filters.propertyTypeId);
   } else if (filters.type && filters.type !== "Todos") {
-    const id = legacyTypeId(filters.type);
-    if (id) add("property_type_id", id);
+    const slug = legacyTypeSlug(filters.type);
+    if (slug) add("property_type_slug", slug);
   }
 
   if (filters.operation) {

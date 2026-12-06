@@ -2,8 +2,7 @@ import { useEffect } from "react";
 import { useMap } from "react-leaflet";
 import L from "leaflet";
 import PROVINCE_BOUNDARIES from "../../../data/provincias.json";
-
-const TARGET_PROVINCES = ["Tucumán", "Santiago del Estero"];
+import { NOA_PROVINCES } from "../../../hooks/useUserProvince.helpers";
 
 const TARGET_STYLE = {
   fillColor: "#2563eb",
@@ -40,11 +39,11 @@ export default function ProvinceBoundaries() {
     const geoLayer = L.geoJSON(PROVINCE_BOUNDARIES, {
       style: (feature) => {
         const name = feature?.properties?.nombre;
-        return TARGET_PROVINCES.includes(name) ? TARGET_STYLE : NEIGHBOR_STYLE;
+        return NOA_PROVINCES.includes(name) ? TARGET_STYLE : NEIGHBOR_STYLE;
       },
       onEachFeature: (feature, layer) => {
         const name = feature?.properties?.nombre;
-        const isTarget = TARGET_PROVINCES.includes(name);
+        const isTarget = NOA_PROVINCES.includes(name);
 
         layer.on({
           mouseover: (e) => {

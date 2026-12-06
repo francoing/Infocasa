@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useLocationSearch } from "./useLocationSearch";
 import { useUserProvince } from "./useUserProvince";
 import { usePropertyFormRefs } from "./usePropertyFormRefs";
+import { searchViewUrl } from "../features/search/search.helpers";
 
 // Etiqueta de la UI → enum de operación del backend (sale|rent|temporary_rent).
 const mapOperationToApi = (op) => {
@@ -11,19 +12,8 @@ const mapOperationToApi = (op) => {
   return "sale"; // Comprar / Vender
 };
 
-// Emite propertyTypeId (id real del tipo), la misma clave que lee el panel de
-// filtros (readFilters) → el tipo elegido en el home queda seleccionado allá.
-const buildSearchUrl = ({ operation, inputValue, propertyTypeId, maxPrice }) => {
-  const params = new URLSearchParams();
-  params.set("operation", mapOperationToApi(operation));
-  params.set("location", inputValue.trim());
-  if (propertyTypeId) params.set("propertyTypeId", propertyTypeId);
-  if (maxPrice) params.set("maxPrice", maxPrice);
-  return `/search?${params.toString()}`;
-};
-
 /**
- * Lógica del buscador del Home: estado del formulario, autocompletado Geoapify,
+ * Lógica del buscador del Home: estado del formulario, autocompletado de localidades,
  * gate de ubicación (se pregunta una sola vez) y navegación a /search o /explore.
  */
 export const useHomeSearch = () => {
@@ -50,25 +40,16 @@ export const useHomeSearch = () => {
   );
 
   const runAction = (action) => {
-    if (action !== "map") {
-      navigate(buildSearchUrl({ operation, inputValue, propertyTypeId, maxPrice }));
-      return;
-    }
-    // Mapa (filter-driven por query, igual que /search): operación + tipo + ubicación.
-    // Si el usuario eligió un lugar del autocomplete (y no editó el texto luego), pasamos
-    // coords + bbox para que el mapa haga zoom a esa zona. Ver ExplorePage/ProvinceMap.
-    const loc = inputValue.trim();
-    const place = selectedPlace && selectedPlace.value === loc ? selectedPlace : null;
-    const params = new URLSearchParams();
-    params.set("operation", mapOperationToApi(operation));
-    if (loc) params.set("location", loc);
-    if (propertyTypeId) params.set("propertyTypeId", propertyTypeId);
-    if (place && place.lat != null && place.lon != null) {
-      params.set("lat", place.lat);
-      params.set("lng", place.lon);
-      if (Array.isArray(place.bbox) && place.bbox.length === 4) params.set("bbox", place.bbox.join(","));
-    }
-    navigate(`/explore?${params.toString()}`);
+    navigate(searchViewUrl(action === "map" ? "/explore" : "/search", {
+      operation: mapOperationToApi(operation),
+      location: inputValue.trim(),
+      province: selectedPlace?.state,
+      propertyTypeId,
+      maxPrice,
+      lat: selectedPlace?.lat,
+      lng: selectedPlace?.lon,
+      bbox: selectedPlace?.bbox,
+    }));
   };
 
   // Cuando el gate se resuelve "allowed", recordamos y ejecutamos la acción pendiente.
@@ -80,7 +61,7 @@ export const useHomeSearch = () => {
       runAction(pendingAction);
       resetGate();
     }
-  }, [gateStatus, operation, inputValue, propertyTypeId, maxPrice, gateOpen, pendingAction]);
+  }, [gateStatus, operation, inputValue, propertyTypeId, maxPrice, selectedPlace, gateOpen, pendingAction]);
 
   const { suggestions, loading: geoLoading, setQuery, clearSuggestions } = useLocationSearch();
   const [focusedIdx, setFocusedIdx] = useState(-1);
@@ -89,10 +70,15 @@ export const useHomeSearch = () => {
   const selectSuggestion = (suggestion) => {
     const value = suggestion.city || suggestion.state || suggestion.value;
     setInputValue(value);
-    setSelectedPlace({ value, lat: suggestion.lat, lon: suggestion.lon, bbox: suggestion.bbox });
+    setSelectedPlace(suggestion);
     setShowSuggestions(false);
     setFocusedIdx(-1);
     clearSuggestions();
+  };
+
+  const editInput = (value) => {
+    setInputValue(value);
+    setSelectedPlace(null);
   };
 
   const handleTagKeyDown = (e) => {
@@ -138,12 +124,13 @@ export const useHomeSearch = () => {
   const handleGateClose = () => {
     setGateOpen(false);
     resetGate();
+    inputRef.current?.focus();
   };
 
   return {
     inputRef,
     operation, setOperation,
-    inputValue, setInputValue,
+    inputValue, setInputValue: editInput,
     propertyTypeId, setPropertyTypeId, propertyTypeOptions,
     maxPrice, setMaxPrice,
     suggestions, geoLoading, setQuery,

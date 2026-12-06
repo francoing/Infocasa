@@ -1,5 +1,5 @@
 import React from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import Layout from "@/common/components/Layout";
@@ -40,7 +40,7 @@ describe("Header navideño (SiteHeader)", () => {
 
   it("el logo es el común, blanco, y lleva al inicio", () => {
     renderAt("/search");
-    const link = screen.getByRole("link", { name: /ir al inicio/i });
+    const link = within(screen.getByRole("banner")).getByRole("link", { name: /ir al inicio/i });
     expect(link).toHaveAttribute("href", "/");
     const logo = link.querySelector("img");
     expect(logo).toHaveAttribute("src", "/img/imagotipo-horizontal-recortado.png");

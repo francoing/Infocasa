@@ -20,6 +20,7 @@ export default function PropertyDetailPage() {
   const navigate = useNavigate();
   const {
     property,
+    unavailable,
     publisher,
     loading,
     showGallery,
@@ -50,7 +51,12 @@ export default function PropertyDetailPage() {
     return <Loader inline className="min-h-[70vh]" />;
   }
 
-  if (!property) return null;
+  if (!property) return (
+    <main className="container mx-auto py-16 text-center">
+      <h1>{unavailable ? "Aviso no disponible" : "No se pudo cargar la propiedad"}</h1>
+      <Link to="/search" className="text-blue-600 underline">Volver al buscador</Link>
+    </main>
+  );
 
   const images =
     property.images?.length > 0
@@ -154,11 +160,13 @@ export default function PropertyDetailPage() {
                   Ubicación
                 </h2>
                 <span className="text-xs font-semibold text-slate-400">
-                  {property.showExactAddress ? "Dirección exacta" : "Zona aproximada"}
+                  {property.publicPoint && (property.publicPoint.exact ? "Dirección exacta" : "Zona aproximada")}
                 </span>
               </div>
               <div className="h-96 rounded-3xl overflow-hidden border border-slate-200 z-10 relative shadow-sm">
-                <PropertyMap {...property} />
+                {property.publicPoint ? (
+                  <PropertyMap {...property.publicPoint} title={property.title} showExactAddress={property.publicPoint.exact} />
+                ) : <p className="p-4">Ubicación sin punto disponible</p>}
               </div>
             </div>
           </div>

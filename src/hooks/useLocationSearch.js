@@ -10,11 +10,12 @@ import { buildLocationSuggestions } from "./useLocationSearch.helpers";
  * Interfaz compatible con `useGeoapifyAutocomplete` (drop-in):
  *   { suggestions, loading, setQuery, clearSuggestions }
  */
-export function useLocationSearch() {
+export function useLocationSearch({ province = "", department = "" } = {}) {
   const { locations, loadingRefs } = usePropertyFormRefs();
   const [query, setQuery] = useState("");
 
-  const suggestions = useMemo(() => buildLocationSuggestions(locations, query), [locations, query]);
+  const suggestions = useMemo(() => buildLocationSuggestions(locations, query, 6, { province, department }),
+    [locations, query, province, department]);
 
   return {
     suggestions,

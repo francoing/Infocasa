@@ -17,6 +17,23 @@ const mapItem = (overrides = {}) => ({
 // La foto genérica que usa toda la app cuando una propiedad no tiene imágenes.
 const FALLBACK = buildProperty({}).imageUrl;
 
+describe("punto público de la ficha", () => {
+  const location = { latitude: -26.82, longitude: -65.21 };
+
+  it("muestra el centro aunque el detalle autorizado incluya las coordenadas privadas", () => {
+    const property = buildProperty({ show_exact_address: false, location, coordinates: { latitude: -26.84, longitude: -65.23 } });
+    expect(property.publicPoint).toEqual({ ...location, exact: false });
+    expect(property.latitude).toBe(-26.84);
+  });
+
+  it("conserva el cero y evita mezclar dos pares incompletos", () => {
+    const map = coordinates => buildProperty({ show_exact_address: true, coordinates, location: { latitude: null, longitude: 2 } });
+    expect(map({ latitude: 0, longitude: 1 }).publicPoint).toEqual({ latitude: 0, longitude: 1, exact: true });
+    expect(map({ latitude: 1, longitude: null }).publicPoint).toBeNull();
+    expect(map({ latitude: 95, longitude: 1 }).publicPoint).toBeNull();
+  });
+});
+
 describe("buildMapMarker — miniatura del mapa (image_url)", () => {
   it("usa image_url del backend como imageUrl", () => {
     expect(buildMapMarker(mapItem()).imageUrl).toBe(

@@ -36,8 +36,8 @@ export default function HomeHero() {
   }
 
   return (
-    <section className="hero-bg-mockup pt-20 pb-32 md:pt-24 md:pb-40 lg:pt-32 lg:pb-32 px-6 lg:px-12 relative overflow-hidden flex items-center min-h-[600px] md:min-h-[650px] lg:min-h-[620px]">
-      <div className="max-w-7xl mx-auto relative z-10 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center text-left">
+    <section className="hero-bg-mockup h-[calc(100dvh-4rem)] lg:h-[calc(100dvh-5rem)] overflow-y-auto px-4 py-5 sm:px-6 lg:px-12 relative flex flex-col">
+      <div className="max-w-7xl mx-auto relative z-10 w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 text-left lg:h-full lg:shrink-0 lg:grid-rows-[minmax(0,1fr)] lg:[align-items:safe_center]">
         <div className="lg:col-span-7 space-y-6">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -56,7 +56,7 @@ export default function HomeHero() {
           </motion.p>
         </div>
 
-        <div className="lg:col-span-5 w-full">
+        <div className="lg:col-span-5 w-full min-w-0">
           <HomeSearchBox s={s} />
         </div>
       </div>
