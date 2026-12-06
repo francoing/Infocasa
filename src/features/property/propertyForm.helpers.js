@@ -85,6 +85,39 @@ export const findClosestLocation = (lat, lng, locs) => {
   return closest;
 };
 
+
+const locationNameKey = (value = "") => String(value ?? "")
+  .normalize("NFD").replace(/\p{M}/gu, "").trim().replace(/\s+/g, " ").toLowerCase();
+const neighborhoodKey = (value) => locationNameKey(value).replace(/^(?:barrio\s+|b\s*[°º]\s*)/u, "");
+
+export function propertyLocationLabel({ neighborhood, city }) {
+  if (!neighborhood || locationNameKey(neighborhood) === locationNameKey(city)) return city || "";
+  return [neighborhood, city].filter(Boolean).join(" · ");
+}
+
+function matchesLocationName(place, query) {
+  if (locationNameKey(propertyLocationLabel(place)) === query) return true;
+  return Boolean(place.neighborhood && neighborhoodKey(place.neighborhood) === neighborhoodKey(query));
+}
+
+/** Resolve the text against the selected province/department, never against an unrelated pin. */
+export function resolvePropertyLocation(locations, value, pinLocationId) {
+  const pin = locations.find((place) => String(place.id) === String(pinLocationId));
+  const query = locationNameKey(value);
+  if (!query) return pin ? { location: pin } : { error: "Elegí un barrio o ciudad, o marcá la ubicación en el mapa." };
+
+  const matches = locations.filter((place) => matchesLocationName(place, query));
+  const byPlace = new Map();
+  for (const place of matches) {
+    const key = [locationNameKey(place.city), neighborhoodKey(place.neighborhood)].join("|");
+    if (!byPlace.has(key) || place === pin) byPlace.set(key, place);
+  }
+  if (byPlace.size > 1) return { error: "Hay más de una coincidencia. Elegí el barrio junto con su ciudad en las sugerencias." };
+  if (!byPlace.size) return { error: "No encontramos ese barrio o ciudad en el departamento elegido. Revisá el nombre o elegí una sugerencia." };
+  return { location: byPlace.values().next().value };
+}
+
+
 /** Mapea la propiedad existente (initialData) al shape del formulario. */
 export const mapInitialToForm = (initialData) => ({
   ...INITIAL_STATE,
@@ -105,11 +138,11 @@ export const mapInitialToForm = (initialData) => ({
   gallery: initialData.images?.map((img) => ({ id: img.id, url: img.url, is_cover: img.is_cover })) || [],
   videos: initialData.videos?.map((v) => ({ id: v.id, url: v.url, poster_url: v.poster_url, status: v.status })) || [],
   featured: !!initialData.featured,
-  latitude: toNum(initialData.latitude ?? initialData.locationDetails?.latitude),
-  longitude: toNum(initialData.longitude ?? initialData.locationDetails?.longitude),
+  latitude: toNum(initialData.latitude),
+  longitude: toNum(initialData.longitude),
   showExactAddress: initialData.showExactAddress !== undefined ? !!initialData.showExactAddress : true,
   address: initialData.address || "",
-  neighborhood: initialData.neighborhood || "", // 👈 AGREGADO
+  neighborhood: initialData.locationDetails ? propertyLocationLabel(initialData.locationDetails) : initialData.neighborhood || "",
   expenses_amount: initialData.expenses?.amount ?? "",
   expenses_currency: initialData.expenses?.currency || "ARS",
   parking_spaces: initialData.parkingSpaces ?? initialData.parking_spaces ?? "",
@@ -152,9 +185,7 @@ export const buildPropertyPayload = (formData, selectedProvince, selectedDepartm
   fd.append("province", selectedProvince || "");
   fd.append("department", selectedDepartment || "");
   
-  // 👇 Enviamos dirección y barrio
   fd.append("address", formData.address || "");
-  fd.append("neighborhood", formData.neighborhood || "");
 
   appendIfSet(fd, "property_type_id", formData.property_type_id, Number);
   

@@ -38,13 +38,24 @@ const PLAN_DEFS = [
   },
 ];
 
-export default function PublicationTypeSelector({ value, onChange, infocoins, setInfocoins }) {
+export default function PublicationTypeSelector({
+  value,
+  onChange,
+  infocoins,
+  setInfocoins,
+  standardOnly = false,
+  standardOnlyReason,
+}) {
   const { user } = useAuth();
 
   const coinBalance = user?.infocoins_balance ?? 0;
   const featuredBalance = user?.featured_balance ?? 0;
 
   const getCardState = (def) => {
+    // Alquiler temporario: queda pendiente de aprobación, sin destacado hasta aprobarse.
+    if (standardOnly && def.type !== "basic") {
+      return { disabled: true, text: standardOnlyReason };
+    }
     if (def.type === "featured") {
       return {
         disabled: featuredBalance <= 0,
@@ -130,7 +141,7 @@ export default function PublicationTypeSelector({ value, onChange, infocoins, se
             max={coinBalance}
             value={infocoins || ""}
             placeholder="0"
-            disabled={coinBalance <= 0}
+            disabled={standardOnly || coinBalance <= 0}
             onChange={handleCoins}
             aria-label="InfoMonedas a asignar"
             className="w-28 px-3 py-2 rounded-lg border border-red-500/50 focus:border-red-400 outline-none text-sm font-bold text-white bg-slate-900/50 disabled:opacity-50"

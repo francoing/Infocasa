@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useAuth } from "../../hooks/useAuth";
@@ -31,6 +31,11 @@ const RED_BACKGROUND_ROUTES = [
   "/guia",                // ← InfoCasa Guía
 ];
 
+function scrollHomeToTop(event) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+}
+
 export default function Layout({ children }) {
   const location = useLocation();
   const isHome = location.pathname === "/";
@@ -54,7 +59,6 @@ export default function Layout({ children }) {
 function Header({ isHome = false }) {
   const location = useLocation();
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -113,13 +117,11 @@ function Header({ isHome = false }) {
             </button>
 
             {/* Logo con Efecto de "presión" SOLO en desktop */}
-            <div 
-              onClick={() => {
-                if (location.pathname === "/") navigate("/");
-                else navigate(-1);
-              }} 
-              className="hidden lg:flex items-center cursor-pointer group relative"
-              aria-label="Volver atrás"
+            <Link
+              to="/"
+              onClick={scrollHomeToTop}
+              className="group relative hidden items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900 lg:flex"
+              aria-label="Ir al inicio"
             >
               <div className="relative flex items-center justify-center transition-all duration-300 active:scale-95 group-hover:scale-105">
                 <Logo
@@ -127,12 +129,12 @@ function Header({ isHome = false }) {
                   className="h-28 w-auto object-contain drop-shadow-md" // 👈 Sombra en el PNG
                 />
               </div>
-            </div>
+            </Link>
           </div>
 
           {/* CENTRO: logo en mobile y tablet */}
           <div className="lg:hidden absolute left-1/2 -translate-x-1/2">
-            <Link to="/" className="flex items-center" aria-label="Ir al inicio">
+            <Link to="/" onClick={scrollHomeToTop} className="flex items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900" aria-label="Ir al inicio">
               <Logo
                 size="text-3xl"
                 className="h-16 sm:h-20 w-auto object-contain drop-shadow-sm" 
@@ -448,7 +450,9 @@ function Footer() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[2fr_repeat(3,1fr)] gap-12 px-12 py-16 max-w-7xl mx-auto w-full">
         <div className="md:col-span-2 lg:col-span-1 text-center lg:text-left">
           <div className="mb-4 flex justify-center lg:justify-start">
-            <FooterLogo size="text-2xl" />
+            <Link to="/" onClick={scrollHomeToTop} className="rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Ir al inicio">
+              <FooterLogo size="text-2xl" />
+            </Link>
           </div>
           <p className="text-sm text-slate-300 font-medium mb-6">
             Más opciones, mejores decisiones.

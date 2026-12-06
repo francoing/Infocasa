@@ -84,7 +84,6 @@ export default function PropertyForm({ initialData = null, onSubmit, onCancel, l
           {form.isTempRent && (
             <CertificationSection
               formData={formData}
-              formError={form.formError}
               onCertDocChange={form.handleCertDocChange}
               onClearCertDoc={form.clearCertDoc}
             />
@@ -101,12 +100,16 @@ export default function PropertyForm({ initialData = null, onSubmit, onCancel, l
       {/* Tipo de publicación — solo al crear */}
       {!initialData && (
         <PublicationTypeSelector 
-          value={formData.publication_type} 
+          value={form.isTempRent ? "basic" : formData.publication_type}
+          standardOnly={form.isTempRent}
+          standardOnlyReason="Disponible después de la aprobación"
           onChange={form.setPublicationType} 
           infocoins={formData.infocoins}
           setInfocoins={form.setInfocoins}
         />
       )}
+
+      {form.formError && <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">{form.formError}</p>}
 
       {/* Acciones */}
       {loading && uploadStatus && (

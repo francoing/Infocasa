@@ -8,6 +8,11 @@ import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import ProvinceBoundaries from "./ProvinceBoundaries";
 import { markerIcon, approxIcon, clusterIcon, buildPopupHtml, POPUP_STYLES } from "./provinceMap.helpers";
 
+// Las seis provincias entran en el mapa móvil a este zoom, con espacio para sus bordes.
+const EXPLORE_MIN_ZOOM = 5;
+const maxLatitude = L.Projection.SphericalMercator.MAX_LATITUDE;
+const worldBounds = L.latLngBounds([-maxLatitude, -180], [maxLatitude, 180]);
+
 /* ================================================================
    COMPONENTE DE CLUSTERING — wrapper para MarkerClusterGroup
    ================================================================ */
@@ -150,8 +155,18 @@ function ApproxAreas({ areas }) {
   return null;
 }
 
+function ResizeMap() {
+  const map = useMap();
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize({ debounceMoveend: true }));
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+}
+
 // Province map
-export default function ProvinceMap({ properties, focus = null, onPropertyClick }) {
+export default function ProvinceMap({ properties = [], focus = null, onPropertyClick, children, explore = false }) {
   const defaultCenter = [-27.3, -64.8];
 
   // Handler global para el onclick del popup (Leaflet no admite React events en HTML string).
@@ -161,13 +176,11 @@ export default function ProvinceMap({ properties, focus = null, onPropertyClick 
     return () => { delete window.__mapPropertyClick; };
   }, [onPropertyClick]);
 
-  if (!properties || properties.length === 0) return null;
-
-  const markers = properties.filter(
+  const markers = (properties || []).filter(
     (p) => p.latitude != null && p.longitude != null
   );
 
-  if (markers.length === 0) return null;
+  if (!explore && markers.length === 0) return null;
 
   // Direcciones EXACTAS → pin clusterizado. Ubicaciones APROXIMADAS (coordinates.exact
   // === false) → área (círculo) fuera del cluster. Ver /properties/map + buildMapMarker.
@@ -179,28 +192,38 @@ export default function ProvinceMap({ properties, focus = null, onPropertyClick 
   const approxAreas = markers.filter((p) => p.coordinatesExact === false).map(toMarker);
 
   return (
-    <div className="relative w-full h-[350px] md:h-[420px] rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+    <div className={`relative w-full overflow-hidden ${explore ? "explore-map-canvas" : "h-[350px] md:h-[420px] rounded-xl border border-slate-200 shadow-sm"}`}>
       <style>{POPUP_STYLES}</style>
 
       <MapContainer
         center={defaultCenter}
         zoom={8}
+        maxZoom={19}
+        minZoom={explore ? EXPLORE_MIN_ZOOM : undefined}
+        maxBounds={explore ? worldBounds : undefined}
+        maxBoundsViscosity={explore ? 1 : 0}
         scrollWheelZoom={true}
+        zoomSnap={explore ? 0.25 : 1}
+        zoomDelta={explore ? 0.5 : 1}
+        wheelPxPerZoomLevel={explore ? 150 : 60}
         dragging={true}
-        zoomControl={false}
+        zoomControl={explore}
         doubleClickZoom={true}
         touchZoom={true}
+        bounceAtZoomLimits={!explore}
         className="w-full h-full z-0"
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          noWrap={explore}
         />
 
-        <MapView items={markers.map((p) => ({ lat: p.latitude, lng: p.longitude }))} focus={focus} />
-        <ProvinceBoundaries />
+        {!explore && <MapView items={markers.map((p) => ({ lat: p.latitude, lng: p.longitude }))} focus={focus} />}
+        {explore ? <ResizeMap /> : <ProvinceBoundaries />}
         <MarkerCluster markers={exactMarkers} />
         <ApproxAreas areas={approxAreas} />
+        {children}
       </MapContainer>
     </div>
   );

@@ -1,0 +1,13 @@
+.env*
+.ai/
+.github/
+.githooks/
+.vercel/
+node_modules/
+dist/
+specs/
+src/test/
+*.log
+archivo1.txt
+CLAUDE.md
+PROJECT-MAP.md

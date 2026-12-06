@@ -8,6 +8,19 @@
 
 export const VERSIONS = [
   {
+    version: "1.12",
+    date: "2026-12-06",
+    title: "Buscá dibujando tu zona en el mapa",
+    highlights: [
+      "En el mapa podés dibujar la zona que te interesa, punto por punto o a mano alzada, y ver solo las propiedades de esa área.",
+      "Podés pintar barrios o localidades del NOA para buscar en varios a la vez, y pasar del mapa al listado sin perder la zona elegida.",
+      "Nuevas capas para recorrer las seis provincias del NOA: Catamarca, Jujuy, La Rioja, Salta, Santiago del Estero y Tucumán.",
+      "Si un barrio existe en más de una ciudad (por ejemplo, Barrio Norte), te preguntamos cuál querés en lugar de adivinar.",
+      "En los filtros con listas largas podés escribir para encontrar la opción más rápido.",
+      "Al publicar, el formulario te avisa si el barrio escrito no existe o es ambiguo, y te informa cuando un alquiler temporario queda pendiente de aprobación.",
+    ],
+  },
+  {
     version: "1.9",
     date: "2026-12-03",
     title: "Tus vendedores reciben las consultas por WhatsApp",

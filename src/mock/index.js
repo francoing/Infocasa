@@ -1,4 +1,4 @@
-import { searchProperties, getPropertyById } from "./handlers/searchProperties.js";
+import { searchProperties, mapProperties, getPropertyById } from "./handlers/searchProperties.js";
 
 /** Simula latencia de red (200-600ms) */
 const delay = () => new Promise((r) => setTimeout(r, 200 + Math.random() * 400));
@@ -46,6 +46,9 @@ const mockFetch = async (endpoint, options = {}) => {
   // GET /properties/search?...
   if (method === "GET" && path === "/properties/search") {
     return searchProperties(endpoint);
+  }
+  if (method === "GET" && path === "/properties/map") {
+    return mapProperties(endpoint);
   }
 
   // GET /properties/:id

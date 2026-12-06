@@ -21,6 +21,9 @@ describe("isAllowedProvince", () => {
 
   it("tolera el prefijo 'Provincia de …'", () => {
     expect(isAllowedProvince("Provincia de Tucumán")).toBe(true);
+    for (const name of ["Catamarca", "Jujuy", "La Rioja", "Salta"]) {
+      expect(isAllowedProvince(`Provincia de ${name}`)).toBe(true);
+    }
   });
 
   it("rechaza provincias fuera de zona y vacíos", () => {

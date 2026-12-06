@@ -1,10 +1,10 @@
 import React from "react";
-import { ShieldCheck, Upload, FileText, X, AlertCircle } from "lucide-react";
+import { ShieldCheck, Upload, FileText, X } from "lucide-react";
 
 const FILE_ACCEPT = ".pdf,.jpg,.jpeg,.png";
 
 /** Sección "Certificación de Domicilio": comprobante de servicio (solo Alquiler Temporario). */
-export default function CertificationSection({ formData, formError, onCertDocChange, onClearCertDoc }) {
+export default function CertificationSection({ formData, onCertDocChange, onClearCertDoc }) {
   const doc = formData.certification_document;
 
   return (
@@ -67,12 +67,6 @@ export default function CertificationSection({ formData, formError, onCertDocCha
         )}
       </div>
 
-      {formError && (
-        <div className="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-2xl">
-          <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
-          <p className="text-xs font-bold text-red-700">{formError}</p>
-        </div>
-      )}
     </section>
   );
 }

@@ -5,7 +5,9 @@ export const useTogglePropertyStatus = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id) => api.patch(`/properties/${id}/toggle-status`),
-    onSuccess: () => {
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: ["property", String(id)] });
+      queryClient.invalidateQueries({ queryKey: ["properties"] });
       queryClient.invalidateQueries({ queryKey: ["me_properties"] });
     },
   });

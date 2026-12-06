@@ -15,3 +15,8 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+// Volver a una ficha, lista o mapa debe consultar la visibilidad vigente.
+for (const key of ["property", "properties"]) {
+  queryClient.setQueryDefaults([key], { staleTime: 0, gcTime: 0, refetchOnWindowFocus: true });
+}

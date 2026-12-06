@@ -1,135 +1,54 @@
-import { useState, useCallback } from "react";
-import { isAllowedProvince } from "./useUserProvince.helpers";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { readNoaProvinces } from "./useNoaCatalog";
+import { findProvinceAt, isAllowedProvince } from "./useUserProvince.helpers";
 
-const API_KEY = import.meta.env.VITE_GEOAPIFY_API_KEY;
-const REVERSE_GEO_URL = "https://api.geoapify.com/v1/geocode/reverse";
+const initialState = { status: "idle", province: null, error: null, coords: null };
 
-const initialState = {
-  status: "idle", // idle | checking | allowed | blocked | denied | error
-  province: null,
-  error: null,
-  coords: null, // { lat, lng }
-};
+function locationError(message, status = "error") {
+  return { ...initialState, status, error: message };
+}
 
-/**
- * useUserProvince — Hook para detectar la provincia del usuario
- * vía Geolocation API + reverse geocoding de Geoapify.
- *
- * Retorna:
- *   status       — idem arriba
- *   province     — nombre de la provincia detectada (o null)
- *   error        — mensaje de error (o null)
- *   coords       — { lat, lng } de la ubicación (o null)
- *   checkProvince — dispara la detección
- *   reset        — vuelve a idle
- */
 export function useUserProvince() {
   const [state, setState] = useState(initialState);
+  const attempt = useRef(null);
+
+  useEffect(() => () => attempt.current?.abort(), []);
 
   const checkProvince = useCallback(() => {
+    attempt.current?.abort();
     if (!navigator.geolocation) {
-      setState({
-        status: "error",
-        province: null,
-        error: "Tu navegador no soporta geolocalización",
-        coords: null,
-      });
+      setState(locationError("Tu navegador no soporta geolocalización"));
       return;
     }
 
-    setState({
-      status: "checking",
-      province: null,
-      error: null,
-      coords: null,
-    });
+    const controller = new AbortController();
+    attempt.current = controller;
+    const { signal } = controller;
+    setState({ ...initialState, status: "checking" });
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const { latitude, longitude } = position.coords;
-
-        try {
-          const params = new URLSearchParams({
-            lat: latitude,
-            lon: longitude,
-            apiKey: API_KEY,
-          });
-
-          const res = await fetch(`${REVERSE_GEO_URL}?${params}`);
-
-          if (!res.ok) {
-            setState({
-              status: "error",
-              province: null,
-              error: `Error al verificar ubicación (${res.status})`,
-              coords: null,
-            });
-            return;
-          }
-
-          const data = await res.json();
-          const province = data.features?.[0]?.properties?.state || "";
-
-          if (!province) {
-            setState({
-              status: "error",
-              province: null,
-              error: "No se pudo determinar tu provincia",
-              coords: null,
-            });
-            return;
-          }
-
-          if (isAllowedProvince(province)) {
-            setState({
-              status: "allowed",
-              province,
-              error: null,
-              coords: { lat: latitude, lng: longitude },
-            });
-          } else {
-            setState({
-              status: "blocked",
-              province,
-              error: null,
-              coords: null,
-            });
-          }
-        } catch (err) {
-          setState({
-            status: "error",
-            province: null,
-            error: "Error de red al verificar ubicación",
-            coords: null,
-          });
-        }
-      },
-      (error) => {
-        if (error.code === error.PERMISSION_DENIED) {
-          setState({
-            status: "denied",
-            province: null,
-            error: "Permiso de ubicación denegado",
-            coords: null,
-          });
-        } else {
-          setState({
-            status: "error",
-            province: null,
-            error: "No se pudo obtener tu ubicación",
-            coords: null,
-          });
-        }
-      },
-      {
-        enableHighAccuracy: false,
-        timeout: 10000,
-        maximumAge: 300000, // 5 min de caché
+    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+      if (signal.aborted) return;
+      try {
+        const data = await readNoaProvinces(signal);
+        if (data.type !== "FeatureCollection" || !data.features?.length) throw new Error("Catálogo territorial inválido");
+        const province = findProvinceAt(data, coords);
+        if (signal.aborted) return;
+        setState(isAllowedProvince(province)
+          ? { ...initialState, status: "allowed", province, coords: { lat: coords.latitude, lng: coords.longitude } }
+          : { ...initialState, status: "blocked", province });
+      } catch {
+        if (!signal.aborted) setState(locationError("No pudimos cargar el mapa de cobertura."));
       }
-    );
+    }, (error) => {
+      if (signal.aborted) return;
+      setState(error.code === error.PERMISSION_DENIED
+        ? locationError("Permiso de ubicación denegado", "denied")
+        : locationError("No se pudo obtener tu ubicación"));
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
   }, []);
 
   const reset = useCallback(() => {
+    attempt.current?.abort();
     setState(initialState);
   }, []);
 
