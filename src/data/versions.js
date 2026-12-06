@@ -8,6 +8,17 @@
 
 export const VERSIONS = [
   {
+    version: "2.0",
+    date: "2026-12-06",
+    title: "Llegó Infocasa 2.0",
+    highlights: [
+      "Infocasa se renueva: menú nuevo con el logo al centro que te lleva al inicio, una flecha para volver a la página anterior y una tuerca con tus opciones.",
+      "Modo nocturno para todo el sitio, para navegar de noche con colores oscuros y más cómodos.",
+      "Buscá dibujando tu zona en el mapa o pintando barrios y localidades del NOA, y pasá del mapa al listado sin perder lo elegido.",
+      "Para estas fiestas, Infocasa se viste de Navidad: fondos que cambian con el momento del día, Papá Noel con la llave de tu nuevo hogar, nieve y música navideña que podés apagar cuando quieras.",
+    ],
+  },
+  {
     version: "1.12",
     date: "2026-12-06",
     title: "Buscá dibujando tu zona en el mapa",

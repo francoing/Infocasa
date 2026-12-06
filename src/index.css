@@ -560,17 +560,17 @@ html.dark .xmas-search::before {
   background-size: calc(100% - 147px * var(--xs) - 8px) calc(100% - 84px * var(--xs) - 8px);
 }
 
-/* Papá Noel (con la llave), grande, parado con los pies JUSTO en el borde inferior del hero
-   (límite con "Propiedades destacadas"; la guirnalda le pasa por delante de las botas).
-   Desde xl: a la izquierda del buscador (el borde derecho de Papá Noel sigue el inicio de la
-   columna del buscador en la grilla de 12 columnas de max-w-7xl). En pantallas chicas: abajo a la
-   izquierda, debajo del buscador (el hero suma ese alto abajo). */
+/* Papá Noel (con la llave), grande, en la esquina inferior DERECHA del hero, con los pies
+   JUSTO en el borde inferior (límite con "Propiedades destacadas"; la guirnalda le pasa por
+   delante de las botas, donde la imagen original está cortada). Desde xl el contenido del hero
+   le deja lugar a la derecha (padding-right = ancho de Papá Noel) para que no tape el buscador.
+   En pantallas chicas va abajo a la derecha, debajo del buscador (el hero suma ese alto). */
 .xmas-santa {
   --santa-h: clamp(220px, 42vw, 360px);
   position: absolute;
   z-index: 0;
   bottom: 0;
-  left: 0.75rem;
+  right: 0.75rem;
   height: var(--santa-h);
   width: auto;
   pointer-events: none;
@@ -582,12 +582,9 @@ html.dark .xmas-search::before {
   .theme-navidad .xmas-hero-content { padding-bottom: calc(clamp(220px, 42vw, 360px) + 1.5rem); }
 }
 @media (min-width: 1280px) {
-  .xmas-santa {
-    --cw: min(1280px, 100% - 6rem);
-    height: min(64%, 520px);
-    left: auto;
-    right: calc(100% - ((100% - var(--cw)) / 2 + (var(--cw) - 440px) * 7 / 12 + 280px) + 14px);
-  }
+  /* alto = 64% del hero (16:9 → 36vw), con tope; ancho = alto × 0,532 (proporción de la imagen) */
+  .xmas-santa { height: min(36vw, 520px); right: 1rem; }
+  .theme-navidad .xmas-hero-content { padding-right: calc(min(19.2vw, 277px) + 1.75rem); }
 }
 /* hijo directo = caja del buscador (HomeSearchBox; desde 1.12 es un div, antes el form) */
 .xmas-search > :not(img) {

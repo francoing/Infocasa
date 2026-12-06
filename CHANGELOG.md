@@ -5,6 +5,11 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 2.0 — 2026-12-06 · Infocasa 2.0
+- **Versión mayor pedida por el usuario** (2026-12-06): agrupa todo lo de la rama `feature/v1.10-navidad`, que nunca salió a producción por separado: 1.10 (tema navideño), 1.11 (modo nocturno, header nuevo, ajustes navideños) y 1.12 (entrega externa: búsqueda inteligente, áreas en el mapa, capas del NOA). Las secciones de abajo quedan como detalle técnico. En `/versiones` se suma la entrada pública 2.0 arriba de esas.
+- Papá Noel pasa a la esquina inferior derecha del hero (pies en el borde con "Propiedades destacadas"); desde xl el contenido del hero le reserva `padding-right` = su ancho (`min(19.2vw, 277px)`) para no tapar el buscador; alto `min(36vw, 520px)`. En pantallas chicas, abajo a la derecha debajo del buscador.
+- Versión: `package.json` 2.0.0, back `config/app.php` 2.0.
+
 ## 1.12 — 2026-12-06 · Búsqueda inteligente, áreas en el mapa y capas del NOA (entrega externa)
 - Incorpora la entrega técnica externa (repo `infocasa-entrega`, corte 05/12, base `799e84c` del 10/11) fusionada sobre `production`. Sin dependencias nuevas.
 - Explorar: `ExploreMap` + `AreaDrawingLayer`/`AreaControls`/`useMapAreaEditor` (polígono por puntos y a mano alzada), `LocalityPaintControls`/`useLocalityPaint` (pintar localidades/barrios), `TerritoryLayers`/`TerritoryControls`/`TerritorySearch`/`useTerritorySelection` + `noaTerritory.helpers` (6 provincias del NOA, GeoJSON en `public/geo/noa/` con `manifest.json`: fuentes, versión y huellas; conservar créditos). `useSearchArea` (back `search/areas*`), `useNoaCatalog`. El área (`areaToken`) viaja entre mapa y listado.

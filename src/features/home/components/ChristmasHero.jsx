@@ -49,7 +49,7 @@ export default function ChristmasHero({ s }) {
           <HeroScenes index={index} prev={prev} />
         </div>
         <span className="sr-only hidden xl:inline">{ALT}</span>
-        {/* Papá Noel grande, con los pies justo en el borde entre el fondo y "Propiedades destacadas" */}
+        {/* Papá Noel grande, abajo a la derecha, con los pies justo en el borde con "Propiedades destacadas" */}
         <img
           src="/img/navidad/papa-noel.webp"
           alt=""
@@ -74,7 +74,7 @@ export default function ChristmasHero({ s }) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="text-lg md:text-xl text-white max-w-xl xl:max-w-md 2xl:max-w-lg xmas-text-shadow"
+                className="text-lg md:text-xl text-white max-w-xl xmas-text-shadow"
               >
                 Registrate gratis y publicá tu propiedad en venta o alquiler · Generá el QR y descargá el cartel de punto Infocasa
               </motion.p>
