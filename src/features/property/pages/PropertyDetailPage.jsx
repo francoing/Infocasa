@@ -12,6 +12,7 @@ import PropertyVideos from "../components/detail/PropertyVideos";
 import PropertyTechnicalDetails from "../components/detail/PropertyTechnicalDetails";
 import PropertyPriceBox from "../components/detail/PropertyPriceBox";
 import PropertyContactForm from "../components/detail/PropertyContactForm";
+import MobileContactBar from "../components/detail/MobileContactBar";
 import { usePropertyDetail } from "@/hooks/usePropertyDetail";
 import { useRegisterQrScan } from "@/hooks/useRegisterQrScan";
 
@@ -70,9 +71,9 @@ export default function PropertyDetailPage() {
 
   return (
     <>
-      <div className="max-w-7xl mx-auto px-6 lg:px-12 py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-0 pb-6 md:py-10">
         {/* Breadcrumbs & Actions */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+        <div className="hidden md:flex flex-row justify-between items-center mb-8 gap-4">
           <div className="flex items-center gap-2 text-sm font-bold text-slate-400 min-w-0 w-full md:w-auto">
             <Link to="/" className="hidden sm:inline hover:text-blue-600 transition-colors flex-shrink-0">
               Inicio
@@ -112,12 +113,16 @@ export default function PropertyDetailPage() {
           images={images}
           hasPriceDrop={property.priceHistory?.length > 0}
           onOpen={openGallery}
+          onShare={() => navigate(`/share/${property.id}`, { state: { propertyTitle: property.title } })}
+          onFavorite={toggleFavorite}
+          isFavorited={property.isFavorited}
+          favoriteDisabled={loadingFavorite}
         />
 
         {/* Content Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           {/* Main Info */}
-          <div className="lg:col-span-8 space-y-10">
+          <div className="lg:col-span-8 space-y-8 md:space-y-10">
             <div>
               <div className="flex flex-wrap items-center gap-3 mb-4">
                 <span className="bg-blue-50 text-blue-600 font-black px-4 py-1.5 rounded-full text-xs uppercase tracking-wider border border-blue-100">
@@ -129,11 +134,15 @@ export default function PropertyDetailPage() {
                   </span>
                 )}
               </div>
-              <h1 className="text-4xl md:text-5xl font-black text-slate-900 leading-none tracking-tight mb-4">
+              <h1 className="text-[1.75rem] sm:text-4xl md:text-5xl font-black text-slate-900 leading-none tracking-tight mb-4">
                 {property.title}
               </h1>
               <div className="flex items-center gap-2 text-slate-500 font-semibold text-sm">
-                <MapPin className="w-5 h-5 text-slate-400" /> {property.location}
+                <MapPin className="w-5 h-5 text-slate-400 shrink-0" /> {property.location}
+              </div>
+              {/* En celular y tablet el precio va acá, arriba; en escritorio, en la columna derecha. */}
+              <div className="lg:hidden mt-5">
+                <PropertyPriceBox property={property} />
               </div>
             </div>
 
@@ -141,7 +150,7 @@ export default function PropertyDetailPage() {
 
             {/* Description */}
             <div className="space-y-4">
-              <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 uppercase tracking-tighter">
                 Descripción de la Propiedad
               </h2>
               <p className="text-slate-600 font-medium leading-relaxed whitespace-pre-line">
@@ -156,14 +165,14 @@ export default function PropertyDetailPage() {
             {/* Map Section */}
             <div className="space-y-4">
               <div className="flex justify-between items-end">
-                <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 uppercase tracking-tighter">
                   Ubicación
                 </h2>
                 <span className="text-xs font-semibold text-slate-400">
                   {property.publicPoint && (property.publicPoint.exact ? "Dirección exacta" : "Zona aproximada")}
                 </span>
               </div>
-              <div className="h-96 rounded-3xl overflow-hidden border border-slate-200 z-10 relative shadow-sm">
+              <div className="h-64 sm:h-96 rounded-3xl overflow-hidden border border-slate-200 z-10 relative shadow-sm">
                 {property.publicPoint ? (
                   <PropertyMap {...property.publicPoint} title={property.title} showExactAddress={property.publicPoint.exact} />
                 ) : <p className="p-4">Ubicación sin punto disponible</p>}
@@ -173,7 +182,9 @@ export default function PropertyDetailPage() {
 
           {/* Sidebar */}
           <div className="lg:col-span-4 space-y-6">
-            <PropertyPriceBox property={property} />
+            <div className="hidden lg:block">
+              <PropertyPriceBox property={property} />
+            </div>
             <PropertyContactForm
               publisher={publisher}
               formData={formData}
@@ -191,25 +202,29 @@ export default function PropertyDetailPage() {
 
         {/* Related/Suggested Properties */}
         {relatedProperties.length > 0 && (
-          <div className="mt-20 space-y-8 border-t border-slate-100 pt-16">
+          <div className="mt-12 md:mt-20 space-y-6 md:space-y-8 border-t border-slate-100 pt-10 md:pt-16">
             <div className="flex justify-between items-end">
               <div>
-                <h2 className="text-3xl font-black text-slate-900 uppercase tracking-tighter">
+                <h2 className="text-2xl md:text-3xl font-black text-slate-900 uppercase tracking-tighter">
                   Propiedades Sugeridas
                 </h2>
-                <p className="text-slate-500 font-medium mt-1">
+                <p className="hidden sm:block text-slate-500 font-medium mt-1">
                   Opciones recomendadas con características y ubicación similares.
                 </p>
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="-mx-4 px-4 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 pb-2 no-scrollbar md:mx-0 md:px-0 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible">
               {relatedProperties.map((prop) => (
-                <PropertyCard key={prop.id} property={prop} />
+                <div key={prop.id} className="snap-start shrink-0 w-[85%] sm:w-[60%] md:w-auto">
+                  <PropertyCard property={prop} />
+                </div>
               ))}
             </div>
           </div>
         )}
       </div>
+
+      <MobileContactBar property={property} publisher={publisher} />
 
       {/* Fullscreen Gallery Lightbox */}
       <AnimatePresence>

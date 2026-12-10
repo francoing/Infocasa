@@ -12,13 +12,13 @@ export default function PropertyPriceBox({ property }) {
   const lastDrop = property.priceHistory?.[property.priceHistory.length - 1];
 
   return (
-    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm space-y-4">
+    <div className="bg-white p-5 sm:p-8 rounded-3xl sm:rounded-[2.5rem] border border-slate-200 shadow-sm space-y-4">
       <div>
         <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">
           {PRICE_LABELS[property.operation] || "Precio de Venta"}
         </p>
         <div className="flex items-baseline gap-2">
-          <span className="text-4xl font-black text-slate-900">
+          <span className="text-3xl sm:text-4xl font-black text-slate-900">
             {symbol} {property.price.toLocaleString()}
             {property.operation === "Alquiler" && <span className="text-sm font-bold text-slate-500"> /mes</span>}
           </span>

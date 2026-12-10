@@ -8,6 +8,16 @@
 
 export const VERSIONS = [
   {
+    version: "2.3",
+    date: "2026-12-10",
+    title: "Infocasa más cómoda en el celular",
+    highlights: [
+      "Nueva barra de navegación abajo de la pantalla, al alcance del pulgar: Inicio, Buscar, Mapa, Publicar y tu panel a un toque.",
+      "En las propiedades, deslizá las fotos con el dedo, mirá el precio apenas entrás y consultá o llamá desde la barra de abajo sin buscar el formulario.",
+      "El inicio y tu panel ocupan menos lugar: el buscador aparece enseguida, las destacadas y las noticias se deslizan de costado y tus números se leen de un vistazo.",
+    ],
+  },
+  {
     version: "2.2",
     date: "2026-12-10",
     title: "Modo nocturno más cómodo de leer",

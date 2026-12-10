@@ -241,10 +241,10 @@ export default function DashboardPage() {
 
   return (
     <>
-      <div className="max-w-7xl mx-auto px-6 lg:px-12 py-12">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-6 md:py-12">
+        <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center mb-6 md:mb-10 gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900">Panel de Control</h1>
+            <h1 className="text-2xl md:text-3xl font-bold text-slate-900">Panel de Control</h1>
             <p className="text-slate-500">
               {isBuyer
                 ? `Bienvenido, ${user?.name}. Gestioná tus avisos y consultas.`
@@ -262,7 +262,7 @@ export default function DashboardPage() {
           )}
 
           {isBuyer && (
-            <Link to="/dashboard/search-alerts/create" className="bg-emerald-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-700 transition-all flex items-center gap-2 shadow-lg shadow-emerald-600/20">
+            <Link to="/dashboard/search-alerts/create" className="bg-emerald-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
               <Search className="w-5 h-5" /> Nuevo Aviso de Búsqueda
             </Link>
           )}

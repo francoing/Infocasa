@@ -126,7 +126,7 @@ export default function HomeNews() {
             </p>
           </div>
 
-          <div className="noticias-grid">
+          <div className="noticias-grid noticias-grid--carousel no-scrollbar">
             {Object.entries(NEWS).map(([id, noticia]) => (
               <div
                 key={id}

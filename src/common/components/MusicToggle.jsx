@@ -17,7 +17,7 @@ export default function MusicToggle() {
       aria-pressed={music}
       title={label}
       data-testid="music-toggle"
-      className="xmas-music-toggle fixed bottom-5 left-4 z-40 p-1 bg-transparent border-0 transition-transform hover:scale-110 active:scale-95"
+      className="xmas-music-toggle above-tabbar fixed bottom-5 left-4 z-40 p-1 bg-transparent border-0 transition-transform hover:scale-110 active:scale-95"
     >
       {music ? <Music className="w-7 h-7" /> : <VolumeX className="w-7 h-7" />}
     </button>

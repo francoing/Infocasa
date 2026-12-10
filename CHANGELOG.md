@@ -5,6 +5,15 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 2.3 — 2026-12-10 · Experiencia en celular renovada
+- Bug-card `specs/ui/celular/bug-experiencia-celular.md`.
+- Navegación: `common/components/MobileTabBar` (md:hidden, fija abajo con `env(safe-area-inset-bottom)`, 5 pestañas por rol desde `lib/mobileNav.js`: visitante / anunciante / comprador; oculta en `/property/`, `/dashboard/properties/`, `/dashboard/guia/`, `/login`, `/register`). `Layout` reserva su alto; `WhatsAppButton` flotante, `MusicToggle` y `ToastContainer` suben con `.above-tabbar`. `index.html`: `viewport-fit=cover` + `theme-color`.
+- Home: título más chico y subtítulo oculto en celular (buscador en la primera pantalla), `FeaturedProperties` y `HomeNews` como carrusel con scroll-snap, `HomeBenefits` en 2 columnas, `HomeCTA` compacto. Footer en 2 columnas.
+- Ficha: `PropertyGalleryGrid` con `MobileGallery` (carrusel a todo el ancho, contador, Compartir/Guardar sobre la foto), breadcrumb oculto en celular, `PropertyPriceBox` arriba (lg:hidden) y barra fija `detail/MobileContactBar` (precio corto, Llamar con `useContactTracking("phone")` si hay teléfono, Consultar → `#contactar` + foco). Relacionadas en carrusel.
+- Panel: `DashboardStats`/`OwnerStatsPanel` compactos en 2 columnas, `DashboardTabs` deslizables, `SellerHeaderActions` en grilla, filtros de `PropertiesTab` en 2 columnas. `PropertyCard` con padding/tipos responsive.
+- Test nuevo `components/MobileNavigation` (10). `dark-mode.css` suma `active:text-slate-900`.
+- Versión: `package.json` 2.3.0, back `config/app.php` 2.3.
+
 ## 2.2 — 2026-12-10 · Modo nocturno: paleta semántica por función
 - Bug-card `specs/ui/modo-nocturno/bug-paleta-modo-nocturno.md` (inventario de elementos por función y tabla de tokens).
 - Nueva hoja `src/styles/dark-mode.css` (importada en `main.jsx` después de `index.css`); reemplaza la capa `html.dark` que estaba al final de `index.css` (eliminada). Tokens `--ic-*` por función: superficies (`bg` #0a0a0a, `surface` #1f1f1f, `surface-sunken/raised/strong`, `overlay`), texto (`text`, `text-2..4`, `text-on-light`), bordes, botón invertido, marca (`brand`, `brand-text` #ff5a66, `brand-soft`, `brand-border`) y estados (`danger/success/warning/info` × `text/soft/border`).

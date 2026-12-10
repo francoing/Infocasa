@@ -61,12 +61,12 @@ export default function ChristmasHero({ s }) {
           decoding="async"
         />
         <div className="xmas-hero-content">
-          <div className="max-w-7xl mx-auto w-full grid grid-cols-1 xl:grid-cols-12 gap-10 items-center text-left">
+          <div className="max-w-7xl mx-auto w-full grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-10 items-center text-left">
             <div className="xl:col-span-7 space-y-5 xl:pt-[12%]">
               <motion.h1
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-4xl md:text-5xl 2xl:text-6xl font-black text-white leading-tight xmas-text-shadow"
+                className="text-[2rem] sm:text-4xl md:text-5xl 2xl:text-6xl font-black text-white leading-tight xmas-text-shadow"
               >
                 Encontrá tu próximo <br className="hidden md:block" /> hogar con <span className="xmas-gold-text">Infocasa</span>
               </motion.h1>
@@ -74,7 +74,7 @@ export default function ChristmasHero({ s }) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="text-lg md:text-xl text-white max-w-xl xmas-text-shadow"
+                className="hidden sm:block text-lg md:text-xl text-white max-w-xl xmas-text-shadow"
               >
                 Registrate gratis y publicá tu propiedad en venta o alquiler · Generá el QR y descargá el cartel de punto Infocasa
               </motion.p>

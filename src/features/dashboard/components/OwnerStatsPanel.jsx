@@ -20,12 +20,12 @@ const TREND_STYLE = {
 function StatTile({ icon, iconClass, title, metric, days, detail }) {
   const { cls, Icon } = TREND_STYLE[changeTrend(metric?.change)];
   return (
-    <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+    <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm">
       <div className="flex items-center gap-3 mb-3">
         <div className={`p-3 rounded-xl ${iconClass}`}>{icon}</div>
         <span className="text-slate-600 font-medium leading-snug">{title}</span>
       </div>
-      <div className="text-4xl font-black text-slate-900">{metric?.current ?? 0}</div>
+      <div className="text-3xl sm:text-4xl font-black text-slate-900">{metric?.current ?? 0}</div>
       <p className={`mt-2 flex items-center gap-1.5 text-sm font-bold ${cls}`}>
         <Icon className="w-4 h-4" /> {changeText(metric?.change ?? 0, days)}
       </p>
@@ -94,7 +94,7 @@ export default function OwnerStatsPanel() {
   const tip = noViewsTip(stats?.published_without_views ?? 0);
 
   return (
-    <section className="mb-10 space-y-6" aria-labelledby="owner-stats-title">
+    <section className="mb-6 md:mb-10 space-y-4 md:space-y-6" aria-labelledby="owner-stats-title">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 id="owner-stats-title" className="text-2xl font-bold text-slate-900">Cómo les va a tus propiedades</h2>
@@ -123,7 +123,7 @@ export default function OwnerStatsPanel() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
             <StatTile
               icon={<Eye className="w-6 h-6" />}
               iconClass="bg-blue-50 text-blue-600"

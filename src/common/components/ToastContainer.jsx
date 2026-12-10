@@ -29,7 +29,7 @@ const ToastContainer = () => {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-[9999] flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4 sm:px-0">
+    <div className="above-tabbar fixed bottom-5 right-5 z-[9999] flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4 sm:px-0">
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.div

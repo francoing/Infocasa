@@ -98,7 +98,7 @@ html.dark :is(.text-slate-700, .text-gray-700, .text-\[\#4a4a49\]\/85, .text-\[\
 html.dark :is(.text-slate-600, .text-gray-600, .text-slate-500, .text-gray-500,
   .text-\[\#4a4a49\]\/75, .text-\[\#4a4a49\]\/70, .text-\[\#4a4a49\]\/60) { color: var(--ic-text-3); }
 html.dark :is(.text-slate-400, .text-gray-400) { color: var(--ic-text-4); }
-html.dark :is(.hover\:text-slate-900:hover, .hover\:text-slate-800:hover, .hover\:text-slate-700:hover) { color: #ffffff; }
+html.dark :is(.hover\:text-slate-900:hover, .hover\:text-slate-800:hover, .hover\:text-slate-700:hover, .active\:text-slate-900:active) { color: #ffffff; }
 html.dark .hover\:text-slate-600:hover { color: var(--ic-text-2); }
 /* Menú de usuario y menú lateral del header (grises propios de la marca) */
 html.dark :is(.text-\[\#1a1a1a\]\/85, .text-\[\#4a4a49\]\/90) { color: var(--ic-text-2); }

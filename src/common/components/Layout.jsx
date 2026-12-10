@@ -6,6 +6,7 @@ import { CURRENT_VERSION } from "../../data/versions";
 import WhatsAppButton from "./WhatsAppButton";
 import EmailVerificationBanner from "./EmailVerificationBanner";
 import SiteHeader from "./SiteHeader";
+import MobileTabBar from "./MobileTabBar";
 import ChristmasEffects from "./ChristmasEffects";
 import { isChristmasThemeActive } from "../../lib/seasonalTheme";
 import { scrollHomeToTop } from "../../lib/scrollHomeToTop";
@@ -21,7 +22,7 @@ export default function Layout({ children }) {
   const xmas = isChristmasThemeActive();
 
   return (
-    <div className={cn("flex flex-col min-h-screen", xmas && "theme-navidad")}>
+    <div className={cn("flex flex-col min-h-screen pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0", xmas && "theme-navidad")}>
       <SiteHeader />
       <main className="flex-grow pt-16 lg:pt-20">
         <EmailVerificationBanner />
@@ -29,6 +30,7 @@ export default function Layout({ children }) {
       </main>
       <Footer />
       <WhatsAppButton />
+      <MobileTabBar />
       {xmas && <ChristmasEffects />}
     </div>
   );
@@ -51,8 +53,8 @@ function Footer() {
       <div className="h-1.5 w-full" style={{ background: BRAND.gold }} />
       <div className="h-1 w-full" style={{ background: BRAND.red }} />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[2fr_repeat(3,1fr)] gap-12 px-12 py-16 max-w-7xl mx-auto w-full">
-        <div className="md:col-span-2 lg:col-span-1 text-center lg:text-left">
+      <div className="grid grid-cols-2 lg:grid-cols-[2fr_repeat(3,1fr)] gap-8 md:gap-12 px-6 md:px-12 py-10 md:py-16 max-w-7xl mx-auto w-full">
+        <div className="col-span-2 lg:col-span-1 text-center lg:text-left">
           <div className="mb-4 flex justify-center lg:justify-start">
             <Link to="/" onClick={scrollHomeToTop} className="rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Ir al inicio">
               <FooterLogo size="text-2xl" />
@@ -112,7 +114,7 @@ function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/10 px-12 py-6 max-w-7xl mx-auto w-full">
+      <div className="border-t border-white/10 px-6 md:px-12 py-6 max-w-7xl mx-auto w-full">
         <p className="text-xs text-slate-400 font-medium text-center">
           © 2026 Infocasa. Todos los derechos reservados. ·{" "}
           <Link to="/versiones" className="hover:text-[#ffda31] transition-colors">

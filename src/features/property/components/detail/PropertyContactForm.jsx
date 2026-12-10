@@ -24,7 +24,7 @@ export default function PropertyContactForm({
   const phoneDigits = `${publisher?.phoneArea ?? ""}${publisher?.phoneNumber ?? ""}`.replace(/[^\d]/g, "");
 
   return (
-    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm space-y-6">
+    <div id="contactar" className="scroll-mt-24 bg-white p-5 sm:p-8 rounded-3xl sm:rounded-[2.5rem] border border-slate-200 shadow-sm space-y-6">
       <h3 className="text-xl font-black text-slate-900 uppercase tracking-tighter">Contactar Anunciante</h3>
 
       {publisher && (

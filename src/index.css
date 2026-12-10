@@ -671,3 +671,32 @@ html.dark .xmas-search::before {
   .xmas-snowfall { display: none; }
 }
 
+
+/* ============================================================
+   CELULAR (v2.3): botones flotantes por encima de la barra inferior (MobileTabBar)
+   ============================================================ */
+@media (max-width: 767px) {
+  .above-tabbar { bottom: calc(4.75rem + env(safe-area-inset-bottom)) !important; }
+}
+/* Filas deslizables sin barra de scroll visible (carruseles en celular). */
+.no-scrollbar { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+/* Noticias del home en celular: fila deslizable (asoma la siguiente) en vez de lista larga. */
+@media (max-width: 767px) {
+  .noticias-grid--carousel {
+    display: flex;
+    max-width: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    margin-inline: -24px;
+    padding: 0 24px 8px;
+    gap: 12px;
+  }
+  .noticias-grid--carousel > .noticia-card {
+    flex: none;
+    width: min(80vw, 320px);
+    scroll-snap-align: start;
+  }
+  .noticias-section .section-header { margin-bottom: 20px; }
+}
