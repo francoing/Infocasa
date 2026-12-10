@@ -45,7 +45,7 @@ export function TerritoryTrail({ catalog, selection, province, selectedPlace, on
   const locality = catalog.places.data?.find((place) => place.id === selection.locality);
   const detailHint = locality && !locality.bounds ? "Localidad sin contorno publicado" : "";
 
-  return <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-1.5 sm:px-5">
+  return <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5">
     <div className="min-w-0 grow basis-full sm:basis-0">
       {province ? <nav aria-label="Zona del mapa" className="flex flex-wrap items-center gap-x-1.5 text-xs text-slate-600">
         {items.map(([key, id, name], index) => <React.Fragment key={key}>
@@ -77,21 +77,24 @@ export default function TerritoryControls({ catalog, selection, onSelect, disabl
     ? `${place.name} · ${departmentNames.get(place.department)}` : place.name;
   const pending = disabled || !province || catalog.places.isPending;
   const provinces = ordered(catalog.manifest.data?.provinces ?? []);
+  const failed = [catalog.manifest, catalog.provinces, catalog.places, catalog.boundaries, catalog.localities]
+    .filter((query) => query.isError && query.isEnabled !== false);
+  const retrying = failed.some((query) => query.isFetching);
 
   return (
-    <div className="relative z-10 space-y-3 border-b border-slate-200 bg-slate-50/80 px-3 py-2.5 sm:px-4">
-      <div className="explore-map-toolbar flex flex-col gap-2.5">
+    <div className="relative z-10 space-y-3 px-3 py-3 sm:px-4 sm:py-4">
+      <div className="flex flex-col gap-2.5">
         <div className="flex min-w-0 flex-1 items-start gap-2.5">
           <TerritorySearch kinds={mapKinds} manifest={catalog.manifest.data} disabled={disabled || catalog.manifest.isError}
-            selected={selectedPlace} onPick={onPickPlace} onClear={onClearPlace} />
+            selected={selectedPlace} onPick={onPickPlace} onClear={onClearPlace} placeholder="Buscá un lugar" />
           <button type="button" onClick={() => setShowLayers((previous) => !previous)} disabled={disabled}
             aria-expanded={showLayers} aria-controls={controlsId}
-            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 focus-visible:outline-red-700 disabled:opacity-60 sm:px-3">
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-200 focus-visible:outline-red-700 disabled:opacity-60 sm:px-3">
             <Layers size={16} aria-hidden="true" /> Capas<span className="hidden sm:inline"> y zonas</span>
             <ChevronDown size={14} aria-hidden="true" className={showLayers ? "rotate-180" : ""} />
           </button>
         </div>
-        {children && <div className="explore-map-tools border-t border-slate-200 pt-2.5">
+        {children && <div className="border-t border-slate-200 pt-2.5">
           {children}
         </div>}
       </div>
@@ -104,8 +107,12 @@ export default function TerritoryControls({ catalog, selection, onSelect, disabl
         <TerritorySelect label="Localidad" value={locality} onChange={(value) => onSelect("locality", value)}
           options={ordered(localities)} empty="Todas" disabled={pending} optionLabel={localityLabel} />
       </div>
-      {[catalog.manifest, catalog.provinces, catalog.places, catalog.boundaries, catalog.localities].some((query) => query.isError) && (
-        <p role="status" className="text-xs text-rose-800">Parte del catálogo territorial no se pudo cargar. Recargá la página para reintentar.</p>
+      {failed.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-2 text-xs text-rose-800">
+          <p role="status">{retrying ? "Reintentando la carga territorial…" : "Parte del catálogo territorial no se pudo cargar."}</p>
+          <button type="button" disabled={retrying} className="min-h-7 font-semibold underline disabled:opacity-60"
+            onClick={() => failed.forEach((query) => void query.refetch())}>Reintentar</button>
+        </div>
       )}
     </div>
   );

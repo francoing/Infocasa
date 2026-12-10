@@ -1,4 +1,9 @@
-import MOCK_PROPERTIES from "../data/properties.js";
+import MOCK_PROPERTIES, { publicMockPoint } from "../data/properties.js";
+import { normalized } from "../../features/explore/components/noaTerritory.helpers.js";
+
+import { matchesMockArea } from "./searchAreas.js";
+
+const neighborhoodKey = (name) => normalized(name).replace(/^barrio /, "");
 
 /**
  * Parsea la query string de un endpoint tipo "/properties/search?city=...&operation=..."
@@ -31,11 +36,11 @@ function filterProperties(endpoint) {
 
   // Filtro por ciudad
   if (filters.city) {
-    const cityLower = filters.city.toLowerCase().trim();
+    const cityLower = normalized(filters.city);
     results = results.filter(
       (p) =>
-        (p.location?.city || "").toLowerCase().includes(cityLower) ||
-        (typeof p.location === "string" && p.location.toLowerCase().includes(cityLower))
+        normalized(p.location?.city).includes(cityLower) ||
+        (typeof p.location === "string" && normalized(p.location).includes(cityLower))
     );
   }
 
@@ -86,10 +91,14 @@ function filterProperties(endpoint) {
   if (filters.features?.length) {
     results = results.filter((p) => filters.features.every((name) => p.features?.some((item) => item.name === name)));
   }
-  for (const field of ["province", "department", "neighborhood"]) {
-    if (filters[field]) results = results.filter((p) =>
-      (p.location?.[field] || "").toLowerCase().includes(filters[field].toLowerCase())
-    );
+  for (const field of ["province", "department"]) {
+    if (filters[field]) results = results.filter((p) => normalized(p.location?.[field]) === normalized(filters[field]));
+  }
+  if (filters.neighborhood) {
+    results = results.filter((p) => filters.exact_neighborhood === "1"
+      ? normalized(p.location?.city) === normalized(filters.city)
+        && neighborhoodKey(p.location?.neighborhood) === neighborhoodKey(filters.neighborhood)
+      : normalized(p.location?.neighborhood).includes(normalized(filters.neighborhood)));
   }
   for (const field of ["rooms", "bedrooms"]) {
     const min = filters[`${field}_min`];
@@ -97,7 +106,7 @@ function filterProperties(endpoint) {
     if (min) results = results.filter((p) => p.dimensions?.[field] >= Number(min));
     if (max) results = results.filter((p) => p.dimensions?.[field] <= Number(max));
   }
-  return results;
+  return filters.area_token ? results.filter((p) => matchesMockArea(filters.area_token, publicMockPoint(p))) : results;
 }
 
 export function searchProperties(endpoint) {
@@ -134,7 +143,7 @@ export function searchProperties(endpoint) {
 export function mapProperties(endpoint) {
   return {
     data: filterProperties(endpoint).map((p) => {
-      const point = p.show_exact_address ? p.coordinates : p.location;
+      const point = publicMockPoint(p);
       return {
         id: p.id,
         title: p.title,

@@ -52,6 +52,19 @@ export const clusterIcon = L.divIcon({
   iconAnchor: [22, 22],
 });
 
+const compactIcon = (hitSize, className, text = "") => L.divIcon({
+  className: "infocasa-property-target",
+  html: `<span class="${className}">${text}</span>`,
+  iconSize: [hitSize, hitSize],
+  iconAnchor: [hitSize / 2, hitSize / 2],
+  popupAnchor: [0, -12],
+});
+
+export const exploreMarkerIcon = compactIcon(32, "infocasa-property-dot");
+export const exploreApproxIcon = compactIcon(32, "infocasa-property-dot infocasa-property-dot--approx");
+export const makeExploreClusterIcon = (count) =>
+  compactIcon(38, "infocasa-property-cluster", count > 99 ? "99+" : count);
+
 const formatPrice = (price, currency) => {
   const symbol = currency === "USD" ? "U$D" : "$";
   return `${symbol} ${Number(price).toLocaleString("es-AR")}`;

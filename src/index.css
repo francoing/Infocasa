@@ -671,99 +671,128 @@ html.dark .xmas-search::before {
   .xmas-snowfall { display: none; }
 }
 
+
 /* ============================================================
-   MODO NOCTURNO (clase `dark` en <html>; ver src/lib/colorScheme.js)
-   Capa global sobre las utilidades de color más usadas, así todo el sitio
-   pasa a oscuro sin tocar cada componente. Las fotos y mapas no se tocan.
+   CELULAR (v2.3): botones flotantes por encima de la barra inferior (MobileTabBar)
    ============================================================ */
-html.dark {
-  /* negro y grises neutros (sin tinte azul) */
-  --ic-bg: #0a0a0a;
-  --ic-surface: #171717;
-  --ic-surface-2: #212121;
-  --ic-surface-3: #2c2c2c;
-  --ic-border: #333333;
-  --ic-border-soft: #262626;
-  --ic-text: #ededed;
-  --ic-text-2: #d4d4d4;
-  --ic-text-3: #a8a8a8;
-  --ic-text-4: #808080;
+@media (max-width: 767px) {
+  .above-tabbar { bottom: calc(4.75rem + env(safe-area-inset-bottom)) !important; }
 }
-html.dark body { background-color: var(--ic-bg); color: var(--ic-text); }
-
-html.dark .bg-white,
-html.dark .glass-card { background-color: var(--ic-surface); }
-html.dark .bg-white\/95,
-html.dark .bg-white\/90 { background-color: rgba(23, 23, 23, 0.94); }
-html.dark .bg-slate-50,
-html.dark .bg-slate-50\/50,
-html.dark .bg-gray-50 { background-color: var(--ic-bg); }
-html.dark .bg-slate-100 { background-color: var(--ic-surface-2); }
-html.dark .bg-slate-200,
-html.dark .bg-slate-300 { background-color: var(--ic-surface-3); }
-html.dark .bg-blue-50,
-html.dark .bg-blue-50\/50,
-html.dark .bg-blue-50\/30,
-html.dark .bg-blue-100 { background-color: rgba(255, 0, 25, 0.14); }
-html.dark .to-white { --tw-gradient-to: var(--ic-surface) var(--tw-gradient-to-position); }
-
-html.dark .text-slate-900,
-html.dark .text-slate-800,
-html.dark .text-gray-900,
-html.dark .text-gray-800 { color: var(--ic-text); }
-html.dark .text-slate-700,
-html.dark .text-gray-700 { color: var(--ic-text-2); }
-html.dark .text-slate-600,
-html.dark .text-gray-600 { color: var(--ic-text-3); }
-html.dark .text-slate-500,
-html.dark .text-gray-500 { color: var(--ic-text-3); }
-html.dark .text-slate-400,
-html.dark .text-gray-400 { color: var(--ic-text-4); }
-html.dark .text-blue-700,
-html.dark .text-blue-800 { color: #ff6b78; }
-
-html.dark .border-slate-100,
-html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--ic-border-soft); }
-html.dark .border-slate-200,
-html.dark .border-slate-200\/50,
-html.dark .border-slate-300,
-html.dark .border-gray-200 { border-color: var(--ic-border); }
-html.dark .border-blue-100,
-html.dark .border-blue-200 { border-color: rgba(255, 0, 25, 0.35); }
-
-html.dark .hover\:bg-slate-50:hover,
-html.dark .hover\:bg-slate-100:hover { background-color: var(--ic-surface-2); }
-html.dark .hover\:text-slate-900:hover,
-html.dark .hover\:text-slate-800:hover { color: #ffffff; }
-
-html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-html.dark select,
-html.dark textarea {
-  background-color: var(--ic-bg);
-  color: var(--ic-text);
-  border-color: var(--ic-border);
+/* Filas deslizables sin barra de scroll visible (carruseles en celular). */
+.no-scrollbar { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+/* Noticias del home en celular: fila deslizable (asoma la siguiente) en vez de lista larga. */
+@media (max-width: 767px) {
+  .noticias-grid--carousel {
+    display: flex;
+    max-width: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    margin-inline: -24px;
+    padding: 0 24px 8px;
+    gap: 12px;
+  }
+  .noticias-grid--carousel > .noticia-card {
+    flex: none;
+    width: min(80vw, 320px);
+    scroll-snap-align: start;
+  }
+  .noticias-section .section-header { margin-bottom: 20px; }
 }
-html.dark input::placeholder,
-html.dark textarea::placeholder { color: var(--ic-text-4); }
 
+/* ── Carrusel de logos de inmobiliarias del Home (v2.4) ──────────────────────── */
+.agency-logos-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.agency-logos-track {
+  display: flex;
+  gap: 2rem;
+  width: max-content;
+  animation: agency-logos-scroll 60s linear infinite;
+}
+.agency-logos-viewport:hover .agency-logos-track,
+.agency-logos-viewport:focus-within .agency-logos-track { animation-play-state: paused; }
+@keyframes agency-logos-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - 1rem)); }
+}
+/* Fondo blanco fijo (también en modo nocturno): muchos logos vienen con fondo blanco. */
+.agency-logo-chip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 7.5rem;
+  height: 4rem;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+  background-color: #fff;
+  filter: grayscale(1);
+  opacity: 0.65;
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+.agency-logo-chip:hover { filter: none; opacity: 1; }
+.agency-logo-chip img { max-width: 100%; max-height: 100%; object-fit: contain; }
+html.dark .agency-logo-chip { opacity: 0.55; }
+@media (prefers-reduced-motion: reduce) {
+  .agency-logos-track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; }
+  .agency-logos-track > [aria-hidden="true"] { display: none; }
+}
 
-/* Noticias del home (estilos propios arriba, con colores fijos) en modo nocturno */
-html.dark .noticias-section { background: var(--ic-bg); }
-html.dark .noticias-section .section-header h2,
-html.dark .noticia-header h3,
-html.dark .noticia-modal-body h2 { color: var(--ic-text); }
-html.dark .noticias-subtitle,
-html.dark .noticia-descripcion,
-html.dark .noticia-fuente,
-html.dark .noticia-modal-close,
-html.dark .noticia-modal-body .modal-meta,
-html.dark .noticia-modal-body .modal-texto p { color: var(--ic-text-3); }
-html.dark .noticia-card,
-html.dark .noticia-modal-content { background: var(--ic-surface); border-color: var(--ic-border); }
-html.dark .noticia-footer,
-html.dark .noticia-modal-body .modal-meta { border-color: var(--ic-border); }
+/* Home (entrega de rediseño, v2.5): el documento maneja el scroll; una pantalla baja puede
+   agrandar la sección de apertura. */
+/* Let the document own scrolling. A short viewport may grow the opening section. */
+.home-opening {
+  min-height: calc(100svh - 4rem);
+}
+.home-opening-title {
+  font-size: clamp(1.8rem, 6vw, 3.5rem);
+}
+.home-opening-description {
+  font-size: clamp(.92rem, 2.4vw, 1.15rem);
+}
+@media (min-width: 1024px) {
+  .home-opening {
+    min-height: calc(100svh - 5rem);
+  }
+  .home-opening-title {
+    font-size: clamp(2.5rem, 4.3vw, 3.75rem);
+  }
+}
+@media (max-height: 640px) {
+  .home-opening {
+    padding-block: .75rem;
+  }
+  .home-search-card {
+    padding: .75rem;
+  }
+  .home-search-modes {
+    margin-bottom: .5rem;
+  }
+  .home-search-form > :not([hidden]) ~ :not([hidden]) {
+    margin-top: .375rem;
+  }
+}
+@media (min-width: 1024px) and (max-height: 640px) {
+  .home-search-card {
+    margin-inline-end: 1.75rem;
+  }
+}
 
-/* Fondo de Login / Registro / contraseñas en modo nocturno */
-html.dark .hero-gradient {
-  background: radial-gradient(circle at 0% 0%, rgba(255, 0, 25, 0.1) 0%, var(--ic-bg) 50%);
+@media (max-height: 570px) {
+  .home-opening.hero-bg-mockup {
+    padding-block: .5rem;
+  }
+  .home-opening .home-search-card {
+    padding: .625rem;
+  }
+  .home-search-card .home-search-modes {
+    margin-bottom: .375rem;
+  }
+  .home-search-card .home-search-form > :not([hidden]) ~ :not([hidden]) {
+    margin-top: .25rem;
+  }
 }

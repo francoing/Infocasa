@@ -3,10 +3,10 @@ import { Home, MessageSquare, Heart } from "lucide-react";
 import PlanStatusCard from "@/common/components/PlanStatusCard";
 
 const StatCard = ({ icon, iconClass, label, value }) => (
-  <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-4">
-    <div className={`p-4 rounded-2xl ${iconClass}`}>{icon}</div>
+  <div className="bg-white p-4 md:p-6 rounded-2xl md:rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+    <div className={`self-start sm:self-auto p-3 sm:p-4 rounded-xl sm:rounded-2xl ${iconClass}`}>{icon}</div>
     <div>
-      <span className="text-slate-500 font-medium block">{label}</span>
+      <span className="text-sm sm:text-base text-slate-500 font-medium block">{label}</span>
       <div className="text-3xl font-black text-slate-900 mt-1">{value}</div>
     </div>
   </div>
@@ -30,7 +30,7 @@ export default function DashboardStats({
 
   if (isBuyer) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+      <div className="grid grid-cols-2 gap-3 md:gap-8 mb-6 md:mb-10">
         <StatCard
           icon={<Heart className="w-8 h-8 fill-rose-500 text-rose-600" />}
           iconClass="bg-rose-50 text-rose-600"
@@ -48,7 +48,7 @@ export default function DashboardStats({
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-10">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-8 mb-6 md:mb-10">
       <div className="lg:col-span-4">
         {userPlan ? (
           <PlanStatusCard 
@@ -73,18 +73,18 @@ export default function DashboardStats({
           </div>
         )}
       </div>
-      <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-          <div className="flex items-center gap-4 mb-4">
+      <div className="lg:col-span-8 grid grid-cols-2 gap-3 md:gap-6">
+        <div className="bg-white p-4 md:p-6 rounded-2xl md:rounded-3xl border border-slate-200 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-2 sm:mb-4">
             <div className="p-3 bg-blue-50 text-blue-600 rounded-xl"><Home className="w-6 h-6" /></div>
-            <span className="text-slate-500 font-medium">Propiedades Totales</span>
+            <span className="text-sm sm:text-base text-slate-500 font-medium">Propiedades Totales</span>
           </div>
           <div className="text-3xl font-bold text-slate-900">{properties.length}</div>
         </div>
-        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-          <div className="flex items-center gap-4 mb-4">
+        <div className="bg-white p-4 md:p-6 rounded-2xl md:rounded-3xl border border-slate-200 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-2 sm:mb-4">
             <div className="p-3 bg-green-50 text-green-600 rounded-xl"><MessageSquare className="w-6 h-6" /></div>
-            <span className="text-slate-500 font-medium">Consultas Recibidas</span>
+            <span className="text-sm sm:text-base text-slate-500 font-medium">Consultas Recibidas</span>
           </div>
           <div className="text-3xl font-bold text-slate-900">{leads.length}</div>
         </div>

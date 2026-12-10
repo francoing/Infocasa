@@ -2,7 +2,7 @@ import React, { useId, useMemo } from "react";
 import TerritorySearch from "../../explore/components/TerritorySearch";
 import { indexTerritory, territoryAreaToken } from "../../explore/components/noaTerritory.helpers";
 import { inventoryPlaces, localityAreaToken, locationMatches } from "../marketplaceLocation.helpers";
-import { departmentOption, deriveLocationOptions, CONDITION_OPTIONS, OPERATION_OPTIONS } from "../search.helpers";
+import { departmentOption, deriveLocationOptions, CONDITION_OPTIONS } from "../search.helpers";
 import { useNoaManifest, useNoaPlaceSearch } from "../../../hooks/useNoaCatalog";
 
 const control = "min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700";
@@ -141,7 +141,6 @@ function LocationFields({ form, setField, locations }) {
 function PropertyFields({ form, setField, propertyTypes }) {
   const legacyType = propertyTypes.find((type) => type.name?.toLowerCase() === form.type?.toLowerCase());
   return <>
-    <SelectField label="Operación" {...bind(form, setField, "operation")} options={OPERATION_OPTIONS} />
     <SelectField label="Tipo de propiedad" {...bind(form, setField, "propertyTypeId")}
       value={form.propertyTypeId || legacyType?.id || ""} options={recordOptions(propertyTypes, "Todos los tipos")} />
     <MinimumField label="Ambientes (mín.)" {...bind(form, setField, "roomsMin")} />

@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNoaCatalog } from "../../../hooks/useNoaCatalog";
 import { mapTarget } from "./TerritoryLayers";
-import { territoryAreaToken, territorySelection } from "./noaTerritory.helpers";
+import { normalized, territoryAreaToken, territorySelection } from "./noaTerritory.helpers";
 
 const noSelection = { province: "", department: "", government: "", locality: "", neighborhood: "", layer: "" };
 const emptyPlaces = [];
 
 function updateTerritory(previous, key, value) {
-  const selection = { ...previous, paintedFocus: false };
+  const selection = { ...previous, paintedFocus: false, filterFocus: false };
   if (key === "overview") return { ...noSelection, overview: true };
   if (key === "province") return { ...noSelection, province: value, layer: value ? "departments" : "" };
   if (key === "department") return { ...selection, department: value, government: "", locality: "", neighborhood: "", layer: value ? "localities" : "departments" };
@@ -16,13 +16,24 @@ function updateTerritory(previous, key, value) {
   return { ...selection, [key]: value };
 }
 
-export function useTerritorySelection({ focus, area, areaToken, officialArea, paintedArea, drawing }) {
+export function useTerritorySelection({ focus, area, areaToken, officialArea, paintedArea, drawing, filterProvince }) {
   const [selection, setSelection] = useState(noSelection);
   const [selectedPlace, setSelectedPlace] = useState(null);
   const [focusRevision, setFocusRevision] = useState(0);
   const catalog = useNoaCatalog(selection);
   const provinces = catalog.manifest.data?.provinces ?? emptyPlaces;
   const province = provinces.find((item) => item.id === selection.province);
+  const filteredProvinceId = filterProvince
+    ? provinces.find((item) => normalized(item.name) === normalized(filterProvince))?.id : "";
+  useEffect(() => {
+    setSelection((previous) => {
+      if (filteredProvinceId) {
+        return { ...noSelection, province: filteredProvinceId, layer: "departments", filterFocus: true };
+      }
+      return previous.filterFocus ? noSelection : previous;
+    });
+    if (filteredProvinceId) setSelectedPlace(null);
+  }, [filteredProvinceId, filterProvince]);
   const places = catalog.places.data ?? emptyPlaces;
   const detail = selectedPlace ?? places.find((place) => place.id === selection.locality);
   const target = useMemo(() => mapTarget({

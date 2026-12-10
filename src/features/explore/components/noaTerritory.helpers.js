@@ -56,7 +56,8 @@ export function indexTerritory(provinces, places, additional = []) {
     const provinceName = place.provinceName ?? byId.get(place.province)?.name;
     const departmentName = place.departmentName ?? byId.get(place.department)?.name;
     const localityName = place.localityName ?? byId.get(place.locality)?.name;
-    const matchKey = [place.kind, name, provinceName, departmentName, localityName].map(normalized).join("|");
+    const identity = place.kind === "neighborhood" ? name.replace(/^barrio /, "") : name;
+    const matchKey = [place.kind, identity, provinceName, place.kind === "neighborhood" ? "" : departmentName, localityName].map(normalized).join("|");
     if (place.inventory && geography.has(matchKey)) return [];
     geography.add(matchKey);
     seen.add(key);

@@ -5,6 +5,44 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 2.5 — 2026-12-10 · Rediseño de filtros, mapa y marketplace (2ª entrega externa)
+- Incorpora el nuevo corte de la entrega externa (`infocasa-entrega-redise-o-filtros-mapa-marketplace`, 10/12). Solo cambia el front respecto del corte integrado en 1.12; el back de la entrega no cambió. Sin dependencias nuevas.
+- Búsqueda: `SearchModeControls` (operación Comprar/Alquilar/Temporario + otras, modo de búsqueda), `SearchFilters`/`SearchFilterFields` rediseñados (reemplazan `MarketplaceFilters`, eliminado), `useDraftResultCount` (total previo antes de aplicar, pide 1 página), `TextPropertySearch` y `marketplaceLocation.helpers` ajustados.
+- Explorar: `ExploreFilterControls` (accesos rápidos a filtros), `useMapResultCount` + `visibleMapProperties` (conteo por zona visible/área/territorio), cambios en `ExploreMap`, `AreaControls`, `LocalityPaintControls`, `Territory*`, `noaTerritory.helpers`, `explore-map.css`.
+- Home: `HomeSearchBox`, `useHomeSearch`, `homeLocation.helpers`, `ProvinceMap`/`provinceMap.helpers`. Se conserva nuestro `HomeHero` (navideño + layout de celular 2.3); se suman las clases `.home-opening*`/`.home-search-*` de la entrega en `index.css`.
+- Mock local: `scripts/mock-territory-catalog.mjs` (plugin de Vite solo con `VITE_USE_MOCK=true` en dev), `mock/handlers/interpretSearch` y `searchAreas`.
+- Modo nocturno: `styles/dark-mode.css` cubre `bg-white/85`, `bg-white/75`, `ring-blue-100`, `border-white/80`, `hover:bg-white/95` usados por los componentes nuevos.
+- Tests nuevos: `helpers/mockSearchAreas`, `helpers/visibleMapProperties` (+ ajustes en `SearchFilters`, `useHomeSearch`). Los hallazgos QA-01 a QA-04 de la entrega siguen abiertos (no los toca este corte).
+
+## 2.4 — 2026-12-10 · Carrusel de logos de inmobiliarias en el Home
+- `home/components/AgencyLogosCarousel` entre "Propiedades destacadas" y "Noticias": título chico, logos en gris al 65 % (color al pasar el mouse) sobre fondo blanco fijo (también en modo nocturno), desplazamiento CSS lento (60 s, `.agency-logos-*` en `index.css`) con la fila duplicada `aria-hidden`, pausa con hover/foco, quieto y centrado con `prefers-reduced-motion` o con menos de 6 logos. Sin logos no se renderiza.
+- Datos: `useAgencyShowcase` en `hooks/useAgencies.js` (key `["agencies_showcase"]`, 10 min) → back `GET agencies/showcase` (spec `agencies/showcase`). Spec front `home/agency_logos`.
+- Test `components/AgencyLogosCarousel`. Versión: `package.json` 2.4.0, back `config/app.php` 2.4.
+
+## 2.3 — 2026-12-10 · Experiencia en celular renovada
+- Bug-card `specs/ui/celular/bug-experiencia-celular.md`.
+- Navegación: `common/components/MobileTabBar` (md:hidden, fija abajo con `env(safe-area-inset-bottom)`, 5 pestañas por rol desde `lib/mobileNav.js`: visitante / anunciante / comprador; oculta en `/property/`, `/dashboard/properties/`, `/dashboard/guia/`, `/login`, `/register`). `Layout` reserva su alto; `WhatsAppButton` flotante, `MusicToggle` y `ToastContainer` suben con `.above-tabbar`. `index.html`: `viewport-fit=cover` + `theme-color`.
+- Home: título más chico y subtítulo oculto en celular (buscador en la primera pantalla), `FeaturedProperties` y `HomeNews` como carrusel con scroll-snap, `HomeBenefits` en 2 columnas, `HomeCTA` compacto. Footer en 2 columnas.
+- Ficha: `PropertyGalleryGrid` con `MobileGallery` (carrusel a todo el ancho, contador, Compartir/Guardar sobre la foto), breadcrumb oculto en celular, `PropertyPriceBox` arriba (lg:hidden) y barra fija `detail/MobileContactBar` (precio corto, Llamar con `useContactTracking("phone")` si hay teléfono, Consultar → `#contactar` + foco). Relacionadas en carrusel.
+- Panel: `DashboardStats`/`OwnerStatsPanel` compactos en 2 columnas, `DashboardTabs` deslizables, `SellerHeaderActions` en grilla, filtros de `PropertiesTab` en 2 columnas. `PropertyCard` con padding/tipos responsive.
+- Test nuevo `components/MobileNavigation` (10). `dark-mode.css` suma `active:text-slate-900`.
+- Versión: `package.json` 2.3.0, back `config/app.php` 2.3.
+
+## 2.2 — 2026-12-10 · Modo nocturno: paleta semántica por función
+- Bug-card `specs/ui/modo-nocturno/bug-paleta-modo-nocturno.md` (inventario de elementos por función y tabla de tokens).
+- Nueva hoja `src/styles/dark-mode.css` (importada en `main.jsx` después de `index.css`); reemplaza la capa `html.dark` que estaba al final de `index.css` (eliminada). Tokens `--ic-*` por función: superficies (`bg` #0a0a0a, `surface` #1f1f1f, `surface-sunken/raised/strong`, `overlay`), texto (`text`, `text-2..4`, `text-on-light`), bordes, botón invertido, marca (`brand`, `brand-text` #ff5a66, `brand-soft`, `brand-border`) y estados (`danger/success/warning/info` × `text/soft/border`).
+- Ahora se traducen: grises de marca arbitrarios (`text-[#4a4a49]`, `text-[#0a192f]`, `text-[#1a1a1a]` y sus /opacidad), fondos azul marino (`bg-[#0a192f]`, `bg-[#112240]`, degradados) → grises, la familia de estados (red/rose, emerald/green, amber/yellow, purple) en fondo/texto/borde, textos rojos de marca, variantes `hover:`/`disabled:`/`group-hover:`, `bg-slate-900 text-white` → botón invertido claro, velos dorados del menú lateral → gris neutro. Las "islas claras" (`bg-[#ffda31]`, `bg-yellow-400`, `bg-amber-300/400`) conservan el texto oscuro.
+- `VersionesPage` y `NoticiasPage`: colores en `style={{}}` → clases (la capa CSS no puede pisar estilos inline).
+- Test nuevo `helpers/darkModePalette`: recorre `src/` y falla si una utilidad de color de modo claro no está traducida en `dark-mode.css` (lista `KEEP` para las que quedan igual a propósito); verifica que los fondos sean grises neutros.
+- Verificado con auditoría de contraste en el navegador (texto vs. fondo efectivo) en 17 rutas en modo nocturno.
+- Versión: `package.json` 2.2.0, back `config/app.php` 2.2.
+
+## 2.1 — 2026-12-09 · Tablero del anunciante: estadísticas simples y detector de duplicadas
+- `dashboard/components/OwnerStatsPanel` ("Cómo les va a tus propiedades", debajo de `DashboardStats`, solo quien publica): selector 7 / 30 / 90 días; tarjetas de vistas, contactos (con detalle por canal) y favoritos con la comparación contra el período anterior en palabras; consejo si hay publicadas sin visitas; top 3 más vistas; barras de vistas por día. Back `GET me/stats` (spec `analytics/owner_stats`).
+- Botón **"Detectar duplicadas"** en el encabezado (`dashboard/components/SellerHeaderActions`, que también contiene "Publicar propiedad" y baja la complejidad de `DashboardPage`) → `DuplicatesModal`: grupos con motivos ("Mismo título", "Mismo precio y superficie"…), cada propiedad con Ver / Editar / Pausar (publicadas) / Eliminar (confirmación), y "No son duplicadas" que descarta el grupo en `localStorage` por usuario. Back `GET me/properties/duplicates` (spec `properties/duplicate_detection`).
+- Datos: `api/ownerDashboard.js` + `hooks/useOwnerDashboard.js` (`useOwnerStats` key `["owner_stats", days]`, `useDuplicateProperties` key `["property_duplicates"]` sin caché, `useDeleteDuplicate`, `usePauseDuplicate`); helpers puros `hooks/ownerStats.helpers.js`. Spec `dashboard/owner_stats`.
+- Tests `components/OwnerDashboard`, `hooks/ownerStatsHelpers`. Versión: `package.json` 2.1.0, back `config/app.php` 2.1.
+
 ## 2.0 — 2026-12-06 · Infocasa 2.0
 - **Versión mayor pedida por el usuario** (2026-12-06): agrupa todo lo de la rama `feature/v1.10-navidad`, que nunca salió a producción por separado: 1.10 (tema navideño), 1.11 (modo nocturno, header nuevo, ajustes navideños) y 1.12 (entrega externa: búsqueda inteligente, áreas en el mapa, capas del NOA). Las secciones de abajo quedan como detalle técnico. En `/versiones` se suma la entrada pública 2.0 arriba de esas.
 - Papá Noel pasa a la esquina inferior derecha del hero (pies en el borde con "Propiedades destacadas"); desde xl el contenido del hero le reserva `padding-right` = su ancho (`min(19.2vw, 277px)`) para no tapar el buscador; alto `min(36vw, 520px)`. En pantallas chicas, abajo a la derecha debajo del buscador.

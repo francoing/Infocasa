@@ -1,5 +1,9 @@
 import { searchProperties, mapProperties, getPropertyById } from "./handlers/searchProperties.js";
 
+import { mockLocations, mockPropertyTypes } from "./data/properties.js";
+import { interpretMockSearch } from "./handlers/interpretSearch.js";
+import { resolveMockArea, saveMockArea, saveMockLocalityPainting } from "./handlers/searchAreas.js";
+
 /** Simula latencia de red (200-600ms) */
 const delay = () => new Promise((r) => setTimeout(r, 200 + Math.random() * 400));
 
@@ -17,6 +21,21 @@ const mockFetch = async (endpoint, options = {}) => {
   const path = endpoint.split("?")[0]; // ruta sin query
 
   await delay();
+
+  if (method === "POST" && path === "/search/interpret") {
+    return interpretMockSearch(JSON.parse(options.body || "{}").text);
+  }
+
+  if (method === "POST" && path === "/search/areas") {
+    return { data: saveMockArea(JSON.parse(options.body || "{}").geometry) };
+  }
+  if (method === "POST" && path === "/search/areas/localities") {
+    const { province, localities } = JSON.parse(options.body || "{}");
+    return { data: await saveMockLocalityPainting(province, localities) };
+  }
+  if (method === "GET" && path.startsWith("/search/areas/")) {
+    return { data: await resolveMockArea(decodeURIComponent(path.slice("/search/areas/".length))) };
+  }
 
   // POST /properties — simular creación exitosa
   if (method === "POST" && path === "/properties") {
@@ -44,17 +63,19 @@ const mockFetch = async (endpoint, options = {}) => {
   }
 
   // GET /properties/search?...
-  if (method === "GET" && path === "/properties/search") {
-    return searchProperties(endpoint);
-  }
-  if (method === "GET" && path === "/properties/map") {
-    return mapProperties(endpoint);
+  if (method === "GET" && (path === "/properties/search" || path === "/properties/map")) {
+    const token = new URLSearchParams(endpoint.split("?")[1]).get("area_token");
+    if (token) await resolveMockArea(token);
+    return path === "/properties/map" ? mapProperties(endpoint) : searchProperties(endpoint);
   }
 
   // GET /properties/:id
   if (method === "GET" && path.startsWith("/properties/")) {
     return getPropertyById(endpoint);
   }
+
+  if (method === "GET" && path === "/locations") return { data: mockLocations };
+  if (method === "GET" && path === "/property-types") return { data: mockPropertyTypes };
 
   // GET /agencies
   if (method === "GET" && path === "/agencies") {

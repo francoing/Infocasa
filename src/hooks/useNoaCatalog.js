@@ -3,8 +3,8 @@ import { getPublicJson } from "../api/api";
 
 const root = `${import.meta.env.BASE_URL}geo/noa/`;
 
-async function readCatalogFile(name, { signal, version = "" } = {}) {
-  const response = await fetch(`${root}${name}${version ? `?v=${encodeURIComponent(version)}` : ""}`, { signal });
+async function readCatalogFile(name, { signal, version = "", base = root } = {}) {
+  const response = await fetch(`${base}${name}${version ? `?v=${encodeURIComponent(version)}` : ""}`, { signal });
   if (!response.ok) throw new Error("No se pudo cargar el catálogo territorial.");
   return response.json();
 }
@@ -42,7 +42,9 @@ function useTerritoryFile(file, enabled, version) {
     queryKey: ["noa-territory-geometry", file, version],
     enabled,
     staleTime: Infinity,
-    queryFn: ({ signal }) => getPublicJson(`/search/territories/${file}`, { params: { v: version }, signal }),
+    queryFn: ({ signal }) => import.meta.env.DEV && import.meta.env.VITE_USE_MOCK === "true"
+      ? readCatalogFile(file, { signal, version, base: "/__mock/territories/" })
+      : getPublicJson(`/search/territories/${file}`, { params: { v: version }, signal }),
   });
 }
 

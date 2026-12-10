@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import TextPropertySearch from "../../search/components/TextPropertySearch";
 import { searchViewUrl } from "../../search/search.helpers";
 import { motion } from "framer-motion";
-import { MapPin, Loader2, ChevronDown, SlidersHorizontal, Sparkles } from "lucide-react";
+import TerritorySearch from "../../explore/components/TerritorySearch";
+import { homeSearchKinds } from "../homeLocation.helpers";
+import { ChevronDown, SlidersHorizontal, Sparkles } from "lucide-react";
 
 const TABS = ["Comprar", "Alquilar", "Temporario"];
 const searchModes = [
@@ -20,10 +22,10 @@ export default function HomeSearchBox({ s }) {
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 0.2 }}
-      className="bg-white p-4 sm:p-5 rounded-3xl border-t-4 border-[#ffda31] shadow-2xl relative text-left"
+      className="home-search-card bg-white p-3.5 sm:p-4 rounded-3xl border-t-4 border-[#ffda31] shadow-2xl relative text-left"
     >
       {import.meta.env.VITE_TEXT_SEARCH_ENABLED === "true" && (
-        <div role="group" aria-label="Modo de búsqueda" className="mb-4 grid grid-cols-2 gap-1 rounded-full bg-slate-100 p-1">
+        <div role="group" aria-label="Modo de búsqueda" className="home-search-modes mb-3 grid grid-cols-2 gap-1 rounded-full bg-slate-100 p-1">
           {searchModes.map(({ ai, label, icon: Icon, panel }) => (
             <button type="button" key={panel} aria-pressed={aiOpen === ai} aria-controls={panel}
               onClick={() => setAiOpen(ai)}
@@ -33,9 +35,9 @@ export default function HomeSearchBox({ s }) {
           ))}
         </div>
       )}
-      <form id="home-search-filters" hidden={aiOpen} onSubmit={s.handleSearch} className="space-y-3">
+      <form id="home-search-filters" hidden={aiOpen} onSubmit={s.handleSearch} className="home-search-form space-y-2.5">
         {/* Tabs */}
-        <div className="flex bg-slate-100 p-1 rounded-full mb-2">
+        <div className="flex bg-slate-100 p-1 rounded-full">
           {TABS.map((op) => (
             <button
               key={op}
@@ -49,57 +51,13 @@ export default function HomeSearchBox({ s }) {
           ))}
         </div>
 
-        {/* Ubicación con autocompletado Geoapify */}
-        <div className="space-y-1.5 relative z-20">
-          <label className="text-xs uppercase tracking-widest font-black text-blue-600 block">Ubicación</label>
-          <div className="relative">
-            <div className="flex items-center gap-2 p-3 bg-white border border-slate-200 rounded-xl focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition-all shadow-sm">
-              <MapPin className="w-5 h-5 text-slate-400 flex-shrink-0" />
-              <input
-                ref={s.inputRef}
-                type="text"
-                value={s.inputValue}
-                onChange={(e) => {
-                  s.setInputValue(e.target.value);
-                  s.setQuery(e.target.value);
-                  s.setShowSuggestions(e.target.value.trim().length >= 2);
-                }}
-                onKeyDown={s.handleTagKeyDown}
-                onFocus={() => s.setShowSuggestions(s.suggestions.length > 0)}
-                onBlur={() => setTimeout(() => s.setShowSuggestions(false), 200)}
-                placeholder="¿Dónde querés vivir?"
-                autoComplete="off"
-                className="flex-1 border-none p-0 bg-transparent text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:ring-0 outline-none"
-              />
-            </div>
-
-            {s.showSuggestions && s.suggestions.length > 0 && (
-              <ul className="absolute z-50 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden max-h-48 sm:max-h-64 overflow-y-auto">
-                {s.suggestions.map((sug, i) => (
-                  <li key={i}>
-                    <button
-                      type="button"
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        s.selectSuggestion(sug);
-                      }}
-                      onMouseEnter={() => s.setFocusedIdx(i)}
-                      className={`w-full text-left px-4 py-2.5 text-sm flex items-center gap-2 transition-colors ${i === s.focusedIdx ? "bg-blue-50 text-blue-700" : "text-slate-700 hover:bg-slate-50"
-                        }`}
-                    >
-                      <MapPin className="w-4 h-4 flex-shrink-0 text-slate-400" />
-                      <span className="font-semibold">{sug.label || sug.value}</span>
-                    </button>
-                  </li>
-                ))}
-                {s.geoLoading && (
-                  <li className="px-4 py-2 text-xs text-slate-400 flex items-center gap-2">
-                    <Loader2 className="w-3 h-3 animate-spin" /> Buscando…
-                  </li>
-                )}
-              </ul>
-            )}
-          </div>
+        <div className="relative z-20 space-y-1.5">
+          <span className="block text-xs font-black uppercase tracking-widest text-blue-600">Ubicación</span>
+          <TerritorySearch indexedPlaces={s.catalog} kinds={homeSearchKinds} selected={s.selectedPlace}
+            inputRef={s.inputRef} label="Ubicación" placeholder="Ej. Barrio Norte, Tucumán"
+            onTextChange={s.setInputValue} onPick={s.choosePlace} onClear={() => s.choosePlace(null)}
+            catalogStatus={{ loading: s.catalogLoading, error: s.catalogError }} preserveDraft submitOnEnter inline compactResults />
+          {s.locationHint && <p role="status" className="text-xs text-rose-800">{s.locationHint}</p>}
         </div>
 
         {/* Tipo */}
@@ -120,17 +78,19 @@ export default function HomeSearchBox({ s }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 mt-4">
+        <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={s.handleMapExplore}
-            className="w-full py-3 bg-slate-900 text-white rounded-xl font-extrabold text-sm uppercase tracking-widest hover:bg-slate-800 transition-all active:scale-[0.98] shadow-lg shadow-slate-900/20 flex items-center justify-center gap-2"
+            disabled={s.catalogLoading && !s.selectedPlace}
+            className="min-h-11 w-full px-2 py-2 bg-slate-900 text-white rounded-xl font-extrabold text-xs uppercase tracking-wide sm:text-sm hover:bg-slate-800 transition-all active:scale-[0.98] disabled:opacity-60 shadow-lg shadow-slate-900/20 flex items-center justify-center gap-2"
           >
             Buscar en Mapa
           </button>
           <button
             type="submit"
-            className="w-full py-3 bg-blue-600 text-white rounded-xl font-extrabold text-sm uppercase tracking-widest hover:bg-blue-700 transition-all active:scale-[0.98] shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2"
+            disabled={s.catalogLoading && !s.selectedPlace}
+            className="min-h-11 w-full px-2 py-2 bg-blue-600 text-white rounded-xl font-extrabold text-xs uppercase tracking-wide sm:text-sm hover:bg-blue-700 transition-all active:scale-[0.98] disabled:opacity-60 shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2"
           >
             Buscar
           </button>

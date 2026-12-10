@@ -8,7 +8,7 @@ const TabButton = ({ id, activeTab, setActiveTab, children, accent = "blue" }) =
   return (
     <button
       onClick={() => setActiveTab(id)}
-      className={`pb-4 font-bold transition-all relative ${isActive ? activeText : `text-slate-400 ${hover}`}`}
+      className={`shrink-0 whitespace-nowrap pb-3 md:pb-4 text-sm md:text-base font-bold transition-all relative ${isActive ? activeText : `text-slate-400 ${hover}`}`}
     >
       {children}
       {isActive && <span className={`absolute bottom-0 left-0 w-full h-1 ${bar} rounded-t-full`}></span>}
@@ -21,7 +21,7 @@ export default function DashboardTabs({ isBuyer, isAdmin, activeTab, setActiveTa
   const tabProps = { activeTab, setActiveTab };
 
   return (
-    <div className="flex flex-wrap gap-8 border-b border-slate-200 mb-8">
+    <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex gap-6 md:gap-8 overflow-x-auto no-scrollbar md:flex-wrap md:overflow-visible border-b border-slate-200 mb-6 md:mb-8">
       {isBuyer ? (
         <>
           {/* 👇 NUEVA TAB: Mis Avisos de Búsqueda (primera en el orden) */}

@@ -8,13 +8,19 @@ vi.mock("@/hooks/useUserProvince", () => ({
   useUserProvince: (...args) => useUserProvinceMock(...args),
 }));
 
-vi.mock("@/hooks/useLocationSearch", () => ({
-  useLocationSearch: () => ({
-    suggestions: [],
-    loading: false,
-    setQuery: vi.fn(),
-    clearSuggestions: vi.fn(),
-  }),
+vi.mock("@/hooks/useNoaCatalog", () => ({
+  useNoaManifest: () => ({ data: { provinces: [
+    { id: "90", kind: "province", name: "Tucumán", point: [-65.2, -26.8] },
+    { id: "66", kind: "province", name: "Salta", point: [-65.4, -24.8] },
+  ] } }),
+  useNoaPlaceSearch: () => ({ loading: false, error: false, places: [
+    { id: "90084", name: "Capital", kind: "department", province: "90", point: [-65.2, -26.8] },
+    { id: "66028", name: "Capital", kind: "department", province: "66", point: [-65.4, -24.8] },
+    { id: "city", name: "San Miguel de Tucumán", kind: "locality", province: "90", department: "90084", point: [-65.2, -26.8] },
+    { id: "city2", name: "Yerba Buena", kind: "locality", province: "90", point: [-65.3, -26.8] },
+    { id: "bn", name: "Norte", kind: "neighborhood", province: "90", department: "90084", locality: "city", point: [-65.2, -26.8] },
+    { id: "cn", name: "Costanera Norte", kind: "neighborhood", province: "90", department: "90084", locality: "city", point: [-65.2, -26.8] },
+  ] }),
 }));
 
 vi.mock("@/hooks/usePropertyFormRefs", () => ({
@@ -94,44 +100,60 @@ describe("useHomeSearch — gate de ubicación", () => {
     expect(navigateMock).toHaveBeenCalledWith("/explore?operation=sale");
   });
 
-  it("dirección cargada sin verificar → navega directo al listado, sin gate ni flag", () => {
-    const { result } = renderHook(() => useHomeSearch());
-
-    act(() => result.current.setInputValue("Yerba Buena"));
-    act(() => result.current.handleSearch({ preventDefault: () => {} }));
-
-    expect(result.current.gate.open).toBe(false);
-    const url = new URL(navigateMock.mock.lastCall[0], "http://localhost");
-    expect(url.pathname).toBe("/search");
-    expect(Object.fromEntries(url.searchParams)).toEqual({ operation: "sale", location: "Yerba Buena" });
-    expect(sessionStorage.getItem("infocasa_location_verified")).toBeNull();
-  });
-
-  it("dirección cargada sin verificar + 'Buscar en Mapa' → navega directo a /explore", () => {
-    const { result } = renderHook(() => useHomeSearch());
-
-    act(() => result.current.setInputValue("Tafi Viejo"));
-    act(() => result.current.handleMapExplore());
-
-    expect(result.current.gate.open).toBe(false);
-    const url = new URL(navigateMock.mock.lastCall[0], "http://localhost");
-    expect(url.pathname).toBe("/explore");
-    expect(Object.fromEntries(url.searchParams)).toEqual({ operation: "sale", location: "Tafi Viejo" });
-    expect(sessionStorage.getItem("infocasa_location_verified")).toBeNull();
-  });
-
-  it("envía el mismo precio máximo y la provincia seleccionada a ambas vistas", () => {
+  it("pasa Barrio Norte como barrio exacto a listado y mapa sin perder operación ni tipo", () => {
     const { result } = renderHook(() => useHomeSearch());
     act(() => {
+      result.current.setInputValue("barrio norte");
+      result.current.setOperation("Alquilar");
+      result.current.setPropertyTypeId("2");
       result.current.setMaxPrice("90000");
-      result.current.selectSuggestion({ city: "San Miguel", state: "Tucumán", lat: -26.8, lon: -65.2 });
     });
     act(() => result.current.handleSearch({ preventDefault: () => {} }));
     act(() => result.current.handleMapExplore());
-    const [list, map] = navigateMock.mock.calls.map(([url]) => new URL(url, "http://localhost").searchParams);
-    expect([...list]).toEqual([...map]);
-    expect(map.get("maxPrice")).toBe("90000");
-    expect(map.get("province")).toBe("Tucumán");
+    const [list, map] = navigateMock.mock.calls.map(([url]) => new URL(url, "http://localhost"));
+    expect(list.pathname).toBe("/search");
+    expect(map.pathname).toBe("/explore");
+    expect([...list.searchParams]).toEqual([...map.searchParams]);
+    expect(Object.fromEntries(map.searchParams)).toMatchObject({
+      location: "San Miguel de Tucumán", province: "Tucumán", department: "Capital",
+      neighborhood: "Norte", exactNeighborhood: "1", maxPrice: "90000", propertyTypeId: "2", operation: "rent",
+    });
+    expect(result.current.gate.open).toBe(false);
+  });
+
+  it("reconoce provincia sin tilde y no la manda como ciudad", () => {
+    const { result } = renderHook(() => useHomeSearch());
+    act(() => result.current.setInputValue("Tucuman"));
+    act(() => result.current.handleSearch({ preventDefault: () => {} }));
+    const url = new URL(navigateMock.mock.lastCall[0], "http://localhost");
+    expect(url.searchParams.get("province")).toBe("Tucumán");
+    expect(url.searchParams.get("location")).toBeNull();
+  });
+
+  it("no adivina un departamento repetido y permite seleccionar uno", () => {
+    const { result } = renderHook(() => useHomeSearch());
+    act(() => result.current.setInputValue("Capital"));
+    act(() => result.current.handleMapExplore());
+    expect(navigateMock).not.toHaveBeenCalled();
+    expect(result.current.locationHint).toContain("sugerencias");
+    act(() => result.current.choosePlace(result.current.catalog.find((place) => place.id === "66028")));
+    act(() => result.current.handleMapExplore());
+    expect(new URL(navigateMock.mock.lastCall[0], "http://localhost").searchParams.get("province")).toBe("Salta");
+  });
+
+  it("resuelve el barrio junto con su provincia sin elegir un barrio parecido", () => {
+    const { result } = renderHook(() => useHomeSearch());
+    act(() => result.current.setInputValue("Barrio Norte, Tucuman"));
+    act(() => result.current.handleMapExplore());
+    expect(new URL(navigateMock.mock.lastCall[0], "http://localhost").searchParams.get("neighborhood")).toBe("Norte");
+  });
+
+  it("no envía texto desconocido como si fuera una ciudad", () => {
+    const { result } = renderHook(() => useHomeSearch());
+    act(() => result.current.setInputValue("ubicación inexistente"));
+    act(() => result.current.handleSearch({ preventDefault: () => {} }));
+    expect(navigateMock).not.toHaveBeenCalled();
+    expect(result.current.locationHint).toContain("ubicación");
   });
 
   it.each(["blocked", "denied", "error"])(

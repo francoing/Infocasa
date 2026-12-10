@@ -42,7 +42,7 @@ export default function HomeHero() {
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-4xl md:text-6xl font-black text-white leading-tight"
+            className="text-[2rem] sm:text-4xl md:text-6xl font-black text-white leading-tight"
           >
             Encontrá tu próximo <br className="hidden md:block" /> hogar con <span className="text-white">Infocasa</span>
           </motion.h1>
@@ -50,7 +50,7 @@ export default function HomeHero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-lg md:text-xl text-white/90 max-w-xl"
+            className="hidden sm:block text-lg md:text-xl text-white/90 max-w-xl"
           >
             Registrate gratis y publicá tu propiedad en venta o alquiler · Generá el QR y descargá el cartel de punto Infocasa
           </motion.p>

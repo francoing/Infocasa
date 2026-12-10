@@ -145,7 +145,8 @@ function CardMedia({ property, isFavorited, loading, onFavorite, onOpenMedia }) 
       <button
         onClick={onFavorite}
         disabled={loading}
-        className={`absolute top-4 right-4 p-2 rounded-full transition-colors z-20 backdrop-blur-sm bg-white/90 ${
+        aria-label={isFavorited ? "Quitar de favoritos" : "Guardar en favoritos"}
+        className={`absolute top-3 right-3 sm:top-4 sm:right-4 p-2.5 sm:p-2 rounded-full transition-colors z-20 backdrop-blur-sm bg-white/90 ${
           isFavorited ? "text-rose-500 hover:bg-rose-100" : "text-blue-600 hover:bg-white"
         }`}
       >
@@ -159,7 +160,7 @@ function CardPrice({ property }) {
   const hasExpenses = property.expenses?.amount && Number(property.expenses.amount) > 0;
   return (
     <div className="flex justify-between items-baseline mb-2">
-      <div className="text-blue-600 font-extrabold text-2xl tracking-tight">
+      <div className="text-blue-600 font-extrabold text-xl sm:text-2xl tracking-tight">
         {symbol(property.priceCurrency)} {property.price.toLocaleString()}
         {property.operationRaw === 'rent' && <span className="text-xs font-bold text-slate-500">/mes</span>}
       </div>
@@ -297,7 +298,7 @@ export default function PropertyCard({ property }) {
         onFavorite={handleFavoriteClick}
         onOpenMedia={setOpenMedia}
       />
-      <div className="p-6 flex flex-col justify-between flex-1 relative overflow-hidden">
+      <div className="p-4 sm:p-6 flex flex-col justify-between flex-1 relative overflow-hidden">
         
         {/* Un toque de luz roja muy sutil en la esquina */}
         {isPremium && (
@@ -306,7 +307,7 @@ export default function PropertyCard({ property }) {
 
         <div className="relative z-10">
           <CardPrice property={property} />
-          <h3 className="font-bold text-slate-900 text-lg mb-1.5 truncate group-hover:text-red-600 transition-colors">
+          <h3 className="font-bold text-slate-900 text-base sm:text-lg mb-1 sm:mb-1.5 truncate group-hover:text-red-600 transition-colors">
             {property.title}
           </h3>
           <p className="text-slate-500 text-sm flex items-center gap-1 mb-2">

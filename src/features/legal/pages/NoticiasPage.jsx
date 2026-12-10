@@ -221,11 +221,7 @@ export default function NoticiasPage() {
               <button
                 key={cat}
                 onClick={() => setFiltro(cat)}
-                className="px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-all"
-                style={{
-                  background: active ? BRAND.red : "transparent",
-                  color: active ? "#fff" : BRAND.gray,
-                }}
+                className={`px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-all ${active ? "bg-[#ff0019] text-white" : "bg-transparent text-[#4a4a49]"}`}
               >
                 {cat}
               </button>
@@ -240,12 +236,7 @@ export default function NoticiasPage() {
               <button
                 key={prov}
                 onClick={() => setProvincia(prov)}
-                className="px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all border"
-                style={{
-                  background: active ? BRAND.gray : "#fff",
-                  color: active ? "#fff" : BRAND.gray,
-                  borderColor: active ? BRAND.gray : "#e2e8f0",
-                }}
+                className={`px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all border ${active ? "bg-[#4a4a49] text-white border-[#4a4a49]" : "bg-white text-[#4a4a49] border-slate-200"}`}
               >
                 {prov}
               </button>

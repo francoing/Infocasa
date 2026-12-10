@@ -7,9 +7,9 @@ import PublishDraftsDialog from "./PublishDraftsDialog";
 /** Barra de filtros de propiedades (búsqueda local aplicada con "Buscar"). */
 function PropertyFilters({ localSearch, setLocalSearch, localOperation, setLocalOperation, localStatus, setLocalStatus, hasActiveFilters, onApply, onClear }) {
   return (
-    <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-4 items-end">
-      <div className="flex-1 w-full grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="flex flex-col gap-1.5">
+    <div className="bg-white p-4 md:p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-3 md:gap-4 items-end">
+      <div className="flex-1 w-full grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+        <div className="col-span-2 md:col-span-1 flex flex-col gap-1.5">
           <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Buscar</label>
           <input
             type="text"

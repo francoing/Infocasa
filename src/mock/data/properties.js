@@ -621,4 +621,34 @@ const MOCK_PROPERTIES = [
   },
 ];
 
+// The demo inventory needs the same scope fields as real search records.
+const departments = {
+  "San Miguel de Tucumán": "Capital",
+  "Yerba Buena": "Yerba Buena",
+  "Tafí Viejo": "Tafí Viejo",
+  "Concepción": "Chicligasta",
+  "Banda del Río Salí": "Cruz Alta",
+  "Alderetes": "Cruz Alta",
+  "Famaillá": "Famaillá",
+  "Lules": "Lules",
+  "Santiago del Estero": "Capital",
+  "La Banda": "Banda",
+  "Termas de Río Hondo": "Río Hondo",
+};
+for (const property of MOCK_PROPERTIES) {
+  property.location.department = departments[property.location.city];
+}
+
+export function publicMockPoint(property) {
+  const { latitude, longitude } = property.coordinates ?? {};
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  if (property.show_exact_address) return { latitude, longitude };
+  return { latitude: Number(latitude.toFixed(2)), longitude: Number(longitude.toFixed(2)) };
+}
+
+export const mockLocations = MOCK_PROPERTIES.map((property) => ({
+  id: property.id, ...property.location, properties_count: 1, ...publicMockPoint(property),
+}));
+export const mockPropertyTypes = [...new Map(MOCK_PROPERTIES.map(({ property_type }) => [property_type.id, property_type])).values()];
+
 export default MOCK_PROPERTIES;

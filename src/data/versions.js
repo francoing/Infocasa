@@ -8,6 +8,56 @@
 
 export const VERSIONS = [
   {
+    version: "2.5",
+    date: "2026-12-10",
+    title: "Filtros, mapa y marketplace renovados",
+    highlights: [
+      "Nuevo selector de operación (Comprar, Alquilar, Temporario y más) para empezar a buscar más rápido.",
+      "Antes de aplicar los filtros ves cuántas propiedades vas a encontrar.",
+      "El mapa muestra cuántas propiedades hay en la zona que estás mirando y tiene accesos rápidos a los filtros.",
+      "Filtros del marketplace más ordenados y cómodos, también en el celular.",
+    ],
+  },
+  {
+    version: "2.4",
+    date: "2026-12-10",
+    title: "Conocé las inmobiliarias que ya están en Infocasa",
+    highlights: [
+      "En el inicio vas a ver los logos de las inmobiliarias que ya publican en Infocasa, pasando de a poco.",
+      "Si sos inmobiliaria, tu logo aparece solo cuando tenés tu foto de perfil cargada y al menos una propiedad publicada.",
+    ],
+  },
+  {
+    version: "2.3",
+    date: "2026-12-10",
+    title: "Infocasa más cómoda en el celular",
+    highlights: [
+      "Nueva barra de navegación abajo de la pantalla, al alcance del pulgar: Inicio, Buscar, Mapa, Publicar y tu panel a un toque.",
+      "En las propiedades, deslizá las fotos con el dedo, mirá el precio apenas entrás y consultá o llamá desde la barra de abajo sin buscar el formulario.",
+      "El inicio y tu panel ocupan menos lugar: el buscador aparece enseguida, las destacadas y las noticias se deslizan de costado y tus números se leen de un vistazo.",
+    ],
+  },
+  {
+    version: "2.2",
+    date: "2026-12-10",
+    title: "Modo nocturno más cómodo de leer",
+    highlights: [
+      "El modo nocturno se ve bien en todo el sitio: ya no quedan letras oscuras sobre fondo oscuro en el menú, tu panel, las fichas de propiedades ni las páginas informativas.",
+      "Colores pensados para cada cosa: títulos y textos en grises claros, fondos en grises neutros, y avisos de estado (borrador, pausada, error, éxito) que se distinguen sin encandilar.",
+    ],
+  },
+  {
+    version: "2.1",
+    date: "2026-12-09",
+    title: "Tu panel te cuenta cómo les va a tus propiedades",
+    highlights: [
+      "En tu panel ves cuántas veces miraron tus propiedades, cuántas personas te contactaron y cuántas las guardaron en favoritos, comparado con el período anterior.",
+      "Elegí ver los últimos 7 días, 30 días o 3 meses, y mirá cuáles de tus propiedades son las más vistas.",
+      "Si alguna de tus propiedades publicadas no recibe visitas, te avisamos con consejos para mejorarla.",
+      "Nuevo botón \"Detectar duplicadas\": encuentra propiedades que cargaste más de una vez y te deja revisarlas, pausarlas o eliminarlas en un solo lugar.",
+    ],
+  },
+  {
     version: "2.0",
     date: "2026-12-06",
     title: "Llegó Infocasa 2.0",
