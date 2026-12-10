@@ -1,0 +1,208 @@
+/* ============================================================================
+   MODO NOCTURNO — paleta semántica por función (v2.2)
+   ----------------------------------------------------------------------------
+   Se activa con la clase `dark` en <html> (ver src/lib/colorScheme.js y el
+   script anti-parpadeo de index.html). Los componentes siguen escritos en modo
+   claro con utilidades de Tailwind; esta capa traduce cada utilidad de color a
+   un TOKEN según la función del elemento (superficie, texto, borde, estado…).
+
+   Reglas:
+   - Fondos SOLO grises neutros (#0a0a0a / #1f1f1f y escalones). Nada de azul ni
+     verde oscuro como fondo.
+   - Ningún texto oscuro sobre fondo oscuro: todo texto "oscuro" del modo claro
+     pasa a un token de texto claro, salvo dentro de las "islas claras" (fondos
+     amarillos/ámbar) donde el texto se queda oscuro.
+   - Fotos, mapas y degradados con imagen no se tocan.
+   - Inventario completo y tabla de tokens: specs/ui/modo-nocturno/bug-paleta-modo-nocturno.md
+   ============================================================================ */
+
+html.dark {
+  color-scheme: dark;
+
+  /* — Superficies (fondos de página, tarjetas, paneles) — */
+  --ic-bg: #0a0a0a;              /* página */
+  --ic-surface: #1f1f1f;         /* tarjeta, panel, header, modal, menú */
+  --ic-surface-sunken: #141414;  /* sección suave, campo de formulario */
+  --ic-surface-raised: #2a2a2a;  /* hover, chip neutro, pestaña inactiva */
+  --ic-surface-strong: #363636;  /* deshabilitado, separador grueso, track */
+  --ic-overlay: rgba(31, 31, 31, 0.94); /* barras flotantes translúcidas */
+
+  /* — Texto — */
+  --ic-text: #ededed;            /* títulos y texto principal */
+  --ic-text-2: #d0d0d0;          /* cuerpo, etiquetas */
+  --ic-text-3: #a3a3a3;          /* secundario, ayudas */
+  --ic-text-4: #8a8a8a;          /* terciario, placeholders, íconos apagados */
+  --ic-text-on-light: #141414;   /* texto sobre islas claras (amarillo/ámbar) */
+
+  /* — Bordes — */
+  --ic-border: #3a3a3a;
+  --ic-border-soft: #2c2c2c;
+  --ic-border-strong: #4d4d4d;
+
+  /* — Botón primario "invertido" (bg-slate-900 en claro) — */
+  --ic-inverse: #ededed;
+  --ic-inverse-hover: #d4d4d4;
+  --ic-on-inverse: #0a0a0a;
+
+  /* — Marca (rojo Infocasa; la escala `blue` de Tailwind es roja) — */
+  --ic-brand: #ff0019;           /* rellenos (botones, badges sólidos) */
+  --ic-brand-text: #ff5a66;      /* links/precios/etiquetas en rojo sobre gris */
+  --ic-brand-soft: rgba(255, 0, 25, 0.13);
+  --ic-brand-border: rgba(255, 0, 25, 0.42);
+
+  /* — Estados — */
+  --ic-danger-text: #ff8080;
+  --ic-danger-soft: rgba(239, 68, 68, 0.13);
+  --ic-danger-border: rgba(239, 68, 68, 0.42);
+  --ic-success-text: #5ee08f;
+  --ic-success-soft: rgba(34, 197, 94, 0.09);
+  --ic-success-border: rgba(34, 197, 94, 0.4);
+  --ic-warning-text: #fbc94a;
+  --ic-warning-soft: rgba(245, 158, 11, 0.11);
+  --ic-warning-border: rgba(245, 158, 11, 0.42);
+  --ic-info-text: #c9b8ff;
+  --ic-info-soft: rgba(139, 92, 246, 0.11);
+  --ic-info-border: rgba(139, 92, 246, 0.4);
+}
+
+html.dark body { background-color: var(--ic-bg); color: var(--ic-text); }
+
+/* ───────────── 1. SUPERFICIES ───────────── */
+html.dark :is(.bg-white, .glass-card, .bg-stone-50) { background-color: var(--ic-surface); }
+html.dark :is(.bg-white\/95, .bg-white\/90, .bg-white\/80, .bg-white\/70) { background-color: var(--ic-overlay); }
+html.dark :is(.bg-slate-50, .bg-gray-50, .bg-slate-50\/50, .bg-slate-50\/70, .bg-slate-50\/80) { background-color: var(--ic-surface-sunken); }
+html.dark :is(.bg-slate-100, .bg-gray-100) { background-color: var(--ic-surface-raised); }
+html.dark :is(.bg-slate-200, .bg-slate-300, .bg-gray-200) { background-color: var(--ic-surface-strong); }
+/* Fondos azul marino del modo claro → gris neutro */
+html.dark .bg-\[\#0a192f\] { background-color: var(--ic-bg); }
+html.dark .bg-\[\#112240\] { background-color: var(--ic-surface); }
+html.dark .bg-\[\#112240\]\/80 { background-color: var(--ic-overlay); }
+html.dark :is(.bg-\[\#1a1a1a\], .bg-\[\#1e1e1e\], .bg-\[\#121212\]) { background-color: var(--ic-surface); }
+
+/* Hover / focus / disabled de superficies */
+html.dark :is(.hover\:bg-white:hover, .hover\:bg-slate-50:hover, .hover\:bg-slate-100:hover, .hover\:bg-stone-100:hover, .focus\:bg-slate-100:focus) { background-color: var(--ic-surface-raised); }
+html.dark .hover\:bg-slate-200:hover { background-color: var(--ic-surface-strong); }
+html.dark .hover\:bg-white\/70:hover { background-color: var(--ic-surface-raised); }
+html.dark :is(.disabled\:bg-slate-50:disabled, .disabled\:bg-slate-100:disabled, .disabled\:bg-slate-300:disabled, .disabled\:bg-stone-100:disabled, .disabled\:bg-blue-50:disabled) { background-color: var(--ic-surface-strong); }
+
+/* Degradados claros (from/via/to) */
+html.dark :is(.from-white, .from-slate-50, .from-blue-50) { --tw-gradient-from: var(--ic-surface) var(--tw-gradient-from-position); --tw-gradient-to: rgba(31, 31, 31, 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+html.dark :is(.to-white, .to-red-50\/30) { --tw-gradient-to: var(--ic-surface) var(--tw-gradient-to-position); }
+html.dark .from-\[\#0a192f\] { --tw-gradient-from: var(--ic-bg) var(--tw-gradient-from-position); --tw-gradient-to: rgba(10, 10, 10, 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+html.dark .via-\[\#0a192f\] { --tw-gradient-to: rgba(10, 10, 10, 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--ic-bg) var(--tw-gradient-via-position), var(--tw-gradient-to); }
+
+/* ───────────── 2. TEXTO ───────────── */
+html.dark :is(.text-slate-900, .text-slate-800, .text-gray-900, .text-gray-800, .text-stone-800,
+  .text-\[\#0a192f\], .text-\[\#1a1a1a\], .text-\[\#4a4a49\]) { color: var(--ic-text); }
+html.dark :is(.text-slate-700, .text-gray-700, .text-\[\#4a4a49\]\/85, .text-\[\#4a4a49\]\/80) { color: var(--ic-text-2); }
+html.dark :is(.text-slate-600, .text-gray-600, .text-slate-500, .text-gray-500,
+  .text-\[\#4a4a49\]\/75, .text-\[\#4a4a49\]\/70, .text-\[\#4a4a49\]\/60) { color: var(--ic-text-3); }
+html.dark :is(.text-slate-400, .text-gray-400) { color: var(--ic-text-4); }
+html.dark :is(.hover\:text-slate-900:hover, .hover\:text-slate-800:hover, .hover\:text-slate-700:hover) { color: #ffffff; }
+html.dark .hover\:text-slate-600:hover { color: var(--ic-text-2); }
+/* Menú de usuario y menú lateral del header (grises propios de la marca) */
+html.dark :is(.text-\[\#1a1a1a\]\/85, .text-\[\#4a4a49\]\/90) { color: var(--ic-text-2); }
+html.dark .text-\[\#1a1a1a\]\/60 { color: var(--ic-text-3); }
+html.dark :is(.hover\:text-\[\#4a4a49\]:hover, .group:hover .group-hover\:text-\[\#1a1a1a\]) { color: #ffffff; }
+html.dark :is(.disabled\:text-slate-400:disabled, .disabled\:text-slate-500:disabled, .disabled\:text-blue-800:disabled) { color: var(--ic-text-4); }
+html.dark :is(.placeholder\:text-slate-400, .placeholder\:text-slate-500, .placeholder-slate-400)::placeholder { color: var(--ic-text-4); }
+
+/* Marca: textos rojos más claros para que se lean sobre gris */
+html.dark :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900, .text-blue-950, .text-\[\#ff0019\], .text-\[\#b3061b\]) { color: var(--ic-brand-text); }
+html.dark :is(.hover\:text-blue-600:hover, .hover\:text-blue-700:hover, .group:hover .group-hover\:text-blue-600, .group:hover .group-hover\:text-blue-500, .hover\:text-\[\#b3061b\]:hover) { color: var(--ic-brand-text); }
+
+/* ───────────── 3. ESTADOS (chips, alertas, avisos) ───────────── */
+/* Peligro / error (red, rose) */
+html.dark :is(.bg-red-50, .bg-red-100, .bg-rose-50, .bg-red-500\/5, .bg-red-900\/20) { background-color: var(--ic-danger-soft); }
+html.dark :is(.text-red-500, .text-red-600, .text-red-700, .text-red-800, .text-red-900,
+  .text-rose-500, .text-rose-600, .text-rose-800, .text-rose-950) { color: var(--ic-danger-text); }
+html.dark :is(.border-red-100, .border-red-200, .border-rose-100, .border-rose-200) { border-color: var(--ic-danger-border); }
+html.dark :is(.hover\:bg-red-50:hover, .hover\:bg-red-100:hover, .hover\:bg-rose-50:hover, .hover\:bg-rose-100:hover, .hover\:bg-red-200:hover) { background-color: rgba(239, 68, 68, 0.24); }
+html.dark .hover\:border-red-200:hover { border-color: var(--ic-danger-border); }
+html.dark :is(.hover\:text-red-600:hover, .hover\:text-rose-600:hover, .group:hover .group-hover\:text-red-600) { color: var(--ic-danger-text); }
+
+/* Éxito (emerald, green) */
+html.dark :is(.bg-emerald-50, .bg-emerald-100, .bg-green-50, .bg-green-100) { background-color: var(--ic-success-soft); }
+html.dark :is(.text-emerald-500, .text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950, .text-emerald-900\/80,
+  .text-green-500, .text-green-600, .text-green-700) { color: var(--ic-success-text); }
+html.dark :is(.border-emerald-100, .border-emerald-200, .border-green-100, .border-green-200) { border-color: var(--ic-success-border); }
+html.dark :is(.hover\:bg-emerald-50:hover, .hover\:bg-emerald-50\/30:hover, .hover\:bg-emerald-200:hover) { background-color: rgba(34, 197, 94, 0.22); }
+html.dark :is(.hover\:text-emerald-600:hover, .hover\:text-emerald-700:hover, .hover\:text-green-800:hover, .group:hover .group-hover\:text-emerald-600) { color: var(--ic-success-text); }
+
+/* Aviso (amber, yellow) */
+html.dark :is(.bg-amber-50, .bg-amber-100, .bg-amber-50\/70, .bg-yellow-50, .bg-amber-400\/10) { background-color: var(--ic-warning-soft); }
+html.dark :is(.text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900, .text-amber-950,
+  .text-yellow-600, .text-yellow-800, .text-yellow-900) { color: var(--ic-warning-text); }
+html.dark :is(.border-amber-100, .border-amber-200, .border-yellow-200) { border-color: var(--ic-warning-border); }
+html.dark :is(.hover\:bg-amber-50:hover, .hover\:bg-amber-100:hover, .hover\:bg-yellow-50:hover, .hover\:bg-amber-200:hover) { background-color: rgba(245, 158, 11, 0.24); }
+html.dark :is(.hover\:text-amber-600:hover, .hover\:text-amber-700:hover, .hover\:text-amber-800:hover, .hover\:text-amber-950:hover, .hover\:text-yellow-600:hover) { color: var(--ic-warning-text); }
+
+/* Info (purple) */
+html.dark .bg-purple-50 { background-color: var(--ic-info-soft); }
+html.dark .text-purple-700 { color: var(--ic-info-text); }
+html.dark .border-purple-100 { border-color: var(--ic-info-border); }
+
+/* Marca suave (escala `blue` = rojo Infocasa) */
+html.dark :is(.bg-blue-50, .bg-blue-100, .bg-blue-50\/50, .bg-blue-50\/30, .bg-blue-500\/10) { background-color: var(--ic-brand-soft); }
+html.dark :is(.hover\:bg-blue-50:hover, .hover\:bg-blue-50\/30:hover, .hover\:bg-blue-50\/60:hover, .hover\:bg-blue-200:hover) { background-color: rgba(255, 0, 25, 0.26); }
+html.dark :is(.border-blue-100, .border-blue-200, .border-blue-100\/50, .border-blue-600\/20) { border-color: var(--ic-brand-border); }
+html.dark :is(.hover\:border-blue-200:hover, .hover\:border-blue-300:hover) { border-color: var(--ic-brand-border); }
+
+/* ───────────── 4. BOTÓN PRIMARIO OSCURO → INVERTIDO ───────────── */
+/* `bg-slate-900 text-white` (botón negro del modo claro) pasa a botón claro con texto oscuro. */
+html.dark .bg-slate-900.text-white { background-color: var(--ic-inverse); color: var(--ic-on-inverse); border-color: var(--ic-inverse); }
+html.dark .bg-slate-900.text-white.hover\:bg-slate-800:hover { background-color: var(--ic-inverse-hover); }
+html.dark .bg-slate-900.text-white :is(svg, span) { color: inherit; }
+
+/* ───────────── 5. BORDES Y DIVISORES ───────────── */
+html.dark :is(.border-slate-100, .border-gray-100) { border-color: var(--ic-border-soft); }
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--ic-border-soft); }
+html.dark :is(.border-slate-200, .border-slate-200\/50, .border-gray-200, .border-stone-200) { border-color: var(--ic-border); }
+html.dark .border-slate-300 { border-color: var(--ic-border-strong); }
+html.dark :is(.hover\:border-slate-300:hover, .hover\:border-slate-400:hover) { border-color: #5c5c5c; }
+html.dark :is(.ring-slate-200) { --tw-ring-color: var(--ic-border); }
+
+/* ───────────── 6. CAMPOS DE FORMULARIO ───────────── */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+html.dark select,
+html.dark textarea {
+  background-color: var(--ic-surface-sunken);
+  color: var(--ic-text);
+  border-color: var(--ic-border);
+}
+html.dark :is(input, select, textarea):disabled { background-color: var(--ic-surface-raised); color: var(--ic-text-4); }
+html.dark input::placeholder,
+html.dark textarea::placeholder { color: var(--ic-text-4); }
+html.dark select option { background-color: var(--ic-surface); color: var(--ic-text); }
+
+/* ───────────── 7. ISLAS CLARAS (amarillo / ámbar) ───────────── */
+/* Fondos que siguen siendo claros en modo nocturno: su texto oscuro se queda oscuro. */
+html.dark :is(.bg-\[\#ffda31\], .bg-\[\#ffdc34\], .bg-yellow-400, .bg-amber-300, .bg-amber-400):is(
+  .text-slate-900, .text-slate-800, .text-slate-700, .text-\[\#0a192f\], .text-\[\#1a1a1a\], .text-\[\#4a4a49\], .text-amber-900, .text-amber-950, .text-yellow-900),
+html.dark :is(.bg-\[\#ffda31\], .bg-\[\#ffdc34\], .bg-yellow-400, .bg-amber-300, .bg-amber-400) :is(
+  .text-slate-900, .text-slate-800, .text-slate-700, .text-\[\#0a192f\], .text-\[\#1a1a1a\], .text-\[\#4a4a49\], .text-amber-900, .text-amber-950, .text-yellow-900) {
+  color: var(--ic-text-on-light);
+}
+/* El botón "Comprar plan" del plan fundador: amarillo con texto azul marino. */
+html.dark .hover\:bg-yellow-400:hover { background-color: #facc15; }
+
+/* ───────────── 8. ESTILOS PROPIOS CON COLORES FIJOS ───────────── */
+/* Noticias del home y /noticias */
+html.dark .noticias-section { background: var(--ic-bg); }
+html.dark :is(.noticias-section .section-header h2, .noticia-header h3, .noticia-modal-body h2) { color: var(--ic-text); }
+html.dark :is(.noticias-subtitle, .noticia-descripcion, .noticia-fecha, .noticia-footer,
+  .noticia-modal-close, .noticia-modal-body .modal-meta, .noticia-modal-body .modal-texto p) { color: var(--ic-text-3); }
+html.dark :is(.noticia-fuente, .noticia-modal-body .modal-fuente, .noticia-modal-body .modal-link) { color: var(--ic-brand-text); }
+html.dark :is(.noticia-card, .noticia-modal-content) { background: var(--ic-surface); border-color: var(--ic-border); }
+html.dark :is(.noticia-footer, .noticia-modal-body .modal-meta) { border-color: var(--ic-border); }
+
+/* Fondo de Login / Registro / contraseñas */
+html.dark .hero-gradient {
+  background: radial-gradient(circle at 0% 0%, rgba(255, 0, 25, 0.1) 0%, var(--ic-bg) 50%);
+}
+
+/* Velos dorados del menú lateral: sobre gris oscuro se veían verde oliva → gris neutro con borde dorado */
+html.dark .bg-\[\#ffda31\]\/10 { background-color: var(--ic-surface-raised); }
+html.dark .bg-\[\#ffda31\]\/30 { background-color: var(--ic-surface-strong); }
+html.dark :is(.hover\:bg-\[\#ffda31\]\/50:hover, .group:hover .group-hover\:bg-\[\#ffda31\]\/50) { background-color: #444444; }
+html.dark .group:hover .group-hover\:bg-\[\#ffda31\]\/15 { background-color: var(--ic-surface-raised); }

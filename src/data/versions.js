@@ -8,6 +8,15 @@
 
 export const VERSIONS = [
   {
+    version: "2.2",
+    date: "2026-12-10",
+    title: "Modo nocturno más cómodo de leer",
+    highlights: [
+      "El modo nocturno se ve bien en todo el sitio: ya no quedan letras oscuras sobre fondo oscuro en el menú, tu panel, las fichas de propiedades ni las páginas informativas.",
+      "Colores pensados para cada cosa: títulos y textos en grises claros, fondos en grises neutros, y avisos de estado (borrador, pausada, error, éxito) que se distinguen sin encandilar.",
+    ],
+  },
+  {
     version: "2.1",
     date: "2026-12-09",
     title: "Tu panel te cuenta cómo les va a tus propiedades",

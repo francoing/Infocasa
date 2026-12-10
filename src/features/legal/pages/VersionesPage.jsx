@@ -28,13 +28,12 @@ export default function VersionesPage() {
         {VERSIONS.map((release, index) => (
           <article key={release.version} className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8">
             <div className="flex flex-wrap items-center gap-3 mb-2">
-              <h2 className="text-2xl font-black" style={{ color: BRAND.gray }}>
+              <h2 className="text-2xl font-black text-[#4a4a49]">
                 Versión {release.version}
               </h2>
               {index === 0 && (
                 <span
-                  className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest flex items-center gap-1"
-                  style={{ background: BRAND.gold, color: BRAND.gray }}
+                  className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest flex items-center gap-1 bg-[#ffda31] text-[#4a4a49]"
                 >
                   <Sparkles className="w-3 h-3" /> Actual
                 </span>
@@ -45,7 +44,7 @@ export default function VersionesPage() {
             </p>
             <ul className="space-y-3">
               {release.highlights.map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm font-medium" style={{ color: BRAND.gray }}>
+                <li key={item} className="flex items-start gap-3 text-sm font-medium text-[#4a4a49]">
                   <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" style={{ color: BRAND.red }} />
                   <span>{item}</span>
                 </li>

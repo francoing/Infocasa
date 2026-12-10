@@ -5,6 +5,15 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 2.2 — 2026-12-10 · Modo nocturno: paleta semántica por función
+- Bug-card `specs/ui/modo-nocturno/bug-paleta-modo-nocturno.md` (inventario de elementos por función y tabla de tokens).
+- Nueva hoja `src/styles/dark-mode.css` (importada en `main.jsx` después de `index.css`); reemplaza la capa `html.dark` que estaba al final de `index.css` (eliminada). Tokens `--ic-*` por función: superficies (`bg` #0a0a0a, `surface` #1f1f1f, `surface-sunken/raised/strong`, `overlay`), texto (`text`, `text-2..4`, `text-on-light`), bordes, botón invertido, marca (`brand`, `brand-text` #ff5a66, `brand-soft`, `brand-border`) y estados (`danger/success/warning/info` × `text/soft/border`).
+- Ahora se traducen: grises de marca arbitrarios (`text-[#4a4a49]`, `text-[#0a192f]`, `text-[#1a1a1a]` y sus /opacidad), fondos azul marino (`bg-[#0a192f]`, `bg-[#112240]`, degradados) → grises, la familia de estados (red/rose, emerald/green, amber/yellow, purple) en fondo/texto/borde, textos rojos de marca, variantes `hover:`/`disabled:`/`group-hover:`, `bg-slate-900 text-white` → botón invertido claro, velos dorados del menú lateral → gris neutro. Las "islas claras" (`bg-[#ffda31]`, `bg-yellow-400`, `bg-amber-300/400`) conservan el texto oscuro.
+- `VersionesPage` y `NoticiasPage`: colores en `style={{}}` → clases (la capa CSS no puede pisar estilos inline).
+- Test nuevo `helpers/darkModePalette`: recorre `src/` y falla si una utilidad de color de modo claro no está traducida en `dark-mode.css` (lista `KEEP` para las que quedan igual a propósito); verifica que los fondos sean grises neutros.
+- Verificado con auditoría de contraste en el navegador (texto vs. fondo efectivo) en 17 rutas en modo nocturno.
+- Versión: `package.json` 2.2.0, back `config/app.php` 2.2.
+
 ## 2.1 — 2026-12-09 · Tablero del anunciante: estadísticas simples y detector de duplicadas
 - `dashboard/components/OwnerStatsPanel` ("Cómo les va a tus propiedades", debajo de `DashboardStats`, solo quien publica): selector 7 / 30 / 90 días; tarjetas de vistas, contactos (con detalle por canal) y favoritos con la comparación contra el período anterior en palabras; consejo si hay publicadas sin visitas; top 3 más vistas; barras de vistas por día. Back `GET me/stats` (spec `analytics/owner_stats`).
 - Botón **"Detectar duplicadas"** en el encabezado (`dashboard/components/SellerHeaderActions`, que también contiene "Publicar propiedad" y baja la complejidad de `DashboardPage`) → `DuplicatesModal`: grupos con motivos ("Mismo título", "Mismo precio y superficie"…), cada propiedad con Ver / Editar / Pausar (publicadas) / Eliminar (confirmación), y "No son duplicadas" que descarta el grupo en `localStorage` por usuario. Back `GET me/properties/duplicates` (spec `properties/duplicate_detection`).
