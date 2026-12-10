@@ -69,7 +69,7 @@ html.dark body { background-color: var(--ic-bg); color: var(--ic-text); }
 
 /* ───────────── 1. SUPERFICIES ───────────── */
 html.dark :is(.bg-white, .glass-card, .bg-stone-50) { background-color: var(--ic-surface); }
-html.dark :is(.bg-white\/95, .bg-white\/90, .bg-white\/80, .bg-white\/70) { background-color: var(--ic-overlay); }
+html.dark :is(.bg-white\/95, .bg-white\/90, .bg-white\/85, .bg-white\/80, .bg-white\/75, .bg-white\/70) { background-color: var(--ic-overlay); }
 html.dark :is(.bg-slate-50, .bg-gray-50, .bg-slate-50\/50, .bg-slate-50\/70, .bg-slate-50\/80) { background-color: var(--ic-surface-sunken); }
 html.dark :is(.bg-slate-100, .bg-gray-100) { background-color: var(--ic-surface-raised); }
 html.dark :is(.bg-slate-200, .bg-slate-300, .bg-gray-200) { background-color: var(--ic-surface-strong); }
@@ -161,6 +161,16 @@ html.dark :is(.border-slate-200, .border-slate-200\/50, .border-gray-200, .borde
 html.dark .border-slate-300 { border-color: var(--ic-border-strong); }
 html.dark :is(.hover\:border-slate-300:hover, .hover\:border-slate-400:hover) { border-color: #5c5c5c; }
 html.dark :is(.ring-slate-200) { --tw-ring-color: var(--ic-border); }
+/* Filtros y controles del mapa (v2.5, entrega de rediseño) */
+html.dark .ring-blue-100 { --tw-ring-color: var(--ic-brand-border); }
+html.dark .border-white\/80 { border-color: var(--ic-border); }
+html.dark .hover\:bg-white\/95:hover { background-color: var(--ic-surface-raised); }
+html.dark .disabled\:bg-white\/75:disabled { background-color: var(--ic-surface-strong); }
+html.dark .disabled\:text-slate-600:disabled { color: var(--ic-text-4); }
+html.dark .bg-rose-50\/95 { background-color: var(--ic-danger-soft); }
+html.dark .text-rose-900 { color: var(--ic-danger-text); }
+html.dark .hover\:bg-blue-100:hover { background-color: rgba(255, 0, 25, 0.26); }
+html.dark .hover\:text-blue-800:hover { color: var(--ic-brand-text); }
 
 /* ───────────── 6. CAMPOS DE FORMULARIO ───────────── */
 html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),

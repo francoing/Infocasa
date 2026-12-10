@@ -5,6 +5,15 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 2.5 — 2026-12-10 · Rediseño de filtros, mapa y marketplace (2ª entrega externa)
+- Incorpora el nuevo corte de la entrega externa (`infocasa-entrega-redise-o-filtros-mapa-marketplace`, 10/12). Solo cambia el front respecto del corte integrado en 1.12; el back de la entrega no cambió. Sin dependencias nuevas.
+- Búsqueda: `SearchModeControls` (operación Comprar/Alquilar/Temporario + otras, modo de búsqueda), `SearchFilters`/`SearchFilterFields` rediseñados (reemplazan `MarketplaceFilters`, eliminado), `useDraftResultCount` (total previo antes de aplicar, pide 1 página), `TextPropertySearch` y `marketplaceLocation.helpers` ajustados.
+- Explorar: `ExploreFilterControls` (accesos rápidos a filtros), `useMapResultCount` + `visibleMapProperties` (conteo por zona visible/área/territorio), cambios en `ExploreMap`, `AreaControls`, `LocalityPaintControls`, `Territory*`, `noaTerritory.helpers`, `explore-map.css`.
+- Home: `HomeSearchBox`, `useHomeSearch`, `homeLocation.helpers`, `ProvinceMap`/`provinceMap.helpers`. Se conserva nuestro `HomeHero` (navideño + layout de celular 2.3); se suman las clases `.home-opening*`/`.home-search-*` de la entrega en `index.css`.
+- Mock local: `scripts/mock-territory-catalog.mjs` (plugin de Vite solo con `VITE_USE_MOCK=true` en dev), `mock/handlers/interpretSearch` y `searchAreas`.
+- Modo nocturno: `styles/dark-mode.css` cubre `bg-white/85`, `bg-white/75`, `ring-blue-100`, `border-white/80`, `hover:bg-white/95` usados por los componentes nuevos.
+- Tests nuevos: `helpers/mockSearchAreas`, `helpers/visibleMapProperties` (+ ajustes en `SearchFilters`, `useHomeSearch`). Los hallazgos QA-01 a QA-04 de la entrega siguen abiertos (no los toca este corte).
+
 ## 2.4 — 2026-12-10 · Carrusel de logos de inmobiliarias en el Home
 - `home/components/AgencyLogosCarousel` entre "Propiedades destacadas" y "Noticias": título chico, logos en gris al 65 % (color al pasar el mouse) sobre fondo blanco fijo (también en modo nocturno), desplazamiento CSS lento (60 s, `.agency-logos-*` en `index.css`) con la fila duplicada `aria-hidden`, pausa con hover/foco, quieto y centrado con `prefers-reduced-motion` o con menos de 6 logos. Sin logos no se renderiza.
 - Datos: `useAgencyShowcase` en `hooks/useAgencies.js` (key `["agencies_showcase"]`, 10 min) → back `GET agencies/showcase` (spec `agencies/showcase`). Spec front `home/agency_logos`.

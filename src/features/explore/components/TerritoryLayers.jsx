@@ -45,6 +45,9 @@ function TerritoryView({ target, focusRevision }) {
   return null;
 }
 
+const focusedTerritory = (selection, manualFocus, area) => selection.filterFocus && !area.length && manualFocus
+  ? { bounds: manualFocus.bbox, point: [manualFocus.lng, manualFocus.lat], maxZoom: 17 } : null;
+
 export function mapTarget({ provinces, province, selection, boundaries, places, manualFocus, area, selectedPlace, officialArea, paintedArea }) {
   if (selection.paintedFocus && paintedArea?.bounds) return { bounds: paintedArea.bounds, maxZoom: 16 };
   const detailId = selection.locality;
@@ -55,6 +58,8 @@ export function mapTarget({ provinces, province, selection, boundaries, places, 
   const bounds = feature && L.geoJSON(feature).getBounds();
   if (bounds?.isValid()) return { bounds: [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()] };
   if (place?.point) return { point: place.point };
+  const filtered = focusedTerritory(selection, manualFocus, area);
+  if (filtered) return filtered;
   if (province) return { bounds: province.bounds };
   if (!selection.overview && officialArea) return { bounds: officialArea.bounds, maxZoom: 17 };
   if (!selection.overview && area.length) {

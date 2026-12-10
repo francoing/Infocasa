@@ -27,7 +27,7 @@ src/
 │                            useDashboardData (queries/mutations), useAuth, useAgencies, usePropertyFormRefs,
 │                            usePropertyForm, useMercadoPagoReturn, useFavorites, usePublicationQuota, useWallet, useFeatureProperty, 
 │                            usePackages, useAssignInfocoins, useInfocoinPurchase (checkout + vuelta de MP), useSearchAlerts,
-│                            useHomeSearch, useLocationSearch, useGeoapifyPlaces, useUserProvince, useToast,
+│                            useHomeSearch, useDraftResultCount, useGeoapifyPlaces, useUserProvince, useToast,
 │                            useRegisterQrScan, useContactForm,
 │                            useNotifications, usePropertyStatus, useQrStats,
 │                            usePropertyImport (importación CSV: subida + polling del estado), usePublishDrafts (publicar borradores en lote),
@@ -332,5 +332,6 @@ La fitness function (ESLint) arrancó verde vía **ratchet**: 16 archivos con de
 - **Coherencia contrato↔front:** `npm run api:surface` (script `scripts/api-surface.mjs`) + checklist en STEP 3.5 del workflow. Extrae la superficie de API real y la diffea contra el contrato del backend. No es gate de CI (el contrato vive en otro repo); es la ritualización del chequeo que faltaba (causa raíz de los filtros de search ausentes).
 - **Exactitud del PROJECT-MAP con dientes: `npm run map:check`** (`scripts/project-map-check.mjs`) — **gate duro** en CI y pre-commit. Deriva del código rutas/hooks/stores/componentes comunes y **falla si alguno no figura en este archivo**. Chequea PRESENCIA por nombre (no un touch → no se gamea bumpeando la fecha; no valida la descripción, eso sigue siendo criterio humano). Nace de que el mapa driftó (`BackButton`/`FooterLogo` quedaron fuera).
 - Comandos clave: `npm run lint` · `npm run knip` · `npm run map:check` · `npm run api:surface` · `npm run test` · `npm run dev`.
+- **Rediseño de filtros, mapa y marketplace (v2.5, 2ª entrega externa)** — `SearchModeControls` (operación + modo de búsqueda), `SearchFilters`/`SearchFilterFields` (reemplazan `MarketplaceFilters`), `useDraftResultCount` (total antes de aplicar), `ExploreFilterControls`, `useMapResultCount` + `visibleMapProperties` (conteo por zona). El home ya no usa `useLocationSearch` (eliminado; queda `useLocationSearch.helpers` para `findLocationFocus`).
 - **Mapa por área** — `useNoaCatalog` carga los límites y el catálogo oficial por provincia. `useSearchArea` guarda y recupera el polígono activo. Mapa y listado conservan el identificador al cambiar de vista.
 - **Búsqueda por texto** - `useTextSearch` solicita la interpretación desde el listado. `TextPropertySearch` presenta los filtros para confirmación y conserva el área activa al aplicarlos.

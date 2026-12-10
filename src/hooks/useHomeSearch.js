@@ -1,6 +1,9 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { useLocationSearch } from "./useLocationSearch";
+import { useNoaManifest, useNoaPlaceSearch } from "./useNoaCatalog";
+import { indexTerritory } from "../features/explore/components/noaTerritory.helpers";
+import { inventoryPlaces, marketplaceLocationFilters } from "../features/search/marketplaceLocation.helpers";
+import { homeSearchKinds, resolveHomePlace } from "../features/home/homeLocation.helpers";
 import { useUserProvince } from "./useUserProvince";
 import { usePropertyFormRefs } from "./usePropertyFormRefs";
 import { searchViewUrl } from "../features/search/search.helpers";
@@ -29,7 +32,16 @@ export const useHomeSearch = () => {
 
   // Tipos reales (id + nombre) para que el select del home use los mismos ids
   // que el panel de filtros.
-  const { propertyTypes: propertyTypeOptions } = usePropertyFormRefs();
+  const { propertyTypes: propertyTypeOptions, locations = [], loadingRefs } = usePropertyFormRefs();
+  const manifest = useNoaManifest();
+  const typed = inputValue.trim().length >= 2;
+  const { places, loading, error } = useNoaPlaceSearch(manifest.data, typed);
+  const catalogLoading = Boolean(typed && (loadingRefs || (!manifest.isError && loading)));
+  const catalogError = Boolean(error || manifest.isError);
+  const catalog = useMemo(() => indexTerritory(manifest.data?.provinces ?? [], places, inventoryPlaces(locations))
+    .filter((place) => homeSearchKinds.includes(place.kind)), [manifest.data, places, locations]);
+  const [locationHint, setLocationHint] = useState("");
+
 
   const { status: gateStatus, province: userProvince, error: gateError, checkProvince, reset: resetGate } = useUserProvince();
   const [gateOpen, setGateOpen] = useState(false);
@@ -39,18 +51,12 @@ export const useHomeSearch = () => {
     () => sessionStorage.getItem("infocasa_location_verified") === "true"
   );
 
-  const runAction = (action) => {
-    navigate(searchViewUrl(action === "map" ? "/explore" : "/search", {
-      operation: mapOperationToApi(operation),
-      location: inputValue.trim(),
-      province: selectedPlace?.state,
-      propertyTypeId,
-      maxPrice,
-      lat: selectedPlace?.lat,
-      lng: selectedPlace?.lon,
-      bbox: selectedPlace?.bbox,
-    }));
-  };
+  const runAction = useCallback((action, place = null) => {
+    const filters = marketplaceLocationFilters({
+      operation: mapOperationToApi(operation), propertyTypeId, maxPrice,
+    }, place, locations, { named: true });
+    navigate(searchViewUrl(action === "map" ? "/explore" : "/search", filters));
+  }, [navigate, operation, propertyTypeId, maxPrice, locations]);
 
   // Cuando el gate se resuelve "allowed", recordamos y ejecutamos la acción pendiente.
   useEffect(() => {
@@ -61,53 +67,40 @@ export const useHomeSearch = () => {
       runAction(pendingAction);
       resetGate();
     }
-  }, [gateStatus, operation, inputValue, propertyTypeId, maxPrice, selectedPlace, gateOpen, pendingAction]);
+  }, [gateStatus, gateOpen, pendingAction, resetGate, runAction]);
 
-  const { suggestions, loading: geoLoading, setQuery, clearSuggestions } = useLocationSearch();
-  const [focusedIdx, setFocusedIdx] = useState(-1);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-
-  const selectSuggestion = (suggestion) => {
-    const value = suggestion.city || suggestion.state || suggestion.value;
-    setInputValue(value);
-    setSelectedPlace(suggestion);
-    setShowSuggestions(false);
-    setFocusedIdx(-1);
-    clearSuggestions();
+  const choosePlace = (place) => {
+    setSelectedPlace(place);
+    setInputValue(place?.name ?? "");
+    setLocationHint("");
   };
 
   const editInput = (value) => {
     setInputValue(value);
     setSelectedPlace(null);
+    setLocationHint("");
   };
 
-  const handleTagKeyDown = (e) => {
-    if (!showSuggestions || suggestions.length === 0) return;
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setFocusedIdx((prev) => Math.min(prev + 1, suggestions.length - 1));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setFocusedIdx((prev) => Math.max(prev - 1, 0));
-    } else if (e.key === "Enter" && focusedIdx >= 0) {
-      e.preventDefault();
-      selectSuggestion(suggestions[focusedIdx]);
-    } else if (e.key === "Escape") {
-      setShowSuggestions(false);
-      setFocusedIdx(-1);
-    }
-  };
-
-  // Dispara una acción ("list" | "map"). El gate de ubicación SOLO se abre si
-  // no hay dirección cargada y todavía no se verificó la provincia en la sesión:
-  // con dirección cargada se navega directo (los resultados van por la dirección).
   const trigger = (action) => {
-    if (!locationVerified && inputValue.trim() === "") {
-      setPendingAction(action);
-      setGateOpen(true);
+    const value = inputValue.trim();
+    if (!value) {
+      if (!locationVerified) {
+        setPendingAction(action);
+        setGateOpen(true);
+        return;
+      }
+      runAction(action);
       return;
     }
-    runAction(action);
+    const place = selectedPlace || (!catalogLoading && !catalogError && resolveHomePlace(catalog, value));
+    if (place) {
+      runAction(action, place);
+      return;
+    }
+    setLocationHint(catalogLoading ? "El catálogo todavía se está cargando. Probá de nuevo en un momento."
+      : catalogError ? "No se pudo verificar todo el catálogo. Elegí un lugar de las sugerencias o volvé a intentar."
+        : "Elegí una ubicación de las sugerencias. Si hay varias, agregá la ciudad o provincia.");
+    inputRef.current?.focus();
   };
 
   // Submit / Enter y botón "Listado de propiedades": van al listado /search.
@@ -133,10 +126,7 @@ export const useHomeSearch = () => {
     inputValue, setInputValue: editInput,
     propertyTypeId, setPropertyTypeId, propertyTypeOptions,
     maxPrice, setMaxPrice,
-    suggestions, geoLoading, setQuery,
-    focusedIdx, setFocusedIdx,
-    showSuggestions, setShowSuggestions,
-    selectSuggestion, handleTagKeyDown,
+    catalog, catalogLoading, catalogError, locationHint, selectedPlace, choosePlace,
     handleSearch, handleMapExplore,
     gate: { open: gateOpen, status: gateStatus, province: userProvince, error: gateError, onAccept: handleGateAccept, onClose: handleGateClose },
   };

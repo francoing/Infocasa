@@ -31,8 +31,8 @@ export function inventoryPlaces(locations) {
   });
 }
 
-export function marketplaceLocationFilters(filters, place, locations = []) {
-  const next = { ...filters, areaToken: "", location: "", province: "", department: "", neighborhood: "",
+export function marketplaceLocationFilters(filters, place, locations = [], { named = false } = {}) {
+  const next = { ...filters, areaToken: "", location: "", province: "", department: "", neighborhood: "", exactNeighborhood: false,
     zone: "", zoneId: "", lat: null, lng: null, bbox: null };
   if (!place) return next;
   const [lng, lat] = place.point ?? [];
@@ -41,13 +41,13 @@ export function marketplaceLocationFilters(filters, place, locations = []) {
   if (place.kind === "province") return { ...focused, province: place.name };
   if (place.kind === "department") return { ...focused, province: place.provinceName, department: place.name };
   if (place.kind === "locality") {
-    const areaToken = localityAreaToken(place, locations);
+    const areaToken = named ? "" : localityAreaToken(place, locations);
     if (areaToken) return { ...focused, areaToken };
     return { ...focused, province: place.provinceName, department: place.departmentName, location: place.name };
   }
 
-  const areaToken = territoryAreaToken(place);
+  const areaToken = named ? "" : territoryAreaToken(place);
   if (areaToken) return { ...focused, areaToken };
   return { ...focused, province: place.provinceName, department: place.departmentName,
-    location: place.localityName, neighborhood: place.name };
+    location: place.localityName, neighborhood: place.name, exactNeighborhood: Boolean(place.localityName && place.provinceName) };
 }

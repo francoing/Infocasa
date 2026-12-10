@@ -7,7 +7,7 @@ import PropertyCard from "../../../common/components/PropertyCard";
 import { useProperties } from "../../../hooks/useProperties";
 import { useAgencies } from "../../../hooks/useAgencies";
 import { usePropertyFormRefs } from "../../../hooks/usePropertyFormRefs";
-import MarketplaceFilters from "../components/MarketplaceFilters";
+import SearchFilters from "../components/SearchFilters";
 import SearchAreaBanner from "../components/SearchAreaBanner";
 import MarketplaceLocationSearch from "../components/MarketplaceLocationSearch";
 import TextPropertySearch from "../components/TextPropertySearch";
@@ -39,6 +39,9 @@ function MarketplaceSearchHeader({ currentFilters, propertyTypes, locations, onA
     </header>
   );
 }
+
+const confirmedResultCount = (meta, loading, error, outOfRange) =>
+  loading || error || outOfRange ? undefined : meta?.total;
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -96,76 +99,75 @@ export default function SearchPage() {
       <MarketplaceSearchHeader currentFilters={currentFilters} propertyTypes={propertyTypes} locations={locations}
         onApplyText={(proposal) => handleApplyFilters(applyTextFilters(currentFilters, proposal))}
         onChangeLocation={handleLocationChange} />
-      <div className="grid min-w-0 gap-4 lg:grid-cols-[clamp(15.5rem,20vw,18rem)_minmax(0,1fr)] lg:gap-5">
-        <MarketplaceFilters applied={currentFilters} onApply={handleApplyFilters} onReset={handleReset}
-          onMap={() => navigate(searchToExploreUrl(currentFilters))}
-          agencies={agencies} propertyTypes={propertyTypes} locations={locations} availableFeatures={availableFeatures} />
-        <section aria-label="Propiedades encontradas" className="min-w-0">
-          <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-slate-600" role="status">
-              {loading || outOfRange ? "Buscando…" : !error && meta && `${meta.total} ${meta.total === 1 ? "propiedad" : "propiedades"}`}
-            </p>
-            <div className="flex gap-2">
-              <div className="flex-1 md:flex-none flex items-center gap-2 md:gap-3 bg-white px-3 md:px-4 py-2.5 rounded-lg border border-slate-200 shadow-sm">
-                <span className="hidden sm:inline text-sm font-medium text-slate-500 flex-shrink-0">Ordenar por:</span>
-                <div className="relative flex-1 md:flex-none">
-                  <select
-                    aria-label="Ordenar por"
-                    value={currentFilters.sort}
-                    onChange={(e) => handleSortChange(e.target.value)}
-                    className="appearance-none w-full bg-transparent border-none text-sm font-bold text-blue-600 focus:ring-0 cursor-pointer py-0 pl-1 pr-6 outline-none text-center sm:text-left"
-                  >
-                    <option value="recent">Más recientes</option>
-                    <option value="price_asc">Precio: Menor a Mayor</option>
-                    <option value="price_desc">Precio: Mayor a Menor</option>
-                  </select>
-                  <ChevronDown className="absolute right-1 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-600 pointer-events-none" />
-                </div>
+      <SearchFilters applied={currentFilters} onApply={handleApplyFilters}
+        onCrossView={(filters) => navigate(searchToExploreUrl(filters))} crossViewLabel="Ver en el mapa"
+        resultCount={confirmedResultCount(meta, loading, error, outOfRange)}
+        agencies={agencies} propertyTypes={propertyTypes} locations={locations} availableFeatures={availableFeatures} />
+      <section aria-label="Propiedades encontradas" className="min-w-0">
+        <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-slate-600" role="status">
+            {loading || outOfRange ? "Buscando…" : !error && meta && `${meta.total} ${meta.total === 1 ? "propiedad" : "propiedades"}`}
+          </p>
+          <div className="flex gap-2">
+            <div className="flex-1 md:flex-none flex items-center gap-2 md:gap-3 bg-white px-3 md:px-4 py-2.5 rounded-lg border border-slate-200 shadow-sm">
+              <span className="hidden sm:inline text-sm font-medium text-slate-500 flex-shrink-0">Ordenar por:</span>
+              <div className="relative flex-1 md:flex-none">
+                <select
+                  aria-label="Ordenar por"
+                  value={currentFilters.sort}
+                  onChange={(e) => handleSortChange(e.target.value)}
+                  className="appearance-none w-full bg-transparent border-none text-sm font-bold text-blue-600 focus:ring-0 cursor-pointer py-0 pl-1 pr-6 outline-none text-center sm:text-left"
+                >
+                  <option value="recent">Más recientes</option>
+                  <option value="price_asc">Precio: Menor a Mayor</option>
+                  <option value="price_desc">Precio: Mayor a Menor</option>
+                </select>
+                <ChevronDown className="absolute right-1 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-600 pointer-events-none" />
               </div>
             </div>
           </div>
+        </div>
 
-          <SearchAreaBanner token={currentFilters.areaToken} unavailable={areaUnavailable}
-            onClear={() => setSearchParams(filtersToUrlParams({ ...currentFilters, areaToken: "" }))}
-            onMap={() => navigate(searchToExploreUrl(currentFilters))} />
-          {error && !areaUnavailable && (
-            <div role="alert" className="bg-red-50 text-red-600 p-4 rounded-xl border border-red-100 mb-8">
-              Hubo un error al cargar las propiedades.
-            </div>
-          )}
+        <SearchAreaBanner token={currentFilters.areaToken} unavailable={areaUnavailable}
+          onClear={() => setSearchParams(filtersToUrlParams({ ...currentFilters, areaToken: "" }))}
+          onMap={() => navigate(searchToExploreUrl(currentFilters))} />
+        {error && !areaUnavailable && (
+          <div role="alert" className="bg-red-50 text-red-600 p-4 rounded-xl border border-red-100 mb-8">
+            Hubo un error al cargar las propiedades.
+          </div>
+        )}
 
-          {(loading || outOfRange) && (
-            <Loader inline className="py-32" />
-          )}
-          {!loading && !outOfRange && !error && (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {properties.length > 0 ? (
-                properties.map((prop) => <PropertyCard key={prop.id} property={prop} />)
-              ) : (
-                <div className="col-span-full py-20 text-center bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-                  <div className="max-w-xs mx-auto">
-                    <SearchIcon className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                    <h3 className="text-lg font-bold text-slate-900 mb-2">No encontramos resultados</h3>
-                    <p className="text-slate-500 text-sm">Intenta ajustar tus filtros o restablecer la búsqueda.</p>
-                    {currentFilters.neighborhood && <button type="button" className="mt-4 block w-full text-blue-700 font-bold hover:underline"
-                      onClick={() => handleApplyFilters({ ...currentFilters, neighborhood: "", exactNeighborhood: false })}>
-                      Buscar sin limitar el barrio
-                    </button>}
-                    <button onClick={handleReset} className="mt-6 text-blue-600 font-bold hover:underline">
-                      Restablecer búsqueda
-                    </button>
-                  </div>
+        {(loading || outOfRange) && (
+          <Loader inline className="py-32" />
+        )}
+        {!loading && !outOfRange && !error && (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {properties.length > 0 ? (
+              properties.map((prop) => <PropertyCard key={prop.id} property={prop} />)
+            ) : (
+              <div className="col-span-full py-20 text-center bg-slate-50 rounded-3xl border border-dashed border-slate-200">
+                <div className="max-w-xs mx-auto">
+                  <SearchIcon className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                  <h3 className="text-lg font-bold text-slate-900 mb-2">No encontramos resultados</h3>
+                  <p className="text-slate-500 text-sm">Intenta ajustar tus filtros o restablecer la búsqueda.</p>
+                  {currentFilters.neighborhood && <button type="button" className="mt-4 block w-full text-blue-700 font-bold hover:underline"
+                    onClick={() => handleApplyFilters({ ...currentFilters, neighborhood: "", exactNeighborhood: false })}>
+                    Buscar sin limitar el barrio
+                  </button>}
+                  <button onClick={handleReset} className="mt-6 text-blue-600 font-bold hover:underline">
+                    Restablecer búsqueda
+                  </button>
                 </div>
-              )}
-            </div>
-          )}
+              </div>
+            )}
+          </div>
+        )}
 
-          {!loading && !outOfRange && !error && (
-            <Pagination meta={meta} onPageChange={handlePageChange} className="mt-12"
-              itemLabel="propiedades" hideNextOnLastPage />
-          )}
-        </section>
-      </div>
+        {!loading && !outOfRange && !error && (
+          <Pagination meta={meta} onPageChange={handlePageChange} className="mt-12"
+            itemLabel="propiedades" hideNextOnLastPage />
+        )}
+      </section>
     </div>
   );
 }

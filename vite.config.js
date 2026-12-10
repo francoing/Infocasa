@@ -2,6 +2,7 @@
   import { defineConfig, loadEnv } from 'vite'
   import react from '@vitejs/plugin-react'
   import { fileURLToPath, URL } from 'node:url'
+  import { mockTerritoryCatalog } from './scripts/mock-territory-catalog.mjs'
 
   // Hosts extra para el dev server (p. ej. un túnel de ngrok), desde tu .env local:
   //   VITE_DEV_ALLOWED_HOSTS=mi-tunel.ngrok-free.dev,.ngrok-free.dev
@@ -14,7 +15,8 @@
 
   // https://vitejs.dev/config/
   export default defineConfig(({ mode }) => ({
-    plugins: [react()],
+    // Demo con VITE_USE_MOCK=true: sirve la cartografía del back en /__mock/territories (solo dev).
+    plugins: [react(), ...(loadEnv(mode, process.cwd()).VITE_USE_MOCK === 'true' ? [mockTerritoryCatalog()] : [])],
     server: {
       host: true, // permite conexiones de red
       port: 5173,

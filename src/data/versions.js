@@ -8,6 +8,17 @@
 
 export const VERSIONS = [
   {
+    version: "2.5",
+    date: "2026-12-10",
+    title: "Filtros, mapa y marketplace renovados",
+    highlights: [
+      "Nuevo selector de operación (Comprar, Alquilar, Temporario y más) para empezar a buscar más rápido.",
+      "Antes de aplicar los filtros ves cuántas propiedades vas a encontrar.",
+      "El mapa muestra cuántas propiedades hay en la zona que estás mirando y tiene accesos rápidos a los filtros.",
+      "Filtros del marketplace más ordenados y cómodos, también en el celular.",
+    ],
+  },
+  {
     version: "2.4",
     date: "2026-12-10",
     title: "Conocé las inmobiliarias que ya están en Infocasa",
