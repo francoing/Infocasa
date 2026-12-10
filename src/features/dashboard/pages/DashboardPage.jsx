@@ -1,7 +1,7 @@
 import { useTogglePropertyStatus } from "@/hooks/usePropertyStatus";
 import React, { useState, useEffect, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import Loader from "@/common/components/Loader";
 import CheckoutModal from "@/features/dashboard/components/CheckoutModal";
 import { useDashboardData } from "@/hooks/useDashboardData";
@@ -18,8 +18,10 @@ import CertificationsTab from "../components/CertificationsTab";
 import LeadsTab from "../components/LeadsTab";
 import SellersTab from "../components/SellersTab";
 import PlanPickerModal from "../components/PlanPickerModal";
-import PublishPropertyMenu from "../components/PublishPropertyMenu";
+import SellerHeaderActions from "../components/SellerHeaderActions";
 import CsvImportModal from "../components/CsvImportModal";
+import OwnerStatsPanel from "../components/OwnerStatsPanel";
+import DuplicatesModal from "../components/DuplicatesModal";
 import AssignInfocoinsModal from "@/features/infocoins/components/AssignInfocoinsModal";
 import FeaturePropertyModal from "@/features/infocoins/components/FeaturePropertyModal";
 import MySearchAlertsList from "@/features/searchAlerts/components/MySearchAlertsList";
@@ -91,6 +93,8 @@ export default function DashboardPage() {
 
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [showPlanPicker, setShowPlanPicker] = useState(false);
+  const [showDuplicates, setShowDuplicates] = useState(false);
+  const closeDuplicates = useCallback(() => setShowDuplicates(false), []);
 
   const [assignTarget, setAssignTarget] = useState(null);
   const [featureTarget, setFeatureTarget] = useState(null);
@@ -249,13 +253,12 @@ export default function DashboardPage() {
           </div>
 
           {!isBuyer && !isAdmin && (
-            userPlan && !noPropsLeft ? (
-              <PublishPropertyMenu onImportCsv={() => setShowCsvImport(true)} />
-            ) : (
-              <span className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold bg-slate-200 text-slate-400 cursor-not-allowed select-none shadow-sm" title={noPropsLeft ? "Alcanzaste el límite de propiedades de tu plan" : "Necesitás un plan activo para publicar"}>
-                <Plus className="w-5 h-5" /> Publicar propiedad
-              </span>
-            )
+            <SellerHeaderActions
+              canPublish={Boolean(userPlan) && !noPropsLeft}
+              noPropsLeft={noPropsLeft}
+              onImportCsv={() => setShowCsvImport(true)}
+              onDetectDuplicates={() => setShowDuplicates(true)}
+            />
           )}
 
           {isBuyer && (
@@ -277,6 +280,8 @@ export default function DashboardPage() {
           onUpgrade={() => setShowPlanPicker(true)}
           isFreePlan={isFreePlan}
         />
+
+        {!isBuyer && !isAdmin && <OwnerStatsPanel />}
 
         <DashboardTabs
           isBuyer={isBuyer}
@@ -326,12 +331,15 @@ export default function DashboardPage() {
       />
 
       {!isBuyer && !isAdmin && (
-        <CsvImportModal
-          open={showCsvImport}
-          onClose={closeCsvImport}
-          importId={csvImportId}
-          onImportStarted={setCsvImportId}
-        />
+        <>
+          <DuplicatesModal open={showDuplicates} onClose={closeDuplicates} userId={user?.id} />
+          <CsvImportModal
+            open={showCsvImport}
+            onClose={closeCsvImport}
+            importId={csvImportId}
+            onImportStarted={setCsvImportId}
+          />
+        </>
       )}
     </>
   );

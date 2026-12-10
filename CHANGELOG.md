@@ -5,6 +5,12 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 2.1 — 2026-12-09 · Tablero del anunciante: estadísticas simples y detector de duplicadas
+- `dashboard/components/OwnerStatsPanel` ("Cómo les va a tus propiedades", debajo de `DashboardStats`, solo quien publica): selector 7 / 30 / 90 días; tarjetas de vistas, contactos (con detalle por canal) y favoritos con la comparación contra el período anterior en palabras; consejo si hay publicadas sin visitas; top 3 más vistas; barras de vistas por día. Back `GET me/stats` (spec `analytics/owner_stats`).
+- Botón **"Detectar duplicadas"** en el encabezado (`dashboard/components/SellerHeaderActions`, que también contiene "Publicar propiedad" y baja la complejidad de `DashboardPage`) → `DuplicatesModal`: grupos con motivos ("Mismo título", "Mismo precio y superficie"…), cada propiedad con Ver / Editar / Pausar (publicadas) / Eliminar (confirmación), y "No son duplicadas" que descarta el grupo en `localStorage` por usuario. Back `GET me/properties/duplicates` (spec `properties/duplicate_detection`).
+- Datos: `api/ownerDashboard.js` + `hooks/useOwnerDashboard.js` (`useOwnerStats` key `["owner_stats", days]`, `useDuplicateProperties` key `["property_duplicates"]` sin caché, `useDeleteDuplicate`, `usePauseDuplicate`); helpers puros `hooks/ownerStats.helpers.js`. Spec `dashboard/owner_stats`.
+- Tests `components/OwnerDashboard`, `hooks/ownerStatsHelpers`. Versión: `package.json` 2.1.0, back `config/app.php` 2.1.
+
 ## 2.0 — 2026-12-06 · Infocasa 2.0
 - **Versión mayor pedida por el usuario** (2026-12-06): agrupa todo lo de la rama `feature/v1.10-navidad`, que nunca salió a producción por separado: 1.10 (tema navideño), 1.11 (modo nocturno, header nuevo, ajustes navideños) y 1.12 (entrega externa: búsqueda inteligente, áreas en el mapa, capas del NOA). Las secciones de abajo quedan como detalle técnico. En `/versiones` se suma la entrada pública 2.0 arriba de esas.
 - Papá Noel pasa a la esquina inferior derecha del hero (pies en el borde con "Propiedades destacadas"); desde xl el contenido del hero le reserva `padding-right` = su ancho (`min(19.2vw, 277px)`) para no tapar el buscador; alto `min(36vw, 520px)`. En pantallas chicas, abajo a la derecha debajo del buscador.
