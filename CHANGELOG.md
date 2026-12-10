@@ -5,6 +5,11 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 2.4 — 2026-12-10 · Carrusel de logos de inmobiliarias en el Home
+- `home/components/AgencyLogosCarousel` entre "Propiedades destacadas" y "Noticias": título chico, logos en gris al 65 % (color al pasar el mouse) sobre fondo blanco fijo (también en modo nocturno), desplazamiento CSS lento (60 s, `.agency-logos-*` en `index.css`) con la fila duplicada `aria-hidden`, pausa con hover/foco, quieto y centrado con `prefers-reduced-motion` o con menos de 6 logos. Sin logos no se renderiza.
+- Datos: `useAgencyShowcase` en `hooks/useAgencies.js` (key `["agencies_showcase"]`, 10 min) → back `GET agencies/showcase` (spec `agencies/showcase`). Spec front `home/agency_logos`.
+- Test `components/AgencyLogosCarousel`. Versión: `package.json` 2.4.0, back `config/app.php` 2.4.
+
 ## 2.3 — 2026-12-10 · Experiencia en celular renovada
 - Bug-card `specs/ui/celular/bug-experiencia-celular.md`.
 - Navegación: `common/components/MobileTabBar` (md:hidden, fija abajo con `env(safe-area-inset-bottom)`, 5 pestañas por rol desde `lib/mobileNav.js`: visitante / anunciante / comprador; oculta en `/property/`, `/dashboard/properties/`, `/dashboard/guia/`, `/login`, `/register`). `Layout` reserva su alto; `WhatsAppButton` flotante, `MusicToggle` y `ToastContainer` suben con `.above-tabbar`. `index.html`: `viewport-fit=cover` + `theme-color`.

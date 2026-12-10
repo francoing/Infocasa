@@ -33,3 +33,17 @@ export const updateAgency = async (id, data) => {
   const res = await api.put(`/agencies/${id}`, data);
   return res.data;
 };
+
+/**
+ * Logos de las inmobiliarias que publican, para el carrusel del Home (pública).
+ * GET /agencies/showcase → `{ data: [{ id, name, logo_url }] }`. Spec back `agencies/showcase`.
+ */
+export const useAgencyShowcase = () =>
+  useQuery({
+    queryKey: ["agencies_showcase"],
+    queryFn: async () => {
+      const res = await api.get("/agencies/showcase");
+      return (res?.data ?? []).filter((a) => a.logo_url);
+    },
+    staleTime: 10 * 60 * 1000,
+  });

@@ -8,6 +8,15 @@
 
 export const VERSIONS = [
   {
+    version: "2.4",
+    date: "2026-12-10",
+    title: "Conocé las inmobiliarias que ya están en Infocasa",
+    highlights: [
+      "En el inicio vas a ver los logos de las inmobiliarias que ya publican en Infocasa, pasando de a poco.",
+      "Si sos inmobiliaria, tu logo aparece solo cuando tenés tu foto de perfil cargada y al menos una propiedad publicada.",
+    ],
+  },
+  {
     version: "2.3",
     date: "2026-12-10",
     title: "Infocasa más cómoda en el celular",
