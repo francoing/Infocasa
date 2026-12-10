@@ -8,6 +8,17 @@
 
 export const VERSIONS = [
   {
+    version: "2.1",
+    date: "2026-12-09",
+    title: "Tu panel te cuenta cómo les va a tus propiedades",
+    highlights: [
+      "En tu panel ves cuántas veces miraron tus propiedades, cuántas personas te contactaron y cuántas las guardaron en favoritos, comparado con el período anterior.",
+      "Elegí ver los últimos 7 días, 30 días o 3 meses, y mirá cuáles de tus propiedades son las más vistas.",
+      "Si alguna de tus propiedades publicadas no recibe visitas, te avisamos con consejos para mejorarla.",
+      "Nuevo botón \"Detectar duplicadas\": encuentra propiedades que cargaste más de una vez y te deja revisarlas, pausarlas o eliminarlas en un solo lugar.",
+    ],
+  },
+  {
     version: "2.0",
     date: "2026-12-06",
     title: "Llegó Infocasa 2.0",

@@ -1,6 +1,6 @@
 # PROJECT MAP — Frontend (Front-inmob / InfoCasa)
 
-> ⏱ **Última sincronización: 2026-12-06** (versión **2.0**: agrupa 1.10 Navidad + 1.11 modo nocturno/header + 1.12 entrega externa). Anterior: 2026-12-05 (versión **1.11**: modo nocturno global con `useColorScheme` + tuerca de opciones `SettingsMenu`; header nuevo `SiteHeader`). Anterior: 2026-12-05 (versión **1.10**: tema navideño con flag único `lib/seasonalTheme` + imagen de campaña en el hero del Home). Anterior: 2026-12-03 (versión **1.9**: pestaña Vendedores de la inmobiliaria + consulta → WhatsApp del vendedor en ciclo). Anterior: 2026-12-03 (versión **1.8**: precios nuevos de planes e InfoMonedas; landings de planes leen el precio de la API con `usePlanPrices`). Anterior: 2026-12-02 (versión **1.7**: pestaña admin Métricas + registro propio de visitas + filtros en Moderación). Anterior: 2026-11-30 (versión **1.6**: barra de la importación en tiempo real + publicar borradores uno/seleccionados/todos los importados) — actualizar al terminar cualquier feature (Regla de oro #5).
+> ⏱ **Última sincronización: 2026-12-09** (versión **2.1**: tablero del anunciante, `OwnerStatsPanel` + botón "Detectar duplicadas" `DuplicatesModal`, hook `useOwnerDashboard`). Anterior: 2026-12-06 (versión **2.0**: agrupa 1.10 Navidad + 1.11 modo nocturno/header + 1.12 entrega externa). Anterior: 2026-12-05 (versión **1.11**: modo nocturno global con `useColorScheme` + tuerca de opciones `SettingsMenu`; header nuevo `SiteHeader`). Anterior: 2026-12-05 (versión **1.10**: tema navideño con flag único `lib/seasonalTheme` + imagen de campaña en el hero del Home). Anterior: 2026-12-03 (versión **1.9**: pestaña Vendedores de la inmobiliaria + consulta → WhatsApp del vendedor en ciclo). Anterior: 2026-12-03 (versión **1.8**: precios nuevos de planes e InfoMonedas; landings de planes leen el precio de la API con `usePlanPrices`). Anterior: 2026-12-02 (versión **1.7**: pestaña admin Métricas + registro propio de visitas + filtros en Moderación). Anterior: 2026-11-30 (versión **1.6**: barra de la importación en tiempo real + publicar borradores uno/seleccionados/todos los importados) — actualizar al terminar cualquier feature (Regla de oro #5).
 > 🔢 **Versión del sistema: 2.0** (`package.json` `2.0.0`, `src/data/versions.js`, `CHANGELOG.md`; mismo número en el back). Ver "Versionado" abajo y `CLAUDE.md` → "Regla de oro: versionado".
 
 > **Capa 4 (Estado real).** Fuente de verdad del ESTADO del frontend. El código manda sobre este mapa.
@@ -31,11 +31,11 @@ src/
 │                            useRegisterQrScan, useContactForm,
 │                            useNotifications, usePropertyStatus, useQrStats,
 │                            usePropertyImport (importación CSV: subida + polling del estado), usePublishDrafts (publicar borradores en lote),
-│                            useSiteTracking (visitas + clics de contacto propios, `useContactTracking`), useAdminMetrics (métricas admin + moderación filtrada),
+│                            useSiteTracking (visitas + clics de contacto propios, `useContactTracking`), useAdminMetrics (métricas admin + moderación filtrada), useOwnerDashboard (estadísticas simples + duplicadas del anunciante, 2.1),
 │                            useSellers (vendedores de la inmobiliaria: listar/añadir/editar/pausar/eliminar),
 │                            Guía: useGuideDirectory, useGuideAdvertiser, useGuideListings, useGuideInquiries, useGuideAdmin, useDocumentMeta
 │                            (+ helpers puros: property.mappers, properties.query, usePropertyDetail.helpers, 
-│                            dashboardData.helpers, infocoinPurchase.helpers, siteTracking.helpers, adminMetrics.helpers, guide.mappers, guide.payloads, guide.query, propertyImport.helpers, publishDrafts.helpers, sellers.helpers)
+│                            dashboardData.helpers, infocoinPurchase.helpers, siteTracking.helpers, adminMetrics.helpers, guide.mappers, guide.payloads, guide.query, propertyImport.helpers, publishDrafts.helpers, sellers.helpers, ownerStats.helpers)
 ├── common/components/    ← Layout, PropertyCard, PlanStatusCard, ToastContainer, Pagination,
 │                            WhatsAppButton, Loader, Logo, FooterLogo, EmailVerificationBanner, UserMenu, 
 │                            PasswordInput, OneTimePaymentNote, ArchivePolicyNote,
@@ -105,6 +105,7 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - **Vista de búsqueda:** el listado usa el total y última página de la API. El mapa distingue el total de coincidencias de las que se pueden ubicar. Cambiar de vista mantiene los filtros y vuelve a la primera página del listado.
 - **Visibilidad y privacidad:** la ficha y la edición consultan el mismo detalle. La edición vuelve a pedirlo con la sesión vigente. La ficha presenta «Aviso no disponible» ante un 404 y solo muestra el punto exacto permitido o el centro público. La ficha, la búsqueda y el mapa revalidan al volver a abrirse.
 - **Leads:** `leads`, `leads/sent`, `leads` (POST → `contact.whatsapp_url` / `contact.seller_name`: el form redirige al WhatsApp del vendedor asignado), `leads/{id}` (PATCH), `leads/{id}/reply`.
+- **Tablero del anunciante** (vía `api/ownerDashboard.js`, spec `dashboard/owner_stats`, 2.1): `me/stats?days=7|30|90` (`useOwnerStats`), `me/properties/duplicates` (`useDuplicateProperties`); eliminar/pausar desde el detector usan `properties/{id}` (DELETE) y `/{id}/toggle-status`.
 - **Vendedores** (vía `api/sellers.js`, spec `dashboard/sellers`): `me/sellers` (GET/POST), `me/sellers/{id}` (PATCH/DELETE). Hook `useSellers`.
 - **Admin:** `admin/properties` (con filtros y paginado, `useAdminPropertiesList`), `admin/properties/{id}/verify`, **métricas** (vía `api/analytics.js`, spec `admin/metrics`): `admin/metrics/traffic`, `admin/metrics/properties`, `admin/metrics/properties/summary`, `admin/metrics/filters`, `admin/metrics/publishers`, `admin/reports/summary`, `admin/reports/export` (CSV vía `api.download`) (`useAdminMetrics`), `users`, `users/{id}/status`, `users/{id}` (DELETE).
 - **Monetización:** `plans` (invitado: `?target_role=agent`), `subscriptions`, `subscriptions/mercadopago/preference`, `subscriptions/mercadopago/verify`, `me/publication-quota` (`POST publications` ya no existe).
@@ -146,6 +147,10 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - Promoción: `docs/versionado-y-mapas` → `QA` → PR `QA` → `production`.
 
 ## Deuda técnica / drift conocido
+
+### Ciclo 2026-12-09 (versión 2.1: tablero del anunciante)
+- ✅ `dashboard/components/OwnerStatsPanel` ("Cómo les va a tus propiedades", 7/30/90 días): vistas, contactos (por canal) y favoritos con comparación en palabras, consejo si hay publicadas sin visitas, top 3 más vistas, vistas por día. Solo roles que publican.
+- ✅ Botón "Detectar duplicadas" (`SellerHeaderActions`, junto a "Publicar propiedad") → `DuplicatesModal`: grupos con motivos, Ver/Editar/Pausar/Eliminar por propiedad, "No son duplicadas" (localStorage por usuario). Spec `dashboard/owner_stats`; back `analytics/owner_stats` y `properties/duplicate_detection`.
 
 ### Ciclo 2026-12-05 (versión 1.11: modo nocturno)
 - ✅ **Modo nocturno** global: hook `useColorScheme` (guarda la elección en localStorage `infocasa_color_scheme`; sin elección sigue `prefers-color-scheme`) + interruptor en la tuerca del header (`SettingsMenu`); clase `dark` en `<html>` (script anti-parpadeo en `index.html`); capa CSS `html.dark` en `index.css` sobre las utilidades de color comunes. Independiente del tema navideño. Tests `helpers/colorScheme`, `components/LayoutChristmas`.
