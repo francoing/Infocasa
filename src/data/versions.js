@@ -8,6 +8,19 @@
 
 export const VERSIONS = [
   {
+    version: "2.6",
+    date: "2026-12-17",
+    title: "Navegación más simple y fotos a un toque",
+    highlights: [
+      "Header más limpio: todas las secciones ahora están en el menú de las tres rayitas, arriba a la izquierda.",
+      "Pasá las fotos de cada propiedad con las flechas, sin entrar al aviso: en el inicio, el marketplace y el mapa.",
+      "El mapa ocupa toda la pantalla y los filtros quedan a un costado.",
+      "Tarjetas más compactas en el celular, también en el mapa.",
+      "Nueva bienvenida con video: contanos si sos inmobiliaria, dueño directo o interesado y te llevamos a tu página.",
+      "Nueva página para quienes buscan propiedad.",
+    ],
+  },
+  {
     version: "2.5",
     date: "2026-12-10",
     title: "Filtros, mapa y marketplace renovados",

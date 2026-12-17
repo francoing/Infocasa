@@ -42,7 +42,7 @@ export default function InteresadosPage() {
         <div className="absolute inset-0 bg-gradient-to-r from-[#1f1f1f] via-[#1f1f1f]/85 to-[#1f1f1f]/20" aria-hidden="true" />
         <div className="relative max-w-6xl mx-auto w-full px-6 py-12 z-10">
           <div className="max-w-2xl space-y-6">
-            <span className="inline-flex items-center gap-2 bg-[#ffda31] text-[#1f1f1f] px-4 py-1.5 rounded-full text-xs font-black tracking-widest uppercase">
+            <span className="inline-flex items-center gap-2 bg-[#ffda31] px-4 py-1.5 rounded-full text-xs font-black tracking-widest uppercase" style={{ color: "#1f1f1f" }}>
               <Search className="w-4 h-4" /> Para quienes buscan
             </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-black leading-[1.1] tracking-tight text-white">
@@ -91,7 +91,7 @@ export default function InteresadosPage() {
             {STEPS.map(({ icon: Icon, title, text }, i) => (
               <li key={title} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#ffda31] text-[#1f1f1f] font-black">{i + 1}</span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#ffda31] font-black" style={{ color: "#1f1f1f" }}>{i + 1}</span>
                   <Icon className="w-6 h-6 text-slate-400" />
                 </div>
                 <h3 className="font-black text-lg text-slate-900 mb-1">{title}</h3>

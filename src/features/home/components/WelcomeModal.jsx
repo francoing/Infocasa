@@ -11,7 +11,7 @@ const STORAGE_KEY = "infocasa_welcome_v2_seen";
 export const WELCOME_VIDEO = { src: "/video/llave-navidad.mp4", poster: "/video/llave-navidad-poster.webp" };
 
 /** "¿Qué sos?": cada perfil va a su landing. */
-export const WELCOME_PROFILES = [
+const WELCOME_PROFILES = [
   { id: "agency", label: "Inmobiliaria", hint: "Publicá tu cartera y sumá consultas", to: "/plan-fundador", icon: Building2 },
   { id: "owner", label: "Dueño directo", hint: "Vendé o alquilá sin intermediarios", to: "/publicar-gratis", icon: KeyRound },
   { id: "buyer", label: "Interesado", hint: "Busco casa, depto o terreno", to: "/interesados", icon: Search },
@@ -155,7 +155,7 @@ export default function WelcomeModal({ enabled = true }) {
                     onClick={close}
                     className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 transition-all hover:border-red-200 hover:bg-red-50 active:scale-[0.99]"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ffda31] text-[#1f1f1f]">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ffda31]" style={{ color: "#1f1f1f" }}>
                       <Icon className="h-5 w-5" />
                     </span>
                     <span className="min-w-0 flex-1">
