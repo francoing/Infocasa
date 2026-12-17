@@ -212,5 +212,5 @@ export const getPropertiesByUser = async (userId, filters = {}) => {
 };
 
 /** Tamaño de página para /me/properties (tope del backend) y corte de seguridad del bucle. */
-export const ME_PROPERTIES_PAGE_SIZE = 100;
+const ME_PROPERTIES_PAGE_SIZE = 100;
 const ME_PROPERTIES_MAX_PAGES = 50;

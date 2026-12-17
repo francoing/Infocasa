@@ -9,7 +9,7 @@ export const BRAND = {
   gray: "#4a4a49",
 };
 
-export const PLAN_CONFIG = [
+const PLAN_CONFIG = [
   {
     match: ["fundador", "lanzamiento"],
     badge: "Plan Fundador",
