@@ -5,7 +5,7 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
-## 2.6 — 2026-12-17 · Header simple, fotos en tarjetas, mapa a pantalla completa, edición admin y bienvenida con video
+## 3.0 — 2026-12-17 · Header simple, fotos en tarjetas, mapa a pantalla completa, edición admin y bienvenida con video
 - Header (`common/components/SiteHeader`): sin links de navegación en la barra. Izquierda: tres rayitas (siempre, con "Menú" desde lg) + flecha volver; centro: logo; derecha: tuerca, Iniciar sesión (o campana + usuario) y "Publicar propiedad" (invitado → `/register`, quien publica → formulario, comprador → `/publicar-gratis`). Menú lateral nuevo `common/components/SiteMenuDrawer` (desde la izquierda, Escape/X/afuera cierra) con secciones de `lib/siteMenu.js` (Mi cuenta, Buscar, ¿Qué sos?, Publicar, Infocasa). Se eliminó el `MobileMenu` viejo.
 - Fotos en tarjetas: `common/components/CardImageCarousel` + `lib/cardImages.js` (`cardImageUrls`, `stepIndex`) en `PropertyCard` (inicio, marketplace, relacionadas). Flechas visibles al pasar el mouse (`@media (hover: hover)` en `index.css`) y siempre en táctil; no navegan a la ficha.
 - Mapa: popup (`provinceMap.helpers`) con flechas de fotos (`showPopupPhoto`, global `window.__icPopupPhoto`), título/datos escapados, y versión horizontal compacta en celular. Back: `properties/map` suma `image_urls` (hasta 8). Mapper `imageUrls`.
@@ -15,7 +15,7 @@
 - Landing nueva `/interesados` (`auth/pages/InteresadosPage`).
 - Celular: `PropertyCard` más compacta (padding, fecha oculta, chips chicos).
 - Tests nuevos: `components/SiteMenu`, `components/CardImageCarousel`, `components/AdminPropertyEdit`; `components/WelcomeModal` reescrito.
-- Versión: `package.json` 2.6.0, back `config/app.php` 2.6.
+- Versión: `package.json` 3.0.0, back `config/app.php` 3.0 (el usuario declaró esta versión como 3.0).
 
 ## 2.5 — 2026-12-10 · Rediseño de filtros, mapa y marketplace (2ª entrega externa)
 - Incorpora el nuevo corte de la entrega externa (`infocasa-entrega-redise-o-filtros-mapa-marketplace`, 10/12). Solo cambia el front respecto del corte integrado en 1.12; el back de la entrega no cambió. Sin dependencias nuevas.

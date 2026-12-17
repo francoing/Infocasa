@@ -70,7 +70,7 @@
     stroke-opacity: 1;
   }
 }
-/* 2.6: mapa a pantalla completa. Escritorio: panel de búsqueda a la izquierda (~1/4) y mapa
+/* 3.0: mapa a pantalla completa. Escritorio: panel de búsqueda a la izquierda (~1/4) y mapa
    en el resto. Celular: panel compacto arriba (zonas y accesos plegables) y mapa debajo. */
 .explore-map-layout {
   display: flex;

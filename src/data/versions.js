@@ -8,7 +8,7 @@
 
 export const VERSIONS = [
   {
-    version: "2.6",
+    version: "3.0",
     date: "2026-12-17",
     title: "Navegación más simple y fotos a un toque",
     highlights: [

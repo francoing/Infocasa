@@ -797,7 +797,7 @@ html.dark .agency-logo-chip { opacity: 0.55; }
   }
 }
 
-/* Carrusel de fotos de las tarjetas (2.6): con mouse, flechas al pasar por encima; en táctil, siempre. */
+/* Carrusel de fotos de las tarjetas (3.0): con mouse, flechas al pasar por encima; en táctil, siempre. */
 @media (hover: hover) and (pointer: fine) {
   .card-carousel .card-carousel-arrow { opacity: 0; }
   .card-carousel:hover .card-carousel-arrow,

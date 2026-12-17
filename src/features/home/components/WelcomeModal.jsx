@@ -5,7 +5,7 @@ import { Building2, KeyRound, Search, ArrowRight, X, Volume2, VolumeX } from "lu
 import Logo from "../../../common/components/Logo";
 import { holdMusic } from "../../../lib/christmasMusic";
 
-// Clave nueva (2.6): quien ya vio la bienvenida anterior ve una vez el pop-up nuevo.
+// Clave nueva (3.0): quien ya vio la bienvenida anterior ve una vez el pop-up nuevo.
 const STORAGE_KEY = "infocasa_welcome_v2_seen";
 
 export const WELCOME_VIDEO = { src: "/video/llave-navidad.mp4", poster: "/video/llave-navidad-poster.webp" };
@@ -77,7 +77,7 @@ function WelcomeVideo() {
 }
 
 /**
- * WelcomeModal — pop-up del Home (2.6): video de Infocasa + "¿Qué sos?" (Inmobiliaria, Dueño
+ * WelcomeModal — pop-up del Home (3.0): video de Infocasa + "¿Qué sos?" (Inmobiliaria, Dueño
  * directo, Interesado), cada opción lleva a su landing.
  *
  * Se muestra UNA vez por navegador (flag en localStorage) y solo cuando `enabled` es true
