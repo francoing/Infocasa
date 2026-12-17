@@ -222,7 +222,7 @@ export default function ProvinceMap({ properties = [], focus = null, onPropertyC
           noWrap={explore}
         />
 
-        {explore && <ZoomControl position="bottomleft" />}
+        {explore && <ZoomControl position="topright" />}
         {!explore && <MapView items={markers.map((p) => ({ lat: p.latitude, lng: p.longitude }))} focus={focus} />}
         {explore ? <ResizeMap /> : <ProvinceBoundaries />}
         <MarkerCluster markers={exactMarkers} compact={explore} />

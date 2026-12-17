@@ -15,7 +15,7 @@ const shortcuts = [
 
 export default function ExploreFilterControls({ applied, propertyTypes, trail, summary, open, dialogId, isOpen, total }) {
   return <section aria-label="Filtros de búsqueda" className="min-w-0">
-    <div role="group" aria-label="Accesos rápidos a los filtros" className="grid grid-cols-2 gap-2 px-3 pb-2 sm:px-4">
+    <div role="group" aria-label="Accesos rápidos a los filtros" className="explore-map-collapsible grid grid-cols-2 gap-2 px-3 pb-2 pt-2 sm:px-4">
       {shortcuts.map((group) => {
         const count = countFilters(group.fields, applied);
         const value = group.id === "operation"
@@ -35,8 +35,8 @@ export default function ExploreFilterControls({ applied, propertyTypes, trail, s
         </button>;
       })}
     </div>
-    {trail && <div className="px-3 pb-2 sm:px-4">{trail}</div>}
-    <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-b-[calc(1rem-1px)] border-t border-slate-200 bg-white px-3 py-2.5 sm:px-4">
+    {trail && <div className="explore-map-collapsible px-3 pb-2 sm:px-4">{trail}</div>}
+    <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-y border-slate-200 bg-white px-3 py-2 sm:px-4">
       {summary}
       <button type="button" onClick={() => open()}
         aria-haspopup="dialog" aria-controls={dialogId} aria-expanded={isOpen}

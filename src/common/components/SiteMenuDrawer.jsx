@@ -83,9 +83,9 @@ export default function SiteMenuDrawer({ open, onClose, isAuthenticated, isPubli
                           active ? "bg-red-50 text-red-700" : "text-slate-700 hover:bg-slate-50"
                         )}
                       >
-                        <item.icon className={cn("w-5 h-5 shrink-0", active ? "text-red-600" : "text-slate-400 group-hover:text-slate-600")} />
+                        <item.icon className={cn("w-5 h-5 shrink-0", active ? "text-red-600" : "text-slate-400")} />
                         <span className="flex-1">{item.label}</span>
-                        <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-500" />
+                        <ChevronRight className="w-4 h-4 text-slate-300" />
                       </Link>
                     </li>
                   );
