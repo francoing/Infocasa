@@ -1,10 +1,21 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Crown, Building2, Calendar, ArrowRight, X } from "lucide-react";
+import { Building2, KeyRound, Search, ArrowRight, X, Volume2, VolumeX } from "lucide-react";
 import Logo from "../../../common/components/Logo";
+import { holdMusic } from "../../../lib/christmasMusic";
 
-const STORAGE_KEY = "infocasa_welcome_seen";
+// Clave nueva (2.6): quien ya vio la bienvenida anterior ve una vez el pop-up nuevo.
+const STORAGE_KEY = "infocasa_welcome_v2_seen";
+
+export const WELCOME_VIDEO = { src: "/video/llave-navidad.mp4", poster: "/video/llave-navidad-poster.webp" };
+
+/** "¿Qué sos?": cada perfil va a su landing. */
+export const WELCOME_PROFILES = [
+  { id: "agency", label: "Inmobiliaria", hint: "Publicá tu cartera y sumá consultas", to: "/plan-fundador", icon: Building2 },
+  { id: "owner", label: "Dueño directo", hint: "Vendé o alquilá sin intermediarios", to: "/publicar-gratis", icon: KeyRound },
+  { id: "buyer", label: "Interesado", hint: "Busco casa, depto o terreno", to: "/interesados", icon: Search },
+];
 
 const hasSeenWelcome = () => {
   try {
@@ -22,13 +33,55 @@ const markWelcomeSeen = () => {
   }
 };
 
+function WelcomeVideo() {
+  const ref = useRef(null);
+  const [muted, setMuted] = useState(true);
+
+  useEffect(() => () => holdMusic(false), []);
+
+  const toggleSound = () => {
+    const next = !muted;
+    setMuted(next);
+    if (ref.current) {
+      ref.current.muted = next;
+      if (!next) ref.current.play?.()?.catch?.(() => {});
+    }
+    holdMusic(!next);
+  };
+
+  return (
+    <div className="relative mx-auto h-[38vh] max-h-[340px] aspect-[9/16] overflow-hidden rounded-2xl bg-black shadow-lg sm:h-[44vh] lg:mx-0 lg:h-[min(72vh,620px)] lg:max-h-none lg:rounded-none lg:shadow-none">
+      <video
+        ref={ref}
+        src={WELCOME_VIDEO.src}
+        poster={WELCOME_VIDEO.poster}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        className="h-full w-full object-cover"
+        aria-label="Video de Infocasa: La llave de la Navidad"
+      />
+      <button
+        type="button"
+        onClick={toggleSound}
+        aria-label={muted ? "Activar sonido del video" : "Silenciar video"}
+        aria-pressed={!muted}
+        className="absolute bottom-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm hover:bg-black/75"
+      >
+        {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+      </button>
+    </div>
+  );
+}
+
 /**
- * WelcomeModal — pop up de bienvenida del Home con invitación al Plan Fundador.
+ * WelcomeModal — pop-up del Home (2.6): video de Infocasa + "¿Qué sos?" (Inmobiliaria, Dueño
+ * directo, Interesado), cada opción lleva a su landing.
  *
- * Se muestra UNA vez por navegador (flag `infocasa_welcome_seen` en localStorage) y
- * solo cuando `enabled` es true (el Home lo desactiva para usuarios logueados, porque
- * /plan-fundador los redirige a /profile). Cualquier cierre (X, backdrop, "Seguir
- * explorando" o el CTA) marca el flag.
+ * Se muestra UNA vez por navegador (flag en localStorage) y solo cuando `enabled` es true
+ * (el Home lo desactiva para usuarios logueados). Cualquier cierre o elección marca el flag.
  */
 export default function WelcomeModal({ enabled = true }) {
   const [open, setOpen] = useState(() => enabled && !hasSeenWelcome());
@@ -37,10 +90,20 @@ export default function WelcomeModal({ enabled = true }) {
     if (!enabled) setOpen(false);
   }, [enabled]);
 
-  const close = () => {
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  function close() {
     markWelcomeSeen();
+    holdMusic(false);
     setOpen(false);
-  };
+  }
 
   return (
     <AnimatePresence>
@@ -49,7 +112,7 @@ export default function WelcomeModal({ enabled = true }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
           onClick={close}
         >
           <motion.div
@@ -61,57 +124,52 @@ export default function WelcomeModal({ enabled = true }) {
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative bg-white rounded-2xl shadow-2xl w-full max-w-[440px] max-h-[90vh] overflow-y-auto"
+            className="relative bg-white rounded-3xl shadow-2xl w-full max-w-[420px] lg:max-w-[860px] max-h-[94dvh] overflow-y-auto lg:overflow-hidden lg:flex"
           >
             <button
               type="button"
               onClick={close}
               aria-label="Cerrar"
-              className="absolute top-3 right-3 p-2 hover:bg-slate-100 rounded-xl transition-colors"
+              className="absolute top-3 right-3 z-10 p-2 bg-white/90 hover:bg-slate-100 rounded-full shadow-sm transition-colors"
             >
-              <X className="w-5 h-5 text-slate-400" />
+              <X className="w-5 h-5 text-slate-500" />
             </button>
 
-            <div className="px-6 pt-8 pb-5 sm:px-8 text-center">
-              <Logo className="mx-auto mb-5 w-auto !h-20 sm:!h-24" />
-              <h2 id="welcome-modal-title" className="text-2xl font-black text-slate-900 mb-2">
-                ¡Bienvenido a Infocasa!
+            <div className="px-4 pt-4 lg:p-0 lg:shrink-0">
+              <WelcomeVideo />
+            </div>
+
+            <div className="px-5 pt-4 pb-5 sm:px-7 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:px-10 lg:py-10">
+              <Logo tight className="hidden lg:block mb-6 w-auto !h-10" />
+              <h2 id="welcome-modal-title" className="text-2xl lg:text-4xl font-black text-slate-900 text-center lg:text-left">
+                ¿Qué sos?
               </h2>
-              <p className="text-slate-500 text-sm leading-relaxed">
-                El nuevo portal inmobiliario del NOA, especializado en Tucumán. Encontrá tu próximo
-                hogar o publicá tu propiedad en venta o alquiler.
+              <p className="mt-1 mb-4 lg:mb-6 text-sm lg:text-base text-slate-500 text-center lg:text-left">
+                Contanos y te mostramos lo que Infocasa tiene para vos.
               </p>
-            </div>
-
-            <div className="mx-4 sm:mx-6 mb-6 rounded-2xl bg-[#0a192f] p-5 text-left">
-              <span className="inline-flex items-center gap-1.5 bg-[#ffda31] text-[#0a192f] px-3 py-1 rounded-full text-[11px] font-black tracking-widest uppercase">
-                <Crown className="w-3.5 h-3.5" /> Plan Fundador
-              </span>
-              <p className="mt-3 text-white font-black text-lg leading-snug">
-                ¿Tenés una inmobiliaria? Sumate entre las primeras de Infocasa.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-2 border border-[#ffda31] text-white text-xs font-bold px-3 py-2 rounded-xl">
-                  <Building2 className="w-4 h-4 text-[#ffda31]" /> Hasta 200 propiedades
-                </span>
-                <span className="inline-flex items-center gap-2 border border-[#ffda31] text-white text-xs font-bold px-3 py-2 rounded-xl">
-                  <Calendar className="w-4 h-4 text-[#ffda31]" /> 6 meses sin costo
-                </span>
+              <div className="space-y-2.5">
+                {WELCOME_PROFILES.map(({ id, label, hint, to, icon: Icon }) => (
+                  <Link
+                    key={id}
+                    to={to}
+                    onClick={close}
+                    className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 transition-all hover:border-red-200 hover:bg-red-50 active:scale-[0.99]"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ffda31] text-[#1f1f1f]">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-black text-slate-900">{label}</span>
+                      <span className="block truncate text-xs font-medium text-slate-500">{hint}</span>
+                    </span>
+                    <ArrowRight className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                ))}
               </div>
-              <Link
-                to="/plan-fundador"
-                onClick={close}
-                className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-[#ff0019] text-white py-3 rounded-xl font-black text-sm hover:bg-red-700 transition-all active:scale-[0.98] shadow-lg shadow-red-500/20"
-              >
-                Quiero mi Plan Fundador <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-
-            <div className="px-6 pb-6 sm:px-8">
               <button
                 type="button"
                 onClick={close}
-                className="w-full py-3 bg-slate-100 text-slate-600 rounded-xl font-bold text-sm hover:bg-slate-200 transition-all active:scale-[0.98]"
+                className="mt-4 w-full py-2.5 text-slate-500 rounded-xl font-bold text-sm hover:bg-slate-100 transition-all"
               >
                 Seguir explorando
               </button>
