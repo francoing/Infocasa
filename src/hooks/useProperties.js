@@ -192,9 +192,25 @@ export const getPropertiesByUser = async (userId, filters = {}) => {
   if (filters.operation) {
     queryParams.push(`operation=${encodeURIComponent(filters.operation)}`);
   }
-  // El backend pagina a 15 por default; pedimos más para traer todas las del usuario.
-  queryParams.push(`per_page=100`);
-  const queryString = `?${queryParams.join("&")}`;
-  const res = await api.get(`/me/properties${queryString}`);
-  return (res.data || []).map(p => mapProperty(p));
+  // El backend pagina con un máximo de 100 por página: recorremos todas las páginas
+  // para que el tablero muestre (y cuente) todas las propiedades del usuario.
+  queryParams.push(`per_page=${ME_PROPERTIES_PAGE_SIZE}`);
+  const baseQuery = queryParams.join("&");
+
+  const all = [];
+  let page = 1;
+  let lastPage = 1;
+  do {
+    const res = await api.get(`/me/properties?${baseQuery}&page=${page}`);
+    const list = Array.isArray(res) ? res : res?.data || [];
+    all.push(...list);
+    lastPage = Number(res?.meta?.last_page) || 1;
+    page += 1;
+  } while (page <= lastPage && page <= ME_PROPERTIES_MAX_PAGES);
+
+  return all.map(p => mapProperty(p));
 };
+
+/** Tamaño de página para /me/properties (tope del backend) y corte de seguridad del bucle. */
+export const ME_PROPERTIES_PAGE_SIZE = 100;
+const ME_PROPERTIES_MAX_PAGES = 50;

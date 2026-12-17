@@ -11,6 +11,7 @@ import SubscriptionStatusCard from '../components/SubscriptionStatusCard'; // �
 import PersonalInfoForm from '../components/PersonalInfoForm';
 import AgencyForm from '../components/AgencyForm';
 import PasswordForm from '../components/PasswordForm';
+import EmailForm from '../components/EmailForm';
 
 // Desglosa los errores 422 del backend en toasts; devuelve true si los manejó.
 const showValidationErrors = (err, toast) => {
@@ -22,7 +23,7 @@ const showValidationErrors = (err, toast) => {
 };
 
 export default function ProfilePage() {
-  const { user, updateProfile, updatePassword, updateAvatar, refreshUser } = useAuth();
+  const { user, updateProfile, updatePassword, updateEmail, resendVerification, updateAvatar, refreshUser } = useAuth();
   const { usePlansQuery, assignPlan, payWithMercadoPago, verifyMercadoPagoPayment } = usePlans();
   const { data: plansList = [] } = usePlansQuery();
   const toast = useToast();
@@ -37,6 +38,8 @@ export default function ProfilePage() {
   const [loadingPass, setLoadingPass] = useState(false);
   const [loadingAvatar, setLoadingAvatar] = useState(false);
   const [loadingAgency, setLoadingAgency] = useState(false);
+  const [loadingEmail, setLoadingEmail] = useState(false);
+  const [resendingEmail, setResendingEmail] = useState(false);
 
   const [infoForm, setInfoForm] = useState({
     name: user?.name || '',
@@ -116,6 +119,33 @@ export default function ProfilePage() {
     }
   };
 
+  // Devuelve true si se cambió (el formulario se cierra y limpia).
+  const handleEmailSubmit = async (form) => {
+    setLoadingEmail(true);
+    try {
+      await updateEmail(form);
+      toast.success('Correo actualizado. Te enviamos un enlace para confirmarlo.');
+      return true;
+    } catch (err) {
+      if (!showValidationErrors(err, toast)) toast.error('Error al actualizar el correo.');
+      return false;
+    } finally {
+      setLoadingEmail(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    setResendingEmail(true);
+    try {
+      await resendVerification();
+      toast.success('Te reenviamos el enlace de confirmación.');
+    } catch {
+      toast.error('No pudimos reenviar el enlace. Intentá en unos minutos.');
+    } finally {
+      setResendingEmail(false);
+    }
+  };
+
   const handleAvatarChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -184,6 +214,13 @@ export default function ProfilePage() {
             {user?.role === 'agent' && (
               <AgencyForm form={agencyForm} setForm={setAgencyForm} loading={loadingAgency} onSubmit={handleAgencySubmit} />
             )}
+            <EmailForm
+              user={user}
+              loading={loadingEmail}
+              onSubmit={handleEmailSubmit}
+              onResend={handleResendVerification}
+              resending={resendingEmail}
+            />
             <PasswordForm form={passForm} setForm={setPassForm} loading={loadingPass} onSubmit={handlePassSubmit} />
           </div>
         </div>

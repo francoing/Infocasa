@@ -168,6 +168,15 @@ export const useAuthStore = create((set, get) => ({
     }
   },
 
+  /** Cambia el correo (pide la contraseña actual). El correo nuevo queda pendiente de verificación. */
+  updateEmail: async (data) => {
+    const res = await api.put("/me/email", data);
+    const enriched = enrichUser(res.user);
+    localStorage.setItem("auth_user", JSON.stringify(enriched));
+    set({ user: enriched });
+    return enriched;
+  },
+
   updatePassword: async (data) => {
     try {
       await api.put("/me/password", data);
