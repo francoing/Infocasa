@@ -157,7 +157,7 @@ function CardMedia({ property, isFavorited, loading, onFavorite, onOpenMedia }) 
 function CardPrice({ property }) {
   const hasExpenses = property.expenses?.amount && Number(property.expenses.amount) > 0;
   return (
-    <div className="flex justify-between items-baseline mb-2">
+    <div className="flex justify-between items-baseline mb-1 sm:mb-2">
       <div className="text-blue-600 font-extrabold text-xl sm:text-2xl tracking-tight">
         {symbol(property.priceCurrency)} {property.price.toLocaleString()}
         {property.operationRaw === 'rent' && <span className="text-xs font-bold text-slate-500">/mes</span>}
@@ -173,7 +173,7 @@ function CardPrice({ property }) {
 
 function CardTags({ property }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5 mb-4">
+    <div className="flex flex-wrap items-center gap-1.5 mb-2.5 sm:mb-4">
       {property.owner && (
         <div className="text-[9px] font-black text-slate-500 bg-slate-50 border border-slate-100 rounded-lg px-2 py-1 inline-flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
@@ -196,7 +196,7 @@ function CardTags({ property }) {
 
 function Feature({ icon: Icon, children }) {
   return (
-    <div className="flex items-center gap-1 bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-100">
+    <div className="flex items-center gap-1 bg-slate-50 px-1.5 py-1 sm:px-2 sm:py-1.5 rounded-lg border border-slate-100">
       <Icon className="w-3.5 h-3.5 text-slate-400" /> <span>{children}</span>
     </div>
   );
@@ -204,7 +204,7 @@ function Feature({ icon: Icon, children }) {
 
 function CardFeatures({ property }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-slate-100 text-slate-600 text-xs font-black">
+    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-3 sm:pt-4 border-t border-slate-100 text-slate-600 text-[11px] sm:text-xs font-black">
       {property.bedrooms > 0 && <Feature icon={Bed}>{property.bedrooms} Dorm.</Feature>}
       {property.bathrooms > 0 && <Feature icon={Bath}>{property.bathrooms} Baño{property.bathrooms > 1 && 's'}</Feature>}
       {property.parkingSpaces > 0 && <Feature icon={Car}>{property.parkingSpaces} Coch.</Feature>}
@@ -218,7 +218,7 @@ function CardFooter({ property }) {
   const isPremium = property.publicationType === 'premium';
   
   return (
-    <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
+    <div className="flex items-center justify-between mt-2.5 pt-2.5 sm:mt-3 sm:pt-3 border-t border-slate-100">
       <div className="flex items-center gap-2">
         {/* Etiqueta de Operación (Venta, Alquiler, etc.) */}
         <span className="text-[10px] font-black uppercase tracking-widest bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg">
@@ -296,7 +296,7 @@ export default function PropertyCard({ property }) {
         onFavorite={handleFavoriteClick}
         onOpenMedia={setOpenMedia}
       />
-      <div className="p-4 sm:p-6 flex flex-col justify-between flex-1 relative overflow-hidden">
+      <div className="p-3.5 sm:p-6 flex flex-col justify-between flex-1 relative overflow-hidden">
         
         {/* Un toque de luz roja muy sutil en la esquina */}
         {isPremium && (
@@ -308,7 +308,7 @@ export default function PropertyCard({ property }) {
           <h3 className="font-bold text-slate-900 text-base sm:text-lg mb-1 sm:mb-1.5 truncate group-hover:text-red-600 transition-colors">
             {property.title}
           </h3>
-          <p className="text-slate-500 text-sm flex items-center gap-1 mb-2">
+          <p className="text-slate-500 text-[13px] sm:text-sm flex items-center gap-1 mb-2">
             <MapPin className="w-4 h-4 text-slate-400 flex-shrink-0" />
             <span className="truncate">{locationText(property)}</span>
           </p>
@@ -316,7 +316,7 @@ export default function PropertyCard({ property }) {
         </div>
         
         <div className="relative z-10 mt-auto">
-          <div className="flex items-center gap-1 text-[10px] text-slate-400 font-bold mb-2">
+          <div className="hidden sm:flex items-center gap-1 text-[10px] text-slate-400 font-bold mb-2">
             <Calendar className="w-3.5 h-3.5" />
             <span>Publicado {formatDate(property.publishedAt || property.createdAt)}</span>
           </div>
