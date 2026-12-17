@@ -275,6 +275,7 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 - ✅ **Vencimiento del plan** — `me/publication-quota` ahora devuelve `expires_at` (ISO 8601 o `null`). `DashboardPage` lo pasa (`quota?.expires_at`) por `DashboardStats` → `PlanStatusCard` (nueva prop `expiresAt`), que muestra "Tu plan vence el {fecha}" o "Plan sin vencimiento". `null` = sin vencimiento; fallback a `plan.expiryDate` por compat.
 - ✅ **Precios "/mes"** — los planes decían "/año"; corregido en `PlanPickerModal`, `profile/SubscriptionPlans` y `dashboard/CheckoutModal`.
 - ✅ **Mobile del `PlanPickerModal`** — el modal de "Mejorar Plan" desbordaba en mobile (3 planes apilados sin scroll, recortados por el centrado). Ahora `max-h-[90vh] overflow-y-auto` + padding/redondeo responsive.
+- ✅ **3.1 — Tablero +100 propiedades, pop-up de planes y cambio de correo** — `getPropertiesByUser` recorre todas las páginas de `me/properties` (antes cortaba en 100); `PlanPickerModal` rediseñado con el catálogo compartido `features/profile/planCatalog.js` (badges, ARS, beneficios); `profile/EmailForm` + `useAuthStore.updateEmail` (`PUT me/email`, pide contraseña actual).
 - ✅ **Verdes de CI** — knip: se quitaron deps muertas (`html2canvas`, `qrcode.react`) y el export sin uso `fetchPublicationQuota`; tests: se neutralizó el animador WAAPI de framer-motion en el setup (ver sección Tests). `npm run knip`/`test` vuelven a salir con código 0.
 
 ### Ciclo 2026-09-09 (cupo de publicaciones en el selector)

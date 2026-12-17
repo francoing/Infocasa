@@ -5,6 +5,13 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 3.1 — 2026-12-17 · Tablero con todas las propiedades, pop-up de planes y cambio de correo
+- Tablero: `getPropertiesByUser` (`hooks/useProperties.js`) recorre todas las páginas de `GET /me/properties` (`per_page=100`, tope del back, con corte de seguridad de 50 páginas). Antes pedía una sola página de 100 y las cuentas con más propiedades veían y contaban solo 100. `usePlans.validateLimit` usa `meta.total` (`per_page=1`) en vez del largo de la primera página.
+- `dashboard/components/PlanPickerModal` rediseñado: encabezado rojo de marca, tarjetas con badges (Plan Fundador / Más Elegido), "Tu plan", precio en ARS y beneficios (antes `plan.features`, que el back no envía, quedaba vacío). Cierra con X, Escape o clic afuera. Modo nocturno vía `styles/dark-mode.css` (solo utilidades ya mapeadas). Catálogo visual extraído a `features/profile/planCatalog.js` y compartido con `SubscriptionPlans`.
+- Perfil: `profile/components/EmailForm` (correo actual + estado de verificación + "Reenviar enlace"; "Cambiar correo" pide nuevo correo y contraseña actual) → `useAuthStore.updateEmail` → `PUT /me/email`.
+- Tests: `hooks/myPropertiesPagination`, `components/PlanPickerModal`, `components/EmailForm`.
+- Versión: `package.json` 3.1.0, back `config/app.php` 3.1.
+
 ## 3.0 — 2026-12-17 · Header simple, fotos en tarjetas, mapa a pantalla completa, edición admin y bienvenida con video
 - Header (`common/components/SiteHeader`): sin links de navegación en la barra. Izquierda: tres rayitas (siempre, con "Menú" desde lg) + flecha volver; centro: logo; derecha: tuerca, Iniciar sesión (o campana + usuario) y "Publicar propiedad" (invitado → `/register`, quien publica → formulario, comprador → `/publicar-gratis`). Menú lateral nuevo `common/components/SiteMenuDrawer` (desde la izquierda, Escape/X/afuera cierra) con secciones de `lib/siteMenu.js` (Mi cuenta, Buscar, ¿Qué sos?, Publicar, Infocasa). Se eliminó el `MobileMenu` viejo.
 - Fotos en tarjetas: `common/components/CardImageCarousel` + `lib/cardImages.js` (`cardImageUrls`, `stepIndex`) en `PropertyCard` (inicio, marketplace, relacionadas). Flechas visibles al pasar el mouse (`@media (hover: hover)` en `index.css`) y siempre en táctil; no navegan a la ficha.

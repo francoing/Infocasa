@@ -123,7 +123,7 @@ describe("usePlans hook - validateLimit", () => {
     expect(validationResult.current).toBe(2);
     expect(validationResult.limit).toBe(3);
     expect(api.get).toHaveBeenNthCalledWith(1, "/auth/me");
-    expect(api.get).toHaveBeenNthCalledWith(2, "/me/properties");
+    expect(api.get).toHaveBeenNthCalledWith(2, "/me/properties?per_page=1");
   });
 
   it("should block property creation if limit is reached", async () => {
@@ -158,7 +158,7 @@ describe("usePlans hook - validateLimit", () => {
     expect(validationResult.allowed).toBe(false);
     expect(validationResult.message).toBe("Has alcanzado el límite de tu plan (3 propiedades).");
     expect(api.get).toHaveBeenNthCalledWith(1, "/auth/me");
-    expect(api.get).toHaveBeenNthCalledWith(2, "/me/properties");
+    expect(api.get).toHaveBeenNthCalledWith(2, "/me/properties?per_page=1");
   });
 });
 

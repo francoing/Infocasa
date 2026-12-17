@@ -66,18 +66,19 @@ export const usePlans = () => {
       return { allowed: false, message: "Tu plan ha expirado." };
     }
 
-    const res = await api.get("/me/properties");
-    const props = res.data || [];
+    // Solo necesitamos el total: el paginador lo trae en meta.total (sin depender del tamaño de página).
+    const res = await api.get("/me/properties?per_page=1");
+    const current = Number(res?.meta?.total ?? (res?.data || []).length);
     const limit = userPlan.details.limit;
 
-    if (props.length >= limit) {
+    if (current >= limit) {
       return {
         allowed: false,
         message: `Has alcanzado el límite de tu plan (${limit} propiedades).`,
       };
     }
 
-    return { allowed: true, current: props.length, limit };
+    return { allowed: true, current, limit };
   }, [getUserPlan]);
 
   const assignMutation = useMutation({

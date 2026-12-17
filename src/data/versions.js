@@ -8,6 +8,16 @@
 
 export const VERSIONS = [
   {
+    version: "3.1",
+    date: "2026-12-17",
+    title: "Tu panel muestra todas tus propiedades y podés cambiar tu correo",
+    highlights: [
+      "Tu panel ahora muestra y cuenta todas tus propiedades, aunque tengas más de 100.",
+      "Elegir un plan desde tu panel es más claro: cada plan muestra su precio, qué incluye y cuál es el tuyo.",
+      "Desde tu perfil podés cambiar el correo de tu cuenta. Te enviamos un enlace para confirmarlo y un aviso al correo anterior.",
+    ],
+  },
+  {
     version: "3.0",
     date: "2026-12-17",
     title: "Navegación más simple y fotos a un toque",
