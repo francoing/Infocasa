@@ -796,3 +796,10 @@ html.dark .agency-logo-chip { opacity: 0.55; }
     margin-top: .25rem;
   }
 }
+
+/* Carrusel de fotos de las tarjetas (2.6): con mouse, flechas al pasar por encima; en táctil, siempre. */
+@media (hover: hover) and (pointer: fine) {
+  .card-carousel .card-carousel-arrow { opacity: 0; }
+  .card-carousel:hover .card-carousel-arrow,
+  .card-carousel:focus-within .card-carousel-arrow { opacity: 1; }
+}

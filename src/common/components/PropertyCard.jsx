@@ -5,6 +5,8 @@ import { setPropertyFavorite } from "../../hooks/useFavorites";
 import PropertyMediaModal, { readyVideos } from "./PropertyMediaModal";
 import { useToast } from "../../hooks/useToast";
 import SantaHat from './SantaHat';
+import CardImageCarousel from './CardImageCarousel';
+import { cardImageUrls } from '../../lib/cardImages';
 
 // --- Helpers puros ---
 const CONDITION_LABELS = { new: 'A Estrenar', under_construction: 'En Pozo', to_refurbish: 'A Refaccionar' };
@@ -122,11 +124,7 @@ function CardMedia({ property, isFavorited, loading, onFavorite, onOpenMedia }) 
 
   return (
     <div className="aspect-video relative overflow-hidden flex-shrink-0">
-      <img
-        src={property.imageUrl}
-        alt={property.title}
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-      />
+      <CardImageCarousel images={cardImageUrls(property)} alt={property.title} />
       
       {/* Etiqueta de Publicación Súper Destacada */}
       {isPremium && (

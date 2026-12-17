@@ -6,7 +6,7 @@ import "leaflet.markercluster";          // extiende L con markerClusterGroup
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import ProvinceBoundaries from "./ProvinceBoundaries";
-import { markerIcon, approxIcon, clusterIcon, exploreMarkerIcon, exploreApproxIcon, makeExploreClusterIcon, buildPopupHtml, POPUP_STYLES } from "./provinceMap.helpers";
+import { markerIcon, approxIcon, clusterIcon, exploreMarkerIcon, exploreApproxIcon, makeExploreClusterIcon, buildPopupHtml, showPopupPhoto, POPUP_STYLES } from "./provinceMap.helpers";
 
 // Las seis provincias entran en el mapa móvil a este zoom, con espacio para sus bordes.
 const EXPLORE_MIN_ZOOM = 5;
@@ -174,7 +174,8 @@ export default function ProvinceMap({ properties = [], focus = null, onPropertyC
   // Va al tope: nunca después de un return condicional (rules-of-hooks).
   useEffect(() => {
     window.__mapPropertyClick = onPropertyClick;
-    return () => { delete window.__mapPropertyClick; };
+    window.__icPopupPhoto = showPopupPhoto;
+    return () => { delete window.__mapPropertyClick; delete window.__icPopupPhoto; };
   }, [onPropertyClick]);
 
   const markers = (properties || []).filter(
