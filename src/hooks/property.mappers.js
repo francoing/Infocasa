@@ -54,6 +54,7 @@ const mapClassification = (item) => ({
 const mapMedia = (item) => ({
   imageUrl: mapImageUrl(item),
   images: item.images || [],
+  imageUrls: item.image_urls || [],
   videos: item.videos || [],
   floorPlanUrl: item.floor_plan_url || null,
   priceHistory: (item.price_history || []).map((h) => ({

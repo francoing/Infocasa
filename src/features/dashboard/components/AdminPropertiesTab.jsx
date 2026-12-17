@@ -8,7 +8,7 @@ import PropertyFilterFields, { EMPTY_PROPERTY_FILTERS } from "./metrics/Property
 const formatPrice = (p) => `${p.priceCurrency || "USD"} ${Number(p.price || 0).toLocaleString("es-AR")}`;
 
 /**
- * Tab admin: moderación de propiedades (ver / dar de baja) con filtros (texto, operación,
+ * Tab admin: moderación de propiedades (ver / editar / dar de baja) con filtros (texto, operación,
  * tipo, zona, provincia, ciudad, inmobiliaria, publicador, estado) y paginado del backend.
  */
 export default function AdminPropertiesTab({ onDeleteProperty }) {
@@ -66,6 +66,9 @@ export default function AdminPropertiesTab({ onDeleteProperty }) {
                     <td className="p-4 text-right space-x-2 whitespace-nowrap">
                       <Link to={`/property/${p.id}`} className="inline-block text-xs font-bold px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 transition-all">
                         Ver
+                      </Link>
+                      <Link to={`/dashboard/properties/edit/${p.id}`} className="inline-block text-xs font-bold px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-all">
+                        Editar
                       </Link>
                       <button
                         onClick={() => onDeleteProperty(p.id)}

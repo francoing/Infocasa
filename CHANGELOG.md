@@ -5,6 +5,18 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 3.0 — 2026-12-17 · Header simple, fotos en tarjetas, mapa a pantalla completa, edición admin y bienvenida con video
+- Header (`common/components/SiteHeader`): sin links de navegación en la barra. Izquierda: tres rayitas (siempre, con "Menú" desde lg) + flecha volver; centro: logo; derecha: tuerca, Iniciar sesión (o campana + usuario) y "Publicar propiedad" (invitado → `/register`, quien publica → formulario, comprador → `/publicar-gratis`). Menú lateral nuevo `common/components/SiteMenuDrawer` (desde la izquierda, Escape/X/afuera cierra) con secciones de `lib/siteMenu.js` (Mi cuenta, Buscar, ¿Qué sos?, Publicar, Infocasa). Se eliminó el `MobileMenu` viejo.
+- Fotos en tarjetas: `common/components/CardImageCarousel` + `lib/cardImages.js` (`cardImageUrls`, `stepIndex`) en `PropertyCard` (inicio, marketplace, relacionadas). Flechas visibles al pasar el mouse (`@media (hover: hover)` en `index.css`) y siempre en táctil; no navegan a la ficha.
+- Mapa: popup (`provinceMap.helpers`) con flechas de fotos (`showPopupPhoto`, global `window.__icPopupPhoto`), título/datos escapados, y versión horizontal compacta en celular. Back: `properties/map` suma `image_urls` (hasta 8). Mapper `imageUrls`.
+- Explorar (`ExploreMap`, `explore-map.css`, `ExplorePage`): pantalla completa (sin footer en `/explore`); escritorio = panel izquierdo `clamp(20rem, 25vw, 27rem)` con scroll propio + mapa; celular = panel compacto arriba con "Zonas y accesos rápidos" plegable (`.explore-map-collapsible`) y mapa abajo. Zoom arriba a la derecha.
+- Admin: botón "Editar" en Moderación de propiedades (`AdminPropertiesTab`) y "Editar (admin)" en la ficha; `EditPropertyPage` avisa cuando el admin edita una propiedad ajena. El back ya lo permitía (`isEditableBy`).
+- Home: `WelcomeModal` nuevo (clave `infocasa_welcome_v2_seen`): video `public/video/llave-navidad.mp4` (540p, ~3,7 MB, poster webp) en silencio con botón de sonido (pausa la música navideña con `holdMusic` de `lib/christmasMusic`) + "¿Qué sos?" → `/plan-fundador`, `/publicar-gratis`, `/interesados`.
+- Landing nueva `/interesados` (`auth/pages/InteresadosPage`).
+- Celular: `PropertyCard` más compacta (padding, fecha oculta, chips chicos).
+- Tests nuevos: `components/SiteMenu`, `components/CardImageCarousel`, `components/AdminPropertyEdit`; `components/WelcomeModal` reescrito.
+- Versión: `package.json` 3.0.0, back `config/app.php` 3.0 (el usuario declaró esta versión como 3.0).
+
 ## 2.5 — 2026-12-10 · Rediseño de filtros, mapa y marketplace (2ª entrega externa)
 - Incorpora el nuevo corte de la entrega externa (`infocasa-entrega-redise-o-filtros-mapa-marketplace`, 10/12). Solo cambia el front respecto del corte integrado en 1.12; el back de la entrega no cambió. Sin dependencias nuevas.
 - Búsqueda: `SearchModeControls` (operación Comprar/Alquilar/Temporario + otras, modo de búsqueda), `SearchFilters`/`SearchFilterFields` rediseñados (reemplazan `MarketplaceFilters`, eliminado), `useDraftResultCount` (total previo antes de aplicar, pide 1 página), `TextPropertySearch` y `marketplaceLocation.helpers` ajustados.

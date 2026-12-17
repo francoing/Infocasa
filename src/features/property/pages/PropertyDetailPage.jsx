@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { MapPin, Share2, Heart, ChevronRight } from "lucide-react";
+import { MapPin, Share2, Heart, ChevronRight, Pencil } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import Loader from "@/common/components/Loader";
 import PropertyCard from "@/common/components/PropertyCard";
@@ -15,9 +15,11 @@ import PropertyContactForm from "../components/detail/PropertyContactForm";
 import MobileContactBar from "../components/detail/MobileContactBar";
 import { usePropertyDetail } from "@/hooks/usePropertyDetail";
 import { useRegisterQrScan } from "@/hooks/useRegisterQrScan";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function PropertyDetailPage() {
   const { id } = useParams();
+  const { isAdmin } = useAuth();
   const navigate = useNavigate();
   const {
     property,
@@ -86,6 +88,14 @@ export default function PropertyDetailPage() {
             <span className="text-slate-600 truncate min-w-0">{property.title}</span>
           </div>
           <div className="flex items-center gap-3 w-full md:w-auto">
+            {isAdmin && (
+              <Link
+                to={`/dashboard/properties/edit/${property.id}`}
+                className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold rounded-xl transition-all text-sm"
+              >
+                <Pencil className="w-4 h-4" /> Editar (admin)
+              </Link>
+            )}
             <button
               onClick={() =>
                 navigate(`/share/${property.id}`, { state: { propertyTitle: property.title } })

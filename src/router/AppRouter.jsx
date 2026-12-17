@@ -20,6 +20,7 @@ const ProfilePage = lazy(() => import('../features/profile/pages/ProfilePage'));
 const EmailVerifiedPage = lazy(() => import('../features/auth/pages/EmailVerifiedPage'));
 const SharePage = lazy(() => import('../features/share/pages/SharePage'));
 const ExplorePage = lazy(() => import('../features/explore/pages/ExplorePage'));
+const InteresadosPage = lazy(() => import('../features/auth/pages/InteresadosPage'));
 const TermsPage = lazy(() => import('../features/legal/pages/TermsPage'));
 const PrivacyPage = lazy(() => import('../features/legal/pages/PrivacyPage'));
 const SobreNosotrosPage = lazy(() => import('../features/legal/pages/SobreNosotrosPage'));
@@ -85,6 +86,7 @@ const AppRouter = () => {
             {/* LANDINGS PÚBLICAS */}
             <Route path="/publicar-gratis" element={<PublicarGratisPage />} />
             <Route path="/plan-fundador" element={<PlanFundadorPage />} />
+            <Route path="/interesados" element={<InteresadosPage />} />
 
             {/* RUTA PROTEGIDA PARA BIENVENIDA */}
             <Route

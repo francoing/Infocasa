@@ -53,7 +53,7 @@ export default function ExplorePage() {
   const handlePropertyClick = (propertyId) => navigate(`/property/${propertyId}`);
 
   return (
-      <div className="mx-auto max-w-[1600px] px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
+      <div className="explore-page">
         <ExploreMap properties={properties} focus={effectiveFocus} status={status}
           listUrl={exploreToSearchUrl(currentFilters)} filterProvince={currentFilters.province}
           directLocationSearch={Boolean(currentFilters.department || currentFilters.location || currentFilters.neighborhood || effectiveFocus)}

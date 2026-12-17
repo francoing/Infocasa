@@ -20,6 +20,8 @@ const BRAND = {
   
 export default function Layout({ children }) {
   const xmas = isChristmasThemeActive();
+  // El mapa ocupa toda la pantalla (3.0): sin pie de página debajo.
+  const fullScreen = useLocation().pathname.startsWith("/explore");
 
   return (
     <div className={cn("flex flex-col min-h-screen pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0", xmas && "theme-navidad")}>
@@ -28,7 +30,7 @@ export default function Layout({ children }) {
         <EmailVerificationBanner />
         {children}
       </main>
-      <Footer />
+      {!fullScreen && <Footer />}
       <WhatsAppButton />
       <MobileTabBar />
       {xmas && <ChristmasEffects />}

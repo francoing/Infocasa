@@ -93,7 +93,7 @@ export default function EditPropertyPage() {
       }
 
       toast.success("Propiedad actualizada correctamente.");
-      navigate("/dashboard");
+      navigate(backTo);
     } catch (err) {
       console.error("Error al actualizar la propiedad:", err);
       toast.error("Error al actualizar la propiedad.");
@@ -102,6 +102,11 @@ export default function EditPropertyPage() {
       setUploadStatus("");
     }
   };
+
+  // Admin editando una propiedad ajena: aviso arriba (al terminar vuelve al panel, que para
+  // el admin abre en Moderación de propiedades).
+  const editingAsAdmin = user?.role === "admin" && initialData && initialData.owner?.id !== user.id;
+  const backTo = "/dashboard";
 
   if (loading) {
     return (
@@ -114,11 +119,16 @@ export default function EditPropertyPage() {
         <div className="mb-10">
           <h1 className="text-3xl font-bold text-slate-900">Editar Propiedad</h1>
           <p className="text-slate-500 mt-2">Actualiza los datos de tu publicación.</p>
+          {editingAsAdmin && (
+            <p role="note" className="mt-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-800">
+              Estás editando como administrador la publicación de {initialData.owner?.name || "otro usuario"}. Los cambios se guardan en su propiedad.
+            </p>
+          )}
         </div>
         <PropertyForm 
           initialData={initialData}
           onSubmit={handleSubmit} 
-          onCancel={() => navigate("/dashboard")} 
+          onCancel={() => navigate(backTo)} 
           loading={submitting}
           uploadStatus={uploadStatus}
         />
