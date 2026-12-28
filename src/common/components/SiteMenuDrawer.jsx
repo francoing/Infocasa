@@ -52,7 +52,7 @@ export default function SiteMenuDrawer({ open, onClose, isAuthenticated, isPubli
       >
         <div className="flex items-center justify-between gap-3 px-5 h-16 border-b border-slate-100">
           <Link to="/" onClick={onClose} aria-label="Ir al inicio" className="flex items-center">
-            <Logo tight className="h-7 w-auto" />
+            <Logo tight className="h-7 w-auto logo-adaptive" />
           </Link>
           <button
             ref={closeRef}

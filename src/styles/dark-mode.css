@@ -199,8 +199,8 @@ html.dark .hover\:bg-yellow-400:hover { background-color: #facc15; }
 /* ───────────── 8. ESTILOS PROPIOS CON COLORES FIJOS ───────────── */
 /* Noticias del home y /noticias */
 html.dark .noticias-section { background: var(--ic-bg); }
-html.dark :is(.noticias-section .section-header h2, .noticia-header h3, .noticia-modal-body h2) { color: var(--ic-text); }
-html.dark :is(.noticias-subtitle, .noticia-descripcion, .noticia-fecha, .noticia-footer,
+html.dark :is(.noticia-header h3, .noticia-modal-body h2) { color: var(--ic-text); }
+html.dark :is(.noticia-descripcion, .noticia-fecha, .noticia-footer,
   .noticia-modal-close, .noticia-modal-body .modal-meta, .noticia-modal-body .modal-texto p) { color: var(--ic-text-3); }
 html.dark :is(.noticia-fuente, .noticia-modal-body .modal-fuente, .noticia-modal-body .modal-link) { color: var(--ic-brand-text); }
 html.dark :is(.noticia-card, .noticia-modal-content) { background: var(--ic-surface); border-color: var(--ic-border); }

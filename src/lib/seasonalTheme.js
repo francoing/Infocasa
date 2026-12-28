@@ -2,7 +2,7 @@
 // Para APAGAR el tema navideño en todo el sitio: poner `enabled: false`.
 // Además se apaga solo después de `until` (inclusive), así no queda colgado en enero.
 export const CHRISTMAS_THEME = {
-  enabled: true,
+  enabled: false,
   until: "2027-01-07",
 };
 

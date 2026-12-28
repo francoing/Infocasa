@@ -1,5 +1,6 @@
+import { searchViewUrl } from "../features/search/search.helpers";
 import {
-  Home, Search, Map, BookOpen, Newspaper, Info, Mail, Sparkles, PlusCircle,
+  Home, Search, Tag, Key, CalendarDays, Map, BookOpen, Newspaper, Info, Mail, Sparkles, PlusCircle,
   KeyRound, Building2, HeartHandshake, LayoutDashboard, UserRound,
 } from "lucide-react";
 
@@ -29,6 +30,9 @@ export function siteMenuSections({ isAuthenticated = false, isPublisher = false 
       title: "Buscar",
       items: [
         { to: "/", label: "Inicio", icon: Home, end: true },
+        { to: searchViewUrl("/search", { operation: "sale" }), label: "Comprar", icon: Tag },
+        { to: searchViewUrl("/search", { operation: "rent" }), label: "Alquilar", icon: Key },
+        { to: searchViewUrl("/search", { operation: "temporary_rent" }), label: "Temporario", icon: CalendarDays },
         { to: "/search", label: "Marketplace", icon: Search },
         { to: "/explore", label: "Explorar mapa", icon: Map },
       ],

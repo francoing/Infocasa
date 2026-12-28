@@ -5,6 +5,15 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 3.2 — 2026-12-28 · Rediseño del Home y fin del tema navideño
+- Tema navideño apagado: `CHRISTMAS_THEME.enabled = false` (`lib/seasonalTheme`). Componentes e imágenes quedan para reutilizar; `LayoutChristmas.test` lo prueba con el flag mockeado.
+- Header (`SiteHeader`): fondo blanco con filete dorado, logo a la izquierda al lado del menú (al centro solo con el tema navideño). Clase `logo-adaptive`: logo blanco en modo nocturno.
+- Menú lateral (`lib/siteMenu`): accesos directos Comprar / Alquilar / Temporario (`/search?operation=…`).
+- Home: `HomeHero` nuevo (`.home-hero`, foto en `public/img/home/hero-{1100,2200}.webp`: 2,6 MB → 75/263 KB), `HomeSearchBox` en una fila, `HomeQuickAccess` (tres perfiles) reemplaza al pop-up `WelcomeModal` (eliminado, con `holdMusic`), `HomeCTA` con una sola acción según el usuario (`publishTarget`), `HomeNews` muestra 3 en escritorio + "Ver más noticias" y abre con teclado. Se eliminó `HomeBenefits`.
+- CSS sin uso eliminado: `.hero-bg-mockup`, `.home-opening*`.
+- Tests: `components/HomeRedesign` nuevo; `components/WelcomeModal` → `components/InteresadosPage`.
+- Versión: `package.json` 3.2.0. El back no cambió: subir `config/app.php` a 3.2 al desplegar para mantener el mismo número.
+
 ## 3.1 — 2026-12-17 · Tablero con todas las propiedades, pop-up de planes y cambio de correo
 - Tablero: `getPropertiesByUser` (`hooks/useProperties.js`) recorre todas las páginas de `GET /me/properties` (`per_page=100`, tope del back, con corte de seguridad de 50 páginas). Antes pedía una sola página de 100 y las cuentas con más propiedades veían y contaban solo 100. `usePlans.validateLimit` usa `meta.total` (`per_page=1`) en vez del largo de la primera página.
 - `dashboard/components/PlanPickerModal` rediseñado: encabezado rojo de marca, tarjetas con badges (Plan Fundador / Más Elegido), "Tu plan", precio en ARS y beneficios (antes `plan.features`, que el back no envía, quedaba vacío). Cierra con X, Escape o clic afuera. Modo nocturno vía `styles/dark-mode.css` (solo utilidades ya mapeadas). Catálogo visual extraído a `features/profile/planCatalog.js` y compartido con `SubscriptionPlans`.

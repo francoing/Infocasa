@@ -1,42 +1,25 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../../hooks/useAuth";
+import { publishTarget } from "../../../lib/siteMenu";
 
-/** Sección CTA "¿Tenés una propiedad?" (estática). */
+/** Cierre del Home: una sola acción, publicar (lleva directo al paso que corresponde a cada usuario). */
 export default function HomeCTA() {
+  const { user, isPublisher, isAdmin } = useAuth();
   return (
-    <section className="bg-blue-600 py-12 md:py-20 px-4 sm:px-6 lg:px-12 text-white relative overflow-hidden">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
-        <div className="space-y-6 text-left">
-          <h2 className="text-2xl sm:text-3xl md:text-5xl font-black leading-tight">
-            ¿Tenés una propiedad para <span className="underline decoration-white/50 underline-offset-8">vender o alquilar</span>?
-          </h2>
-          <p className="text-base sm:text-lg text-white/90">
-            Sé de los primeros en publicar en el nuevo portal inmobiliario de Tucumán.
-          </p>
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 sm:gap-4 pt-2 sm:pt-4">
-            <Link
-              to="/register"
-              className="text-center bg-white text-blue-600 border-2 border-transparent hover:bg-slate-50 py-3.5 px-4 sm:px-8 rounded-[10px] font-bold text-base transition-all shadow-lg active:scale-95"
-            >
-              Publicar ahora
-            </Link>
-            <Link
-              to="/search"
-              className="text-center border-2 border-white text-white hover:bg-white/10 py-3.5 px-4 sm:px-8 rounded-[10px] font-bold text-base transition-all active:scale-95"
-            >
-              Conocer más
-            </Link>
-          </div>
+    <section className="px-4 py-10 sm:px-6 md:py-16">
+      <div className="mx-auto flex max-w-[69rem] flex-col items-start justify-between gap-5 rounded-2xl bg-blue-600 px-6 py-8 text-white sm:px-10 md:flex-row md:items-center md:py-10">
+        <div>
+          <h2 className="text-2xl font-extrabold leading-tight text-balance md:text-3xl">¿Querés vender o alquilar tu propiedad?</h2>
+          <p className="mt-2 text-base text-white/90">Publicala en Infocasa y recibí las consultas en tu panel.</p>
         </div>
-        <div className="hidden sm:block rounded-3xl overflow-hidden border-4 border-white/20 shadow-2xl">
-          <img
-            src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800"
-            alt="Propiedad"
-            className="w-full h-[300px] md:h-[400px] object-cover"
-          />
-        </div>
+        <Link
+          to={publishTarget({ isAuthenticated: Boolean(user), isPublisher: Boolean(isPublisher || isAdmin) })}
+          className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-[#ffda31] px-7 text-base font-bold text-[#1a1a1a] transition-colors hover:bg-yellow-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          Publicar propiedad
+        </Link>
       </div>
-      <div className="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
     </section>
   );
 }
