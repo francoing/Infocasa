@@ -8,6 +8,18 @@
 
 export const VERSIONS = [
   {
+    version: "3.2",
+    date: "2026-12-28",
+    title: "Un inicio más simple y directo",
+    highlights: [
+      "Nuevo inicio: el buscador es lo primero que ves y con un solo paso elegís operación, lugar y tipo de propiedad.",
+      "El menú de la izquierda ahora te lleva directo a comprar, alquilar o temporario.",
+      "Accesos a la vista para quien busca, para dueños directos y para inmobiliarias, sin ventanas que se abren al entrar.",
+      "Nuevo encabezado en todo el sitio, con los colores de Infocasa.",
+      "Nos despedimos de la decoración navideña.",
+    ],
+  },
+  {
     version: "3.1",
     date: "2026-12-17",
     title: "Tu panel muestra todas tus propiedades y podés cambiar tu correo",

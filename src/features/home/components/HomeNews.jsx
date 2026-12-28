@@ -80,6 +80,7 @@ const NEWS = {
 };
 
 export default function HomeNews() {
+  const [showAll, setShowAll] = useState(false);
   const [noticiaModalOpen, setNoticiaModalOpen] = useState(false);
   const [noticiaSeleccionada, setNoticiaSeleccionada] = useState(null);
 
@@ -118,19 +119,26 @@ export default function HomeNews() {
     <>
       <section className="section noticias-section" id="noticias">
         <div className="container">
-          <div className="section-header text-center">
-            <span className="section-label">Actualidad</span>
-            <h2>Noticias del sector inmobiliario</h2>
-            <p className="noticias-subtitle">
-              Hacé clic en cada noticia para leer el contenido completo - Septiembre 2026
-            </p>
+          <div className="mb-5 flex items-end justify-between gap-4 md:mb-8">
+            <h2 className="text-xl font-bold text-slate-900 sm:text-2xl md:text-3xl">Noticias del sector</h2>
+            <button
+              type="button"
+              aria-expanded={showAll}
+              onClick={() => setShowAll((v) => !v)}
+              className="hidden shrink-0 border-b-2 border-blue-600/20 pb-1 text-base font-semibold text-blue-600 transition-all hover:border-blue-600 md:inline-block"
+            >
+              {showAll ? "Ver menos" : "Ver más noticias"}
+            </button>
           </div>
 
           <div className="noticias-grid noticias-grid--carousel no-scrollbar">
-            {Object.entries(NEWS).map(([id, noticia]) => (
+            {Object.entries(NEWS).map(([id, noticia], i) => (
               <div
                 key={id}
-                className="noticia-card"
+                className={`noticia-card ${!showAll && i >= 3 ? "md:!hidden" : ""}`.trim()}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirNoticia(id); } }}
                 onClick={() => abrirNoticia(id)}
               >
                 <div className="noticia-header">

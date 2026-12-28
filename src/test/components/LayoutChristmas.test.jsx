@@ -8,6 +8,8 @@ import Logo from "@/common/components/Logo";
 const navigate = vi.fn();
 let mockUser = null;
 vi.mock("react-router-dom", async (orig) => ({ ...(await orig()), useNavigate: () => navigate }));
+// El tema está apagado desde la 3.2: acá se prueba prendido, para cuando se vuelva a usar.
+vi.mock("@/lib/seasonalTheme", () => ({ isChristmasThemeActive: () => true }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: mockUser, logout: vi.fn() }) }));
 vi.mock("@/common/components/UserMenu", () => ({ default: () => <span>menu usuario</span> }));
 vi.mock("@/common/components/NotificationBell", () => ({ default: () => <span>campana</span> }));

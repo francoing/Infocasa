@@ -13,7 +13,6 @@ export const MUSIC_VOLUME = 0.22;
 
 let audio = null;
 let interacted = false;
-let held = false;
 
 function getAudio() {
   if (audio) return audio;
@@ -28,7 +27,7 @@ function getAudio() {
 /** Reproduce o pausa según la preferencia (solo reproduce después del primer gesto). */
 export function syncMusic() {
   const enabled = readPref("music");
-  if (!enabled || held) {
+  if (!enabled) {
     audio?.pause();
     return;
   }
@@ -44,12 +43,6 @@ export function syncMusic() {
   } catch {
     interacted = false;
   }
-}
-
-/** Pausa la música mientras suena otro audio (p. ej. el video del pop-up con sonido). */
-export function holdMusic(on) {
-  held = Boolean(on);
-  syncMusic();
 }
 
 /** Espera el primer gesto de la persona para arrancar. Devuelve la función de limpieza. */
@@ -69,7 +62,6 @@ export function armMusicOnFirstGesture(doc = globalThis.document) {
 
 /** Para tests: vuelve al estado inicial. */
 export function resetMusicForTests() {
-  held = false;
   audio?.pause?.();
   audio = null;
   interacted = false;

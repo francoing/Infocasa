@@ -24,8 +24,8 @@ export default function AgencyLogosCarousel() {
   const scrolls = agencies.length >= MIN_LOGOS_TO_SCROLL;
 
   return (
-    <section className="py-10 border-y border-slate-100" aria-labelledby="agency-logos-title">
-      <h2 id="agency-logos-title" className="mb-6 text-center text-xs font-bold uppercase tracking-widest text-slate-400">
+    <section className="agency-logos-band py-10 bg-[#1f1f1f]" aria-labelledby="agency-logos-title">
+      <h2 id="agency-logos-title" className="mb-6 text-center text-xs font-bold uppercase tracking-widest text-[#ffda31]">
         Inmobiliarias que ya publican en Infocasa
       </h2>
       <div className={scrolls ? "agency-logos-viewport" : "px-6"}>

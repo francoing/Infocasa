@@ -14,15 +14,15 @@ import { scrollHomeToTop } from "../../lib/scrollHomeToTop";
 
 // Paleta corporativa (según manual de marca)
 const BRAND = {
-  red: "#ff0019",
   gold: "#ffda31",
 };
 
 /**
  * Header del sitio, minimalista (referencia: los grandes portales). A la izquierda las tres
  * rayitas que abren el menú lateral con TODA la navegación (+ flecha para volver fuera del
- * inicio); logo al centro (lleva al inicio); a la derecha solo tuerca de opciones, sesión
- * (o campana + usuario) y "Publicar propiedad". Con el tema navideño usa la imagen roja.
+ * inicio) y el logo (lleva al inicio); a la derecha solo tuerca de opciones, sesión (o campana
+ * + usuario) y "Publicar propiedad". Fondo rojo de marca con filete dorado y logo blanco (3.2).
+ * Con el tema navideño usa la imagen roja y el logo va al centro, sobre el pino.
  */
 export default function SiteHeader() {
   const location = useLocation();
@@ -45,18 +45,21 @@ export default function SiteHeader() {
 
   const iconBtn = cn(
     "inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full transition-colors",
-    xmas ? "text-white hover:bg-white/20 xmas-text-on-band" : "text-[#4a4a49] hover:bg-white/30"
+    "text-white hover:bg-white/20",
+    xmas && "xmas-text-on-band"
   );
 
   return (
     <>
       <header
-        className={cn("fixed top-0 left-0 w-full z-50", xmas ? "xmas-header" : "shadow-[0_4px_20px_rgba(74,74,73,0.15)]")}
-        style={xmas ? undefined : { background: BRAND.gold }}
+        className={cn("fixed top-0 left-0 w-full z-50", xmas ? "xmas-header" : "brand-header shadow-[0_2px_12px_rgba(0,0,0,0.18)]")}
         data-testid="site-header"
       >
         {xmas && <div className="xmas-header-bg" aria-hidden="true" data-testid="xmas-header-bg" />}
-        <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 sm:px-4 lg:px-6 h-16 lg:h-20 w-full">
+        <div className={cn(
+          "relative items-center gap-1 sm:gap-2 px-2 sm:px-4 lg:px-6 h-16 lg:h-20 w-full",
+          xmas ? "grid grid-cols-[1fr_auto_1fr]" : "flex"
+        )}>
           {/* IZQUIERDA: menú (tres rayitas) + volver atrás */}
           <div className="flex items-center gap-0.5 sm:gap-1 min-w-0">
             <button
@@ -77,17 +80,17 @@ export default function SiteHeader() {
             )}
           </div>
 
-          {/* CENTRO: logo (lleva al inicio). En Navidad queda sobre la rama de pino */}
-          <Link to="/" onClick={scrollHomeToTop} className="flex items-center justify-center px-1 sm:px-2 transition-transform active:scale-95 hover:scale-105" aria-label="Ir al inicio">
+          {/* Logo (lleva al inicio), al lado del menú. En Navidad queda al centro, sobre la rama de pino */}
+          <Link to="/" onClick={scrollHomeToTop} className="flex items-center justify-center px-1 sm:px-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Ir al inicio">
             <Logo
               tight
-              white={xmas}
-              className={cn("w-auto h-6 sm:h-8 lg:h-11", xmas ? "xmas-logo-shadow" : "drop-shadow-sm")}
+              white
+              className={cn("w-auto", xmas ? "h-6 sm:h-8 lg:h-11 xmas-logo-shadow" : "h-6 sm:h-8 lg:h-9")}
             />
           </Link>
 
           {/* DERECHA: tuerca + sesión + Publicar propiedad */}
-          <div className="flex items-center justify-end gap-0.5 sm:gap-2 min-w-0">
+          <div className="ml-auto flex items-center justify-end gap-0.5 sm:gap-2 min-w-0">
             <SettingsMenu buttonClassName={iconBtn} />
             {user ? (
               <div className="flex items-center gap-0.5 sm:gap-2">
@@ -99,7 +102,8 @@ export default function SiteHeader() {
                 to="/login"
                 className={cn(
                   "hidden sm:inline-flex text-sm font-bold px-3 py-2 rounded-full transition-all whitespace-nowrap",
-                  xmas ? "text-white hover:bg-white/20 xmas-text-on-band" : "text-[#4a4a49] hover:bg-white/30"
+                  "text-white hover:bg-white/20",
+                  xmas && "xmas-text-on-band"
                 )}
               >
                 Iniciar sesión
@@ -107,11 +111,11 @@ export default function SiteHeader() {
             )}
             <Link
               to={publishTarget({ isAuthenticated: Boolean(user), isPublisher: publisher })}
-              className="hidden md:inline-flex items-center px-4 py-2.5 rounded-full text-sm font-black transition-all active:scale-95 whitespace-nowrap"
+              className="hidden md:inline-flex items-center px-4 py-2.5 rounded-full text-sm font-bold transition-all active:scale-95 whitespace-nowrap"
               style={
                 xmas
                   ? { background: "linear-gradient(180deg, #ffe58a 0%, #f5c542 60%, #c9962b 100%)", color: "#7a0618", boxShadow: "0 8px 20px -8px rgba(0,0,0,0.5)" }
-                  : { background: BRAND.red, color: "#fff", boxShadow: `0 10px 25px -8px ${BRAND.red}80` }
+                  : { background: BRAND.gold, color: "#1a1a1a" }
               }
             >
               Publicar propiedad
@@ -119,8 +123,8 @@ export default function SiteHeader() {
           </div>
         </div>
 
-        {/* Franja inferior roja (sin tema navideño: la imagen ya trae franja dorada y nieve) */}
-        {!xmas && <div className="h-1 w-full" style={{ background: BRAND.red }} />}
+        {/* Filete dorado de marca (en Navidad no: la imagen ya trae franja dorada y nieve) */}
+        {!xmas && <div className="absolute inset-x-0 bottom-0 h-[3px]" style={{ background: BRAND.gold }} />}
       </header>
 
       <div id="site-menu">
