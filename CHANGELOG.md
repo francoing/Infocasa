@@ -7,7 +7,8 @@
 
 ## 3.2 — 2026-12-28 · Rediseño del Home y fin del tema navideño
 - Tema navideño apagado: `CHRISTMAS_THEME.enabled = false` (`lib/seasonalTheme`). Componentes e imágenes quedan para reutilizar; `LayoutChristmas.test` lo prueba con el flag mockeado.
-- Header (`SiteHeader`): fondo blanco con filete dorado, logo a la izquierda al lado del menú (al centro solo con el tema navideño). Clase `logo-adaptive`: logo blanco en modo nocturno.
+- Header (`SiteHeader`): fondo rojo de marca (`.brand-header`) con filete dorado, logo blanco a la izquierda al lado del menú (al centro solo con el tema navideño). Encabezado del menú lateral también rojo.
+- Paleta del Home: rojo y blanco principales; gris oscuro (`#1f1f1f`) y dorado secundarios en accesos por perfil y franja de inmobiliarias; cierre rojo a todo el ancho.
 - Menú lateral (`lib/siteMenu`): accesos directos Comprar / Alquilar / Temporario (`/search?operation=…`).
 - Home: `HomeHero` nuevo (`.home-hero`, foto en `public/img/home/hero-{1100,2200}.webp`: 2,6 MB → 75/263 KB), `HomeSearchBox` en una fila, `HomeQuickAccess` (tres perfiles) reemplaza al pop-up `WelcomeModal` (eliminado, con `holdMusic`), `HomeCTA` con una sola acción según el usuario (`publishTarget`), `HomeNews` muestra 3 en escritorio + "Ver más noticias" y abre con teclado. Se eliminó `HomeBenefits`.
 - CSS sin uso eliminado: `.hero-bg-mockup`, `.home-opening*`.

@@ -50,15 +50,15 @@ export default function SiteMenuDrawer({ open, onClose, isAuthenticated, isPubli
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="flex items-center justify-between gap-3 px-5 h-16 border-b border-slate-100">
+        <div className="flex items-center justify-between gap-3 px-5 h-16 bg-blue-600 border-b-[3px] border-[#ffda31]">
           <Link to="/" onClick={onClose} aria-label="Ir al inicio" className="flex items-center">
-            <Logo tight className="h-7 w-auto logo-adaptive" />
+            <Logo tight white className="h-7 w-auto" />
           </Link>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 transition-colors"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white transition-colors"
             aria-label="Cerrar menú"
           >
             <X className="w-5 h-5" />

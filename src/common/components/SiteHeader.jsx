@@ -14,7 +14,6 @@ import { scrollHomeToTop } from "../../lib/scrollHomeToTop";
 
 // Paleta corporativa (según manual de marca)
 const BRAND = {
-  red: "#ff0019",
   gold: "#ffda31",
 };
 
@@ -22,7 +21,7 @@ const BRAND = {
  * Header del sitio, minimalista (referencia: los grandes portales). A la izquierda las tres
  * rayitas que abren el menú lateral con TODA la navegación (+ flecha para volver fuera del
  * inicio) y el logo (lleva al inicio); a la derecha solo tuerca de opciones, sesión (o campana
- * + usuario) y "Publicar propiedad". Fondo blanco con filete dorado de marca (3.2).
+ * + usuario) y "Publicar propiedad". Fondo rojo de marca con filete dorado y logo blanco (3.2).
  * Con el tema navideño usa la imagen roja y el logo va al centro, sobre el pino.
  */
 export default function SiteHeader() {
@@ -46,13 +45,14 @@ export default function SiteHeader() {
 
   const iconBtn = cn(
     "inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full transition-colors",
-    xmas ? "text-white hover:bg-white/20 xmas-text-on-band" : "text-[#4a4a49] hover:bg-slate-100"
+    "text-white hover:bg-white/20",
+    xmas && "xmas-text-on-band"
   );
 
   return (
     <>
       <header
-        className={cn("fixed top-0 left-0 w-full z-50", xmas ? "xmas-header" : "bg-white shadow-[0_2px_12px_rgba(74,74,73,0.12)]")}
+        className={cn("fixed top-0 left-0 w-full z-50", xmas ? "xmas-header" : "brand-header shadow-[0_2px_12px_rgba(0,0,0,0.18)]")}
         data-testid="site-header"
       >
         {xmas && <div className="xmas-header-bg" aria-hidden="true" data-testid="xmas-header-bg" />}
@@ -81,11 +81,11 @@ export default function SiteHeader() {
           </div>
 
           {/* Logo (lleva al inicio), al lado del menú. En Navidad queda al centro, sobre la rama de pino */}
-          <Link to="/" onClick={scrollHomeToTop} className="flex items-center justify-center px-1 sm:px-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700" aria-label="Ir al inicio">
+          <Link to="/" onClick={scrollHomeToTop} className="flex items-center justify-center px-1 sm:px-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Ir al inicio">
             <Logo
               tight
-              white={xmas}
-              className={cn("w-auto", xmas ? "h-6 sm:h-8 lg:h-11 xmas-logo-shadow" : "h-6 sm:h-8 lg:h-9 logo-adaptive")}
+              white
+              className={cn("w-auto", xmas ? "h-6 sm:h-8 lg:h-11 xmas-logo-shadow" : "h-6 sm:h-8 lg:h-9")}
             />
           </Link>
 
@@ -102,7 +102,8 @@ export default function SiteHeader() {
                 to="/login"
                 className={cn(
                   "hidden sm:inline-flex text-sm font-bold px-3 py-2 rounded-full transition-all whitespace-nowrap",
-                  xmas ? "text-white hover:bg-white/20 xmas-text-on-band" : "text-[#4a4a49] hover:bg-slate-100"
+                  "text-white hover:bg-white/20",
+                  xmas && "xmas-text-on-band"
                 )}
               >
                 Iniciar sesión
@@ -114,7 +115,7 @@ export default function SiteHeader() {
               style={
                 xmas
                   ? { background: "linear-gradient(180deg, #ffe58a 0%, #f5c542 60%, #c9962b 100%)", color: "#7a0618", boxShadow: "0 8px 20px -8px rgba(0,0,0,0.5)" }
-                  : { background: BRAND.red, color: "#fff" }
+                  : { background: BRAND.gold, color: "#1a1a1a" }
               }
             >
               Publicar propiedad

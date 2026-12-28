@@ -24,7 +24,7 @@ function OperationTabs({ value, onChange }) {
           className={cn(
             "min-h-11 flex-1 rounded-lg px-3 text-sm font-bold transition-colors sm:flex-none sm:px-5",
             focusRing,
-            value === op ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+            value === op ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
           )}
         >
           {op}

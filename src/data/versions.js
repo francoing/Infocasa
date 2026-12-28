@@ -15,7 +15,7 @@ export const VERSIONS = [
       "Nuevo inicio: el buscador es lo primero que ves y con un solo paso elegís operación, lugar y tipo de propiedad.",
       "El menú de la izquierda ahora te lleva directo a comprar, alquilar o temporario.",
       "Accesos a la vista para quien busca, para dueños directos y para inmobiliarias, sin ventanas que se abren al entrar.",
-      "Nuevo encabezado, más claro, en todo el sitio.",
+      "Nuevo encabezado en todo el sitio, con los colores de Infocasa.",
       "Nos despedimos de la decoración navideña.",
     ],
   },

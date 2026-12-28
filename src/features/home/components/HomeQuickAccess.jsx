@@ -22,16 +22,16 @@ export default function HomeQuickAccess({ overlap = true }) {
           <li key={to}>
             <Link
               to={to}
-              className="group flex h-full flex-col items-center gap-2 rounded-2xl border border-slate-100 bg-white px-2 py-3.5 text-center shadow-lg shadow-black/5 transition-shadow hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 md:flex-row md:gap-4 md:px-5 md:py-5 md:text-left"
+              className="group flex h-full flex-col items-center gap-2 rounded-2xl border border-white/10 bg-[#1f1f1f] px-2 py-3.5 text-center shadow-lg shadow-black/20 transition-colors hover:bg-[#2d2d2d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 md:flex-row md:gap-4 md:px-5 md:py-5 md:text-left"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ffda31] text-[#1a1a1a] md:h-12 md:w-12">
                 <Icon className="h-5 w-5 md:h-6 md:w-6" aria-hidden="true" />
               </span>
               <span className="min-w-0 md:flex-1">
-                <span className="block text-[13px] font-bold leading-tight text-slate-900 md:text-base">{label}</span>
-                <span className="mt-0.5 hidden text-sm text-slate-500 md:block">{hint}</span>
+                <span className="block text-[13px] font-bold leading-tight text-white md:text-base">{label}</span>
+                <span className="mt-0.5 hidden text-sm text-slate-300 md:block">{hint}</span>
               </span>
-              <ArrowRight className="hidden h-5 w-5 shrink-0 text-slate-400 transition-colors group-hover:text-blue-600 lg:block" aria-hidden="true" />
+              <ArrowRight className="hidden h-5 w-5 shrink-0 text-[#ffda31] transition-transform group-hover:translate-x-1 lg:block" aria-hidden="true" />
             </Link>
           </li>
         ))}

@@ -7,8 +7,8 @@ import { publishTarget } from "../../../lib/siteMenu";
 export default function HomeCTA() {
   const { user, isPublisher, isAdmin } = useAuth();
   return (
-    <section className="px-4 py-10 sm:px-6 md:py-16">
-      <div className="mx-auto flex max-w-[69rem] flex-col items-start justify-between gap-5 rounded-2xl bg-blue-600 px-6 py-8 text-white sm:px-10 md:flex-row md:items-center md:py-10">
+    <section className="bg-blue-600 px-4 text-white sm:px-6">
+      <div className="mx-auto flex max-w-[69rem] py-10 md:py-14 flex-col items-start justify-between gap-5 md:flex-row md:items-center">
         <div>
           <h2 className="text-2xl font-extrabold leading-tight text-balance md:text-3xl">¿Querés vender o alquilar tu propiedad?</h2>
           <p className="mt-2 text-base text-white/90">Publicala en Infocasa y recibí las consultas en tu panel.</p>

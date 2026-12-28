@@ -47,8 +47,12 @@ body {
 @media (max-width: 639px) {
   .home-search-place input { font-size: 1rem; } /* evita el zoom automático del iPhone */
 }
-/* Logo sobre superficies que en modo nocturno pasan a gris oscuro. */
-html.dark .logo-adaptive { filter: brightness(0) invert(1) !important; }
+/* Header rojo de marca: campana y menú de usuario en blanco (comparten la clase con el navideño). */
+.brand-header { background-color: #ff0019; }
+.brand-header .xmas-on-red { color: #ffffff !important; }
+.brand-header button:has(> .xmas-on-red):hover { background-color: rgba(255, 255, 255, 0.2); }
+/* Franja gris oscuro de las inmobiliarias: logos nítidos sobre su ficha blanca. */
+.agency-logos-band .agency-logo-chip { opacity: 1; }
 
 .glass-card {
   background: rgba(255, 255, 255, 0.7);

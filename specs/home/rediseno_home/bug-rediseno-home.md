@@ -13,7 +13,8 @@ Pop-up al entrar, buscador en columna con seis bloques, sección "Por qué Infoc
 ## 3. Cambio
 - Buscador en una fila: operación, lugar, tipo y Buscar; mapa e IA como salidas secundarias.
 - Los tres perfiles del pop-up pasan a accesos fijos debajo del buscador.
-- Header blanco con filete dorado, menú y logo a la izquierda.
+- Header rojo con filete dorado, menú y logo blanco a la izquierda. (La primera versión, blanca, tenía "mucho blanco" según el usuario.)
+- Paleta pedida: rojo y blanco principales; gris oscuro y dorado secundarios.
 - Menú lateral con Comprar, Alquilar y Temporario directos.
 - Tema navideño apagado con su flag.
 - Sin cambios: el gate de ubicación al buscar sin lugar (`useHomeSearch`).
