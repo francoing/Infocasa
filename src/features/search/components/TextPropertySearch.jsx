@@ -241,7 +241,11 @@ export default function TextPropertySearch({ compact = false, embedded = false, 
     clearFeedback();
     const unavailable = "La búsqueda por texto no está disponible en este momento. Podés volver a intentar o usar los filtros.";
     mutate(query.trim(), {
-      onSuccess: (data) => handleSearchResponse(data, { onApply: applyProposal, setProposal, setError, unavailable }),
+      onSuccess: (data) => {
+        // "yerbabuena" → "Yerba Buena": se muestra lo que se entendió.
+        if (typeof data?.corrected_text === "string") setText(data.corrected_text);
+        handleSearchResponse(data, { onApply: applyProposal, setProposal, setError, unavailable });
+      },
       onError(failure) {
         setError(failure.status === 429
           ? "Hiciste varias consultas seguidas. Probá de nuevo en un minuto."

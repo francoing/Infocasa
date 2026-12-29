@@ -7,15 +7,20 @@ const GEOAPIFY_URL = "https://api.geoapify.com/v1/geocode/autocomplete";
  * Hook para autocomplete de ubicaciones vía Geoapify Geocoding API.
  * Filtrado a Argentina (countrycode:ar).
  *
+ * `setQuery(texto, cerca, escrito)`: `cerca` ({ lat, lng }) prioriza esa zona; `escrito` es lo que
+ * tipeó la persona, sin la ciudad agregada (define el mínimo de letras).
+ *
  * Retorna:
  *   suggestions   — array de { value, lat, lon, formatted }
  *   loading       — boolean
  *   error         — string | null
+ *   noResults     — true si la última búsqueda terminó sin sugerencias
  *   setQuery      — function a llamar en onChange del input
  *   clearSuggestions — limpiar después de seleccionar
  */
 export function useGeoapifyAutocomplete() {
-  const [query, setQuery] = useState("");
+  const [{ text: query, lat, lng }, setSearch] = useState({ text: "", lat: null, lng: null });
+  const [noResults, setNoResults] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -23,8 +28,14 @@ export function useGeoapifyAutocomplete() {
   const abortRef = useRef(null);
   const hasKey = Boolean(API_KEY);
 
+  const setQuery = useCallback((text, near, typed = text) => {
+    setNoResults(false);
+    setSearch({ text: typed.trim().length < 2 ? "" : text, lat: near?.lat ?? null, lng: near?.lng ?? null });
+  }, []);
+
   const clearSuggestions = useCallback(() => {
     setSuggestions([]);
+    setNoResults(false);
     setError(null);
   }, []);
 
@@ -56,6 +67,7 @@ export function useGeoapifyAutocomplete() {
           lang: "es",
           apiKey: API_KEY,
         });
+        if (lat != null && lng != null) params.set("bias", `proximity:${lng},${lat}`);
 
         const res = await fetch(`${GEOAPIFY_URL}?${params}`, {
           signal: controller.signal,
@@ -79,10 +91,12 @@ export function useGeoapifyAutocomplete() {
           state: f.properties.state || "",
           street: f.properties.street || "",
           housenumber: f.properties.housenumber || "",
+          resultType: f.properties.result_type || "",
           formatted: f.properties.formatted,
         }));
 
         setSuggestions(mapped);
+        setNoResults(mapped.length === 0);
       } catch (err) {
         if (err.name !== "AbortError") {
           setError("Error al obtener sugerencias.");
@@ -97,7 +111,7 @@ export function useGeoapifyAutocomplete() {
       clearTimeout(debounceRef.current);
       if (controller) controller.abort();
     };
-  }, [query]);
+  }, [query, lat, lng, hasKey]);
 
-  return { suggestions, loading, error, setQuery, clearSuggestions };
+  return { suggestions, loading, error, noResults, setQuery, clearSuggestions };
 }

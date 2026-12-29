@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Bell, MessageSquare } from "lucide-react";
+import { Bell, MapPin, MessageSquare } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useNotifications, useUnreadCount, useMarkAsRead, useMarkAllAsRead } from "../../hooks/useNotifications";
 
@@ -76,12 +76,13 @@ export default function NotificationBell() {
                 >
                   <div className="flex items-start gap-3">
                     <div className="w-9 h-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0">
-                      <MessageSquare className="w-4 h-4" />
+                      {notif.data?.type === "locations_corrected" ? <MapPin className="w-4 h-4" /> : <MessageSquare className="w-4 h-4" />}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-bold text-sm text-slate-800">
                         {notif.data?.message || "Nueva notificación"}
                       </p>
+                      {notif.data?.detail && <p className="text-xs text-slate-600 mt-1">{notif.data.detail}</p>}
                       {notif.data?.search_description && (
                         <p className="text-xs text-slate-600 mt-1 truncate">
                           "{notif.data.search_description}"

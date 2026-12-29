@@ -25,6 +25,18 @@ function setup(onApply) {
 }
 
 describe("Búsqueda por texto", () => {
+  it("muestra el lugar que se entendió cuando el dictado llegó mal escrito", async () => {
+    const onApply = vi.fn();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      data: { filters: { city: "Yerba Buena" }, needs_clarification: false, corrected_text: "casa en Yerba Buena" },
+    }))));
+    showForm(onApply);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "casa en yerbabuena" } });
+    fireEvent.click(screen.getByRole("button", { name: "Buscar propiedades" }));
+    await waitFor(() => expect(screen.getByRole("textbox")).toHaveValue("casa en Yerba Buena"));
+    expect(onApply).toHaveBeenCalledWith({ location: "Yerba Buena" });
+  });
+
   function mockMicrophone() {
     let session;
     vi.stubGlobal("isSecureContext", true);

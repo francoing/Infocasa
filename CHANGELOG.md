@@ -5,6 +5,15 @@
 > `src/data/versions.js` (página `/versiones`) y **no** llevan detalles técnicos.
 > El back tiene su propio `CHANGELOG.md` con la misma numeración.
 
+## 3.5 — 2026-12-29 · Ubicación confirmada al publicar (3.3 y 3.4 fueron solo del back)
+- Alta/edición (spec `property/location_pin`): el buscador de `MapLocationSelector` pasa a ser el campo Dirección (`onAddressChange`); la dirección escrita mueve el pin aunque no se elija sugerencia, el pin es arrastrable y hay que confirmarlo ("El pin está bien" → `location_confirmed`). Editar otra cosa no pide confirmar.
+- Búsqueda de direcciones con la ciudad real (no "Capital") y `bias=proximity`. `geocodeStructured` rechaza centro de calle, otra altura u otra ciudad. Las respuestas tardías ya no pisan el pin.
+- `propertyLocation.helpers` + `useDepartmentShapes` (`public/geo/noa/department-shapes.json`, lo genera `tools/build_noa_catalog.mjs` del back): el pin tiene que caer en el departamento (tolerancia 3 km). Cambiar de provincia descarta el pin.
+- `findClosestLocation` no asigna un barrio que comparte el punto de su ciudad (antes todo pin caía en "Barrio Norte").
+- `ubicacionesNOA`: nombres oficiales en La Rioja; se quita "Juan Francisco Borges" (no es un departamento).
+- `TextPropertySearch` muestra `corrected_text`; `NotificationBell` muestra `data.detail` y el ícono de `locations_corrected`.
+- Tests: `components/MapLocationSelector`, `hooks/propertyLocation` (nacen de la auditoría del mapa), `TextPropertySearch`.
+
 ## 3.2 — 2026-12-28 · Rediseño del Home y fin del tema navideño
 - Tema navideño apagado: `CHRISTMAS_THEME.enabled = false` (`lib/seasonalTheme`). Componentes e imágenes quedan para reutilizar; `LayoutChristmas.test` lo prueba con el flag mockeado.
 - Header (`SiteHeader`): fondo rojo de marca (`.brand-header`) con filete dorado, logo blanco a la izquierda al lado del menú (al centro solo con el tema navideño). Encabezado del menú lateral también rojo.

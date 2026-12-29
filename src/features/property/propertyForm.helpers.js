@@ -23,6 +23,8 @@ export const INITIAL_STATE = {
   latitude: null,
   longitude: null,
   showExactAddress: true,
+  location_touched: true, // al editar arranca en false: si no cambia el lugar, no se pide confirmar
+  location_confirmed: false,
   publication_type: "basic",
   infocoins: 0,
   address: "",
@@ -69,7 +71,10 @@ const OPERATION_BY_STATUS = {
 
 const toNum = (v) => (v !== null && v !== undefined ? Number(v) : null);
 
-/** Ubicación más cercana (distancia euclídea) a unas coordenadas dentro de la lista. */
+/**
+ * Ubicación más cercana (distancia euclídea) a unas coordenadas dentro de la lista. Los barrios que
+ * comparten el punto de su ciudad no dicen nada del pin: en ese caso se elige la ciudad.
+ */
 export const findClosestLocation = (lat, lng, locs) => {
   let closest = null;
   let minDist = Infinity;
@@ -82,7 +87,10 @@ export const findClosestLocation = (lat, lng, locs) => {
       closest = loc;
     }
   }
-  return closest;
+  if (!closest?.neighborhood) return closest;
+  const sameCity = locs.filter((l) => l.city === closest.city && l.province === closest.province);
+  const shared = sameCity.some((l) => l !== closest && l.latitude === closest.latitude && l.longitude === closest.longitude);
+  return shared ? sameCity.find((l) => !l.neighborhood) || sameCity.find((l) => l.neighborhood === "Centro") || closest : closest;
 };
 
 
@@ -141,6 +149,9 @@ export const mapInitialToForm = (initialData) => ({
   latitude: toNum(initialData.latitude),
   longitude: toNum(initialData.longitude),
   showExactAddress: initialData.showExactAddress !== undefined ? !!initialData.showExactAddress : true,
+  // Dirección visible sin pin (ej. importada): hay que marcarlo aunque no se toque nada más.
+  location_touched: initialData.showExactAddress !== false && !(initialData.latitude != null && initialData.longitude != null),
+  location_confirmed: false,
   address: initialData.address || "",
   neighborhood: initialData.locationDetails ? propertyLocationLabel(initialData.locationDetails) : initialData.neighborhood || "",
   expenses_amount: initialData.expenses?.amount ?? "",
@@ -201,6 +212,7 @@ export const buildPropertyPayload = (formData, selectedProvince, selectedDepartm
   appendIfSet(fd, "latitude", formData.latitude, Number);
   appendIfSet(fd, "longitude", formData.longitude, Number);
   fd.append("show_exact_address", formData.showExactAddress ? "1" : "0");
+  if (formData.location_confirmed) fd.append("location_confirmed", "1");
   
   if (formData.expenses_amount !== "") {
     fd.append("expenses_amount", Number(formData.expenses_amount));

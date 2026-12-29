@@ -1,38 +1,30 @@
 import React, { useId, useMemo } from "react";
-import { propertyLocationLabel } from "../../propertyForm.helpers";
-import { MapPin } from "lucide-react";
+import { propertyLocationLabel, resolvePropertyLocation } from "../../propertyForm.helpers";
+import { hasPin, searchArea } from "../../propertyLocation.helpers";
+import { CheckCircle2, MapPin } from "lucide-react";
 import MapLocationSelector from "../MapLocationSelector";
 
 const LABEL = "text-xs font-black text-slate-400 uppercase tracking-widest ml-1";
 const SELECT = "w-full px-6 py-4 rounded-2xl border border-slate-200 focus:border-blue-600 outline-none font-bold bg-white disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors";
 const INPUT = "w-full px-6 py-4 rounded-2xl border border-slate-200 focus:border-blue-600 outline-none font-bold bg-white transition-colors";
 
-/** Centroide de las ubicaciones del área elegida, para reencuadrar el mapa. */
-const areaCenter = (locs) => {
-  const pts = locs.filter((l) => l.latitude != null && l.longitude != null);
-  if (pts.length === 0) return { lat: null, lng: null };
-  const sum = pts.reduce((a, l) => ({ lat: a.lat + parseFloat(l.latitude), lng: a.lng + parseFloat(l.longitude) }), { lat: 0, lng: 0 });
-  return { lat: sum.lat / pts.length, lng: sum.lng / pts.length };
-};
-
 export default function LocationSection({
   formData, handleChange,
   selectedProvince, onProvinceChange, selectedDepartment, onDepartmentChange,
-  provinces, departments, filteredLocations, onMapLocationChange,
+  provinces, departments, filteredLocations, onMapLocationChange, onConfirmPin,
 }) {
   const locationInputId = `property-location-${useId().replaceAll(":", "")}`;
   const suggestions = useMemo(() => selectedDepartment
     ? [...new Set(filteredLocations.map(propertyLocationLabel).filter(Boolean))]
     : [], [filteredLocations, selectedDepartment]);
-  const hasCoords =
-    formData.latitude !== null && formData.latitude !== undefined &&
-    formData.longitude !== null && formData.longitude !== undefined;
+  const hasCoords = hasPin(formData);
 
-  // Reencuadrar el mapa al área elegida solo cuando hay provincia + departamento.
-  const focus = useMemo(
-    () => (selectedProvince && selectedDepartment ? areaCenter(filteredLocations) : { lat: null, lng: null }),
-    [selectedProvince, selectedDepartment, filteredLocations],
-  );
+  // Ciudad donde se busca la dirección y adonde se encuadra el mapa.
+  const area = useMemo(() => {
+    if (!selectedProvince || !selectedDepartment) return { city: "", lat: null, lng: null };
+    const chosen = formData.neighborhood ? resolvePropertyLocation(filteredLocations, formData.neighborhood).location : null;
+    return searchArea(filteredLocations, selectedProvince, selectedDepartment, chosen);
+  }, [selectedProvince, selectedDepartment, filteredLocations, formData.neighborhood]);
 
   return (
     <section className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm space-y-6">
@@ -71,23 +63,9 @@ export default function LocationSection({
           </select>
         </div>
 
-        {/* 3. DIRECCIÓN ESCRITA (Texto libre) */}
+        {/* 3. UBICACIÓN INTERNA (ESCRITA POR EL USUARIO) */}
         <div>
-          <label className={LABEL}>3. Dirección exacta</label>
-          <input
-            type="text"
-            required
-            name="address"
-            value={formData.address}
-            onChange={handleChange}
-            placeholder="Ej: Av. Aconquija 1200"
-            className={INPUT}
-          />
-        </div>
-
-        {/* 4. UBICACIÓN INTERNA (ESCRITA POR EL USUARIO) */}
-        <div>
-          <label htmlFor={locationInputId} className={LABEL}>4. Barrio / Ciudad</label>
+          <label htmlFor={locationInputId} className={LABEL}>3. Barrio / Ciudad</label>
           <input
             type="text"
             id={locationInputId}
@@ -109,30 +87,35 @@ export default function LocationSection({
         </div>
       </div>
 
-      {/* 5. MAPA (Solo coordenadas) */}
+      {/* 4. DIRECCIÓN Y MAPA: la dirección escrita mueve el pin */}
       <div className="space-y-4 pt-4 border-t border-slate-100">
-        <div className="flex justify-between items-center">
-          <label className={LABEL}>5. Ubicación en el mapa</label>
-          {hasCoords && (
-            <span className="text-xs font-bold text-blue-600">
-              {Number(formData.latitude).toFixed(5)}, {Number(formData.longitude).toFixed(5)}
-            </span>
-          )}
-        </div>
-        
+        <label htmlFor={`${locationInputId}-address`} className={LABEL}>4. Dirección exacta</label>
         <MapLocationSelector
           latitude={formData.latitude}
           longitude={formData.longitude}
-          address="" // 👈 Le pasamos vacío para que no muestre la dirección escrita
+          address={formData.address}
+          onAddressChange={(address) => handleChange({ target: { name: "address", value: address } })}
+          inputProps={{ id: `${locationInputId}-address`, name: "address", required: true, placeholder: "Ej: Av. Aconquija 1200", disabled: !selectedDepartment }}
           province={selectedProvince}
           department={selectedDepartment}
-          focusLat={focus.lat}
-          focusLng={focus.lng}
-          onChange={onMapLocationChange} // Solo devuelve lat/lng
+          city={area.city}
+          focusLat={area.lat}
+          focusLng={area.lng}
+          onChange={onMapLocationChange}
         />
-        <p className="text-[10px] text-slate-400 italic">
-          Arrastrá el pin en el mapa para marcar la ubicación exacta. Esto no modificará los datos que escribiste arriba.
+        <p className="text-sm text-slate-600">
+          El pin sigue a la dirección que escribís. Si no quedó justo, arrastralo o tocá el punto correcto en el mapa.
         </p>
+        {hasCoords && formData.location_touched && (formData.location_confirmed ? (
+          <p role="status" className="flex items-center gap-2 rounded-2xl bg-green-50 px-4 py-3 text-sm font-bold text-green-700">
+            <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" /> Ubicación confirmada
+          </p>
+        ) : (
+          <button type="button" onClick={onConfirmPin}
+            className="min-h-11 w-full rounded-2xl bg-blue-600 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700">
+            El pin está bien
+          </button>
+        ))}
       </div>
 
       <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
