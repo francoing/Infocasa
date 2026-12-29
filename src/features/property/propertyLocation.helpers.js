@@ -67,3 +67,9 @@ export function pinProblem({ formData, shapes, province, department }) {
   }
   return formData.location_confirmed ? "" : "Revisá el pin en el mapa y tocá “El pin está bien”.";
 }
+
+export const distanceLabel = (meters) => (meters < 1000 ? `${meters} m` : `${(meters / 1000).toFixed(1).replace(".", ",")} km`);
+
+/** Búsqueda de la dirección en Google Maps (enlace común, sin clave). */
+export const googleMapsUrl = ({ address, city, province }) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([address, city, province, "Argentina"].filter(Boolean).join(", "))}`;

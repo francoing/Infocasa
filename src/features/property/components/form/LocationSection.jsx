@@ -1,8 +1,9 @@
 import React, { useId, useMemo } from "react";
 import { propertyLocationLabel, resolvePropertyLocation } from "../../propertyForm.helpers";
-import { hasPin, searchArea } from "../../propertyLocation.helpers";
+import { distanceLabel, hasPin, searchArea } from "../../propertyLocation.helpers";
 import { CheckCircle2, MapPin } from "lucide-react";
 import MapLocationSelector from "../MapLocationSelector";
+import GooglePinCheck from "./GooglePinCheck";
 
 const LABEL = "text-xs font-black text-slate-400 uppercase tracking-widest ml-1";
 const SELECT = "w-full px-6 py-4 rounded-2xl border border-slate-200 focus:border-blue-600 outline-none font-bold bg-white disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors";
@@ -18,6 +19,8 @@ export default function LocationSection({
     ? [...new Set(filteredLocations.map(propertyLocationLabel).filter(Boolean))]
     : [], [filteredLocations, selectedDepartment]);
   const hasCoords = hasPin(formData);
+  // Google encontró la dirección lejos del pin guardado (deja de avisar al tocar el lugar).
+  const toReview = formData.location_review_m != null && !formData.location_touched && !formData.location_confirmed;
 
   // Ciudad donde se busca la dirección y adonde se encuadra el mapa.
   const area = useMemo(() => {
@@ -90,6 +93,11 @@ export default function LocationSection({
       {/* 4. DIRECCIÓN Y MAPA: la dirección escrita mueve el pin */}
       <div className="space-y-4 pt-4 border-t border-slate-100">
         <label htmlFor={`${locationInputId}-address`} className={LABEL}>4. Dirección exacta</label>
+        {toReview && (
+          <p role="note" className="rounded-2xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
+            Revisá el pin: Google Maps ubica esta dirección a {distanceLabel(formData.location_review_m)}. Acomodalo, o confirmá que está bien.
+          </p>
+        )}
         <MapLocationSelector
           latitude={formData.latitude}
           longitude={formData.longitude}
@@ -106,7 +114,14 @@ export default function LocationSection({
         <p className="text-sm text-slate-600">
           El pin sigue a la dirección que escribís. Si no quedó justo, arrastralo o tocá el punto correcto en el mapa.
         </p>
-        {hasCoords && formData.location_touched && (formData.location_confirmed ? (
+        {hasCoords && selectedDepartment && formData.address?.trim() && (
+          <GooglePinCheck
+            key={[formData.address, area.city, formData.latitude, formData.longitude].join("|")}
+            province={selectedProvince} department={selectedDepartment} city={area.city}
+            address={formData.address} latitude={formData.latitude} longitude={formData.longitude}
+          />
+        )}
+        {hasCoords && (formData.location_touched || formData.location_review_m != null) && (formData.location_confirmed ? (
           <p role="status" className="flex items-center gap-2 rounded-2xl bg-green-50 px-4 py-3 text-sm font-bold text-green-700">
             <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" /> Ubicación confirmada
           </p>

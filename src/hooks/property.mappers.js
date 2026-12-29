@@ -81,6 +81,7 @@ const mapAttributes = (item) => ({
   latitude: item.coordinates?.latitude ?? null,
   longitude: item.coordinates?.longitude ?? null,
   address: item.address || "",
+  locationReviewMeters: item.location_review?.distance_m ?? null,
   expenses: item.expenses || { amount: null, currency: "ARS" },
   parkingSpaces: item.parking_spaces || 0,
   constructionYear: item.construction_year || null,

@@ -152,6 +152,7 @@ export const mapInitialToForm = (initialData) => ({
   // Dirección visible sin pin (ej. importada): hay que marcarlo aunque no se toque nada más.
   location_touched: initialData.showExactAddress !== false && !(initialData.latitude != null && initialData.longitude != null),
   location_confirmed: false,
+  location_review_m: initialData.locationReviewMeters ?? null,
   address: initialData.address || "",
   neighborhood: initialData.locationDetails ? propertyLocationLabel(initialData.locationDetails) : initialData.neighborhood || "",
   expenses_amount: initialData.expenses?.amount ?? "",

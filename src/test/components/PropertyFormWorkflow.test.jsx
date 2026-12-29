@@ -29,6 +29,7 @@ vi.mock("@/features/property/components/MapLocationSelector", () => ({
 }));
 
 vi.mock("@/hooks/useDepartmentShapes", () => ({ useDepartmentShapes: () => null }));
+vi.mock("@/hooks/useGoogleLocationCheck", () => ({ useGoogleLocationCheck: () => ({ mutate: () => {} }) }));
 
 afterEach(cleanup);
 
