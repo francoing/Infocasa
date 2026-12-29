@@ -152,6 +152,7 @@ Fuente de verdad: `Backend-Inmobiliaria/.ai/contracts/api-contract.md`. **Cohere
 ### Ciclo 2026-12-29 (versión 3.5: ubicaciones)
 - ✅ **Pin confirmado** en alta/edición (spec `property/location_pin`): `MapLocationSelector` es el campo Dirección, `propertyLocation.helpers` valida el pin contra `department-shapes.json` (`useDepartmentShapes`). La Guía usa el mismo selector sin confirmación.
 - ✅ **Comparar con Google Maps** (spec `property/google_pin_check`): `GooglePinCheck` / `useGoogleLocationCheck`; insignia "Revisar ubicación" en el tablero.
+- ✅ **Admin → Métricas → Servicios externos** (spec `admin/integrations`): `IntegrationsSection`, `useIntegrations`.
 - ✅ **Búsqueda por texto/voz**: muestra `corrected_text` (vocabulario del NOA en el back, spec `properties/search_vocabulary`).
 
 ### Ciclo 2026-12-28 (versión 3.2: rediseño del Home)

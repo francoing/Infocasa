@@ -56,3 +56,17 @@ export async function reverseGeocode(latitude, longitude) {
   const street = [p.street, p.housenumber].filter(Boolean).join(" ");
   return street || p.address_line1 || p.formatted || null;
 }
+
+/** Estado de la clave de Geoapify. Se prueba desde el navegador porque está restringida al dominio. */
+export async function checkGeoapifyKey() {
+  if (!GEOAPIFY_KEY) return { status: "missing", detail: "No está cargada en la web." };
+  try {
+    const res = await fetch(`${GEOAPIFY}/reverse?${new URLSearchParams({ lat: "-26.8303", lon: "-65.2038", limit: "1", apiKey: GEOAPIFY_KEY })}`);
+    if (res.ok) return { status: "ok", detail: "Funciona." };
+    if (res.status === 429) return { status: "error", detail: "Llegó al límite de consultas." };
+    if (res.status >= 500) return { status: "unverified", detail: "El servicio no respondió. Probá de nuevo en unos minutos." };
+    return { status: "error", detail: "El servicio la rechazó: está mal cargada o no permite este sitio." };
+  } catch {
+    return { status: "unverified", detail: "El servicio no respondió. Probá de nuevo en unos minutos." };
+  }
+}

@@ -8,6 +8,7 @@
 ## 3.5 — 2026-12-29 · Ubicación confirmada al publicar (3.3 y 3.4 fueron solo del back)
 - Alta/edición (spec `property/location_pin`): el buscador de `MapLocationSelector` pasa a ser el campo Dirección (`onAddressChange`); la dirección escrita mueve el pin aunque no se elija sugerencia, el pin es arrastrable y hay que confirmarlo ("El pin está bien" → `location_confirmed`). Editar otra cosa no pide confirmar.
 - Comparación con Google (spec `property/google_pin_check`): `GooglePinCheck` + `useGoogleLocationCheck` (`POST properties/location-check`) en el form; insignia "Revisar ubicación" en `PropertyRow` (`location_review`).
+- Admin → Métricas → "Servicios externos" (spec `admin/integrations`): barra de consultas a Google Maps con su precio y estado de las claves. No va en `/versiones` (es del panel admin).
 - Búsqueda de direcciones con la ciudad real (no "Capital") y `bias=proximity`. `geocodeStructured` rechaza centro de calle, otra altura u otra ciudad. Las respuestas tardías ya no pisan el pin.
 - `propertyLocation.helpers` + `useDepartmentShapes` (`public/geo/noa/department-shapes.json`, lo genera `tools/build_noa_catalog.mjs` del back): el pin tiene que caer en el departamento (tolerancia 3 km). Cambiar de provincia descarta el pin.
 - `findClosestLocation` no asigna un barrio que comparte el punto de su ciudad (antes todo pin caía en "Barrio Norte").
