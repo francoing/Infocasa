@@ -14,6 +14,8 @@ vi.mock("@/hooks/usePropertyFormRefs", () => ({
   usePropertyFormRefs: () => ({ locations: LOCATIONS, propertyTypes: [], availableFeatures: [], loadingRefs: false }),
 }));
 
+vi.mock("@/hooks/useDepartmentShapes", () => ({ useDepartmentShapes: () => null }));
+
 // Propiedad importada tal como la devuelve GET /properties/{id} (borrador, ubicación de ciudad).
 const imported = buildProperty({
   id: 10,

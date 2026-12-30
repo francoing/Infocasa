@@ -22,8 +22,14 @@ vi.mock("@/hooks/usePropertyFormRefs", () => ({
 }));
 
 vi.mock("@/features/property/components/MapLocationSelector", () => ({
-  default: ({ onChange }) => <button type="button" onClick={() => onChange({ latitude: -26.82, longitude: -65.21 })}>Marcar pin</button>,
+  default: ({ onChange, onAddressChange, address, inputProps }) => <>
+    <input {...inputProps} value={address} onChange={(e) => onAddressChange(e.target.value)} />
+    <button type="button" onClick={() => onChange({ latitude: -26.82, longitude: -65.21 })}>Marcar pin</button>
+  </>,
 }));
+
+vi.mock("@/hooks/useDepartmentShapes", () => ({ useDepartmentShapes: () => null }));
+vi.mock("@/hooks/useGoogleLocationCheck", () => ({ useGoogleLocationCheck: () => ({ mutate: () => {} }) }));
 
 afterEach(cleanup);
 
@@ -36,6 +42,7 @@ function showPropertyForm() {
   fireEvent.change(locationSelects[1], { target: { value: "Capital" } });
   fireEvent.change(container.querySelector("[name='address']"), { target: { value: "Av. QA 100" } });
   fireEvent.click(screen.getByRole("button", { name: "Marcar pin" }));
+  fireEvent.click(screen.getByRole("button", { name: "El pin está bien" }));
   return { onSubmit, field, submit: () => fireEvent.submit(container.querySelector("form")) };
 }
 

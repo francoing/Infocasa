@@ -9,6 +9,7 @@ async function readCatalogFile(name, { signal, version = "", base = root } = {})
   return response.json();
 }
 
+export const readDepartmentShapes = (signal) => readCatalogFile("department-shapes.json", { signal });
 export const readNoaProvinces = (signal) => readCatalogFile("provinces.json", { signal });
 
 const catalogQuery = (name, enabled = true, version = "") => ({

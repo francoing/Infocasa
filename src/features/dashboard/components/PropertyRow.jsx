@@ -88,6 +88,17 @@ function TierBadge({ type }) {
   );
 }
 
+/** Google ubica la dirección lejos del pin (spec property/google_pin_check). */
+function LocationReviewBadge({ prop }) {
+  if (prop.locationReviewMeters == null) return null;
+  return (
+    <Link to={`/dashboard/properties/edit/${prop.id}`} title="La dirección y el pin del mapa no coinciden"
+      className="flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-700 hover:underline">
+      <MapPin className="h-3 w-3" aria-hidden="true" /> Revisar ubicación
+    </Link>
+  );
+}
+
 function ArchivedNotice({ deletesAt }) {
   return (
     <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-amber-700">
@@ -182,6 +193,7 @@ export default function PropertyRow({
                 {STATUS_LABELS[prop.status] ?? prop.status}
               </span>
               <TierBadge type={prop.publicationType} />
+              <LocationReviewBadge prop={prop} />
             </div>
             {isArchived && <ArchivedNotice deletesAt={prop.archiveDeletesAt} />}
             <p className="text-slate-500 text-sm flex items-center gap-1 mt-1">

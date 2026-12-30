@@ -79,6 +79,7 @@ export default function PropertyForm({ initialData = null, onSubmit, onCancel, l
             filteredLocations={form.filteredLocations}
             zones={form.zones}
             onMapLocationChange={form.handleMapLocationChange}
+            onConfirmPin={form.confirmPin}
           />
           <ExpensesSection formData={formData} handleChange={handleChange} />
           {form.isTempRent && (

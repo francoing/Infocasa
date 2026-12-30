@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { usePropertyFormRefs } from "./usePropertyFormRefs";
+import { useDepartmentShapes } from "./useDepartmentShapes";
+import { hasPin, inSelectedArea, pinFits, pinProblem } from "../features/property/propertyLocation.helpers";
 import {
   INITIAL_STATE,
   mapInitialToForm,
@@ -49,6 +51,8 @@ export const usePropertyForm = ({ initialData, onSubmit }) => {
 
   const { locations, propertyTypes, availableFeatures, loadingRefs } = usePropertyFormRefs();
   
+  const shapes = useDepartmentShapes();
+  
   const [formError, setFormError] = useState("");
   const [selectedProvince, setSelectedProvince] = useState("");
   const [selectedDepartment, setSelectedDepartment] = useState("");
@@ -83,44 +87,49 @@ export const usePropertyForm = ({ initialData, onSubmit }) => {
 
   useEffect(() => {
     if (locations.length === 0 || !formData.location_id) return;
-    const stillExists = locations.some((l) => {
-      if (selectedProvince && l.province !== selectedProvince) return false;
-      if (selectedDepartment && l.department !== selectedDepartment) return false;
-      return l.id == formData.location_id;
-    });
+    const stillExists = locations.some((l) =>
+      l.id == formData.location_id && inSelectedArea(l, selectedProvince, selectedDepartment));
     if (!stillExists) setFormData((prev) => ({ ...prev, location_id: "" }));
   }, [selectedProvince, selectedDepartment, formData.location_id, locations]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     if (name === "neighborhood") setFormError("");
-    setFormData((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
+    // Otra dirección: hay que volver a mirar el pin.
+    const review = name === "address" ? { location_touched: true, location_confirmed: false } : {};
+    setFormData((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value, ...review }));
+  };
+
+  const clearPin = () => setFormData((prev) => ({
+    ...prev, latitude: null, longitude: null, location_touched: true, location_confirmed: false,
+  }));
+
+  const confirmPin = () => {
+    setFormError("");
+    setFormData((prev) => ({ ...prev, location_confirmed: true }));
   };
 
   const handleProvinceChange = (e) => {
     setFormError("");
     setSelectedProvince(e.target.value);
     setSelectedDepartment("");
-    // NO borramos la dirección ni las coordenadas
+    clearPin(); // el pin era de la otra provincia; la dirección escrita se conserva
   };
 
   const handleDepartmentChange = (e) => {
     setFormError("");
     setSelectedDepartment(e.target.value);
-    // NO borramos la dirección ni las coordenadas
+    if (hasPin(formData) && !pinFits(shapes, selectedProvince, e.target.value, formData)) clearPin();
+    else setFormData((prev) => ({ ...prev, location_touched: true, location_confirmed: false }));
   };
 
-  // 👇 El mapa SOLO actualiza latitud y longitud
+  // El mapa actualiza el pin (y la ciudad más cercana); moverlo obliga a confirmarlo de nuevo.
   const handleMapLocationChange = ({ latitude, longitude }) => {
     setFormError("");
-    setFormData((prev) => ({ ...prev, latitude, longitude }));
+    setFormData((prev) => ({ ...prev, latitude, longitude, location_touched: true, location_confirmed: false }));
     
     if (latitude == null || longitude == null || locations.length === 0) return;
-    const scoped = locations.filter(
-      (l) =>
-        (!selectedProvince || l.province === selectedProvince) &&
-        (!selectedDepartment || l.department === selectedDepartment),
-    );
+    const scoped = locations.filter((l) => inSelectedArea(l, selectedProvince, selectedDepartment));
     const closest = findClosestLocation(latitude, longitude, scoped.length > 0 ? scoped : locations);
     
     if (closest) {
@@ -161,6 +170,8 @@ export const usePropertyForm = ({ initialData, onSubmit }) => {
     if (!selectedProvince) return setFormError("Debes seleccionar una provincia.");
     if (!selectedDepartment) return setFormError("Debes seleccionar un departamento.");
     if (!formData.address) return setFormError("Debes escribir la dirección."); // Validación extra
+    const problem = pinProblem({ formData, shapes, province: selectedProvince, department: selectedDepartment });
+    if (problem) return setFormError(problem);
     if (isTempRent && !formData.certification_document) {
       return setFormError("Para Alquiler Temporario es obligatorio adjuntar un comprobante de servicio que acredite el domicilio.");
     }
@@ -182,11 +193,7 @@ export const usePropertyForm = ({ initialData, onSubmit }) => {
   // 👇 Los departamentos dependen de la provincia elegida
   const departments = selectedProvince ? UBICACIONES_NOA[selectedProvince] : [];
   
-  const filteredLocations = locations.filter((l) => {
-    if (selectedProvince && l.province !== selectedProvince) return false;
-    if (selectedDepartment && l.department !== selectedDepartment) return false;
-    return true;
-  });
+  const filteredLocations = locations.filter((l) => inSelectedArea(l, selectedProvince, selectedDepartment));
 
   return {
     formData,
@@ -205,6 +212,7 @@ export const usePropertyForm = ({ initialData, onSubmit }) => {
     handleProvinceChange,
     handleDepartmentChange,
     handleMapLocationChange,
+    confirmPin,
     handleImagesChange,
     handleVideosChange,
     handleCertDocChange,

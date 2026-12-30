@@ -8,6 +8,19 @@
 
 export const VERSIONS = [
   {
+    version: "3.5",
+    date: "2026-12-29",
+    title: "Ubicaciones más precisas y una búsqueda que te entiende mejor",
+    highlights: [
+      "Al publicar, el mapa sigue a la dirección que escribís. Podés arrastrar el pin y lo confirmás antes de publicar.",
+      "Te avisamos si encontramos la calle pero no la altura, o si el pin quedó lejos del lugar que elegiste.",
+      "Podés comparar el pin con Google Maps mientras cargás o editás un aviso, y te marcamos los que conviene revisar.",
+      "Sumamos ciudades y pueblos de Tucumán, Salta, Jujuy, Catamarca, La Rioja y Santiago del Estero para publicar en todo el NOA.",
+      "La búsqueda por voz y por texto reconoce mejor los nombres de ciudades y barrios, aunque estén mal escritos.",
+      "Si corregimos la ubicación de alguna de tus propiedades en el mapa, te llega un único aviso en la campanita.",
+    ],
+  },
+  {
     version: "3.2",
     date: "2026-12-28",
     title: "Un inicio más simple y directo",

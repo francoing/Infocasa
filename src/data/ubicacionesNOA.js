@@ -23,14 +23,14 @@ export const UBICACIONES_NOA = {
   "Santiago del Estero": [
     "Aguirre", "Alberdi", "Atamisqui", "Avellaneda", "Banda", "Belgrano", "Capital", 
     "Choya", "Copo", "Figueroa", "General Taboada", "Guasayán", "Jiménez", 
-    "Juan Felipe Ibarra", "Juan Francisco Borges", "Loreto", "Mitre", "Moreno", 
+    "Juan Felipe Ibarra", "Loreto", "Mitre", "Moreno", 
     "Ojo de Agua", "Pellegrini", "Quebrachos", "Río Hondo", "Rivadavia", "Robles", 
     "Salavina", "San Martín", "Sarmiento", "Silípica"
   ],
   "La Rioja": [
-    "Arauco", "Capital", "Castro Barros", "Chamical", "Chilecito", "Coronel Felipe Varela", 
-    "Famatina", "General Ángel Vicente Peñaloza", "General Belgrano", "General Juan Facundo Quiroga", 
-    "General Lamadrid", "General Ocampo", "General San Martín", "Independencia", 
-    "Rosario Vera Peñaloza", "San Blas de los Sauces", "Sanagasta", "Vinchina"
+    "Arauco", "Capital", "Castro Barros", "Chamical", "Chilecito", "General Felipe Varela", 
+    "Famatina", "Ángel Vicente Peñaloza", "General Belgrano", "General Juan Facundo Quiroga", 
+    "General Lamadrid", "General Ortiz de Ocampo", "General San Martín", "Independencia", 
+    "Rosario Vera Peñaloza", "San Blas de Los Sauces", "Sanagasta", "Vinchina"
   ]
 };

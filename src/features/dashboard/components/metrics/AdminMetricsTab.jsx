@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { BarChart3, Building2, FileText, Users } from "lucide-react";
+import { BarChart3, Building2, FileText, Plug, Users } from "lucide-react";
 import { presetRange } from "@/hooks/adminMetrics.helpers";
 import { useMetricFilterOptions } from "@/hooks/useAdminMetrics";
 import { cn } from "@/lib/utils";
@@ -8,12 +8,14 @@ import TrafficSection from "./TrafficSection";
 import PropertyMetricsSection from "./PropertyMetricsSection";
 import PublishersSection from "./PublishersSection";
 import ReportsSection from "./ReportsSection";
+import IntegrationsSection from "./IntegrationsSection";
 
 const SECTIONS = [
   { id: "traffic", label: "Tráfico del sitio", icon: BarChart3 },
   { id: "properties", label: "Propiedades y contactos", icon: Building2 },
   { id: "publishers", label: "Inmobiliarias", icon: Users },
   { id: "reports", label: "Reportes", icon: FileText },
+  { id: "integrations", label: "Servicios externos", icon: Plug },
 ];
 
 const SECTION_COMPONENTS = { traffic: TrafficSection, properties: PropertyMetricsSection, publishers: PublishersSection };
@@ -48,14 +50,16 @@ export default function AdminMetricsTab() {
             </button>
           ))}
         </div>
-        {section !== "reports" && <DateRangeFilter value={range} onChange={setRange} />}
+        {SECTION_COMPONENTS[section] && <DateRangeFilter value={range} onChange={setRange} />}
       </div>
 
-      <p className="text-[11px] text-slate-500">
+      {section !== "integrations" && <p className="text-[11px] text-slate-500">
         Horarios de Argentina. Se cuentan las visitas desde la versión 1.7 (sin admins ni páginas privadas); las vistas de propiedades incluyen el historial anterior.
-      </p>
+      </p>}
 
-      {section === "reports" ? (
+      {section === "integrations" ? (
+        <IntegrationsSection />
+      ) : section === "reports" ? (
         <ReportsSection options={options.data} />
       ) : (
         <Section range={range} options={options.data} />

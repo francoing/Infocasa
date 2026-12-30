@@ -86,3 +86,8 @@ describe("PropertyRow visibility actions (destacar / InfoMonedas)", () => {
     expect(screen.queryByTitle("Asignar InfoMonedas")).not.toBeInTheDocument();
   });
 });
+
+it("marca los avisos cuya dirección no coincide con el pin y lleva a editarlos", () => {
+  renderRow({ ...baseProp, locationReviewMeters: 1300 });
+  expect(screen.getByRole("link", { name: "Revisar ubicación" })).toHaveAttribute("href", "/dashboard/properties/edit/7");
+});

@@ -26,6 +26,12 @@ export const analyticsApi = {
   /** Descarga CSV (`dataset` = properties | publishers | traffic | leads). GET /admin/reports/export */
   exportCsv: (params) => api.download("/admin/reports/export", { params }),
 
+  /** Consultas a Google Maps del mes y su precio. GET /admin/integrations/google-usage */
+  getGoogleUsage: () => api.get("/admin/integrations/google-usage"),
+
+  /** Estado de las claves del servidor. GET /admin/integrations/health */
+  getIntegrationsHealth: (params) => api.get("/admin/integrations/health", { params }),
+
   /** Opciones de los selectores de filtros. GET /admin/metrics/filters */
   getFilterOptions: () => api.get("/admin/metrics/filters"),
 
